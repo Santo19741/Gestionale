@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1e6f5c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icona.png">
+<link rel="apple-touch-icon" href="icona.png">
 <title>Gestionale</title>
 <style>
 *{box-sizing:border-box}
@@ -53,6 +56,16 @@ header{background:#1e6f5c;color:#fff;padding:12px 14px;display:flex;align-items:
 .azioni button{flex:1;padding:12px;border:0;border-radius:8px;font-size:16px}
 .ok{background:#1e6f5c;color:#fff}.no{background:#ddd}.del{background:#c0392b;color:#fff}
 .nota{background:#f3f5f4;padding:10px;border-radius:8px;min-height:40px}
+.catriga{display:flex;align-items:center;gap:10px;background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 2px #0002}
+.catriga input[type=color]{width:38px;height:38px;border:0;padding:0;background:none}
+.catriga .cn{flex:1;font-size:16px}
+.catriga button{border:0;border-radius:8px;padding:8px 10px;font-size:14px}
+.catriga .ren{background:#ddd}.catriga .rm{background:#c0392b;color:#fff}
+.catnuova{display:flex;gap:8px;margin:0 12px 12px}
+.catnuova input[type=text]{flex:1;padding:10px;font-size:16px;border:1px solid #ccc;border-radius:8px}
+.catnuova input[type=color]{width:44px;height:44px;border:0;padding:0;background:none}
+.catnuova button{border:0;border-radius:8px;padding:0 14px;background:#1e6f5c;color:#fff;font-size:15px}
+.sottotit{margin:14px 12px 8px;font-weight:700}
 .card{background:#fff;border-radius:12px;margin:10px 12px;padding:14px;box-shadow:0 1px 3px #0002}
 .card h4{margin:0 0 10px}
 .tot{display:flex;justify-content:space-around;margin:6px 12px}
@@ -72,6 +85,7 @@ svg{display:block;margin:0 auto}
     <div onclick="vai('home')">Home</div>
     <div onclick="vai('grafMese')">Grafico mensile</div>
     <div onclick="vai('grafAnno')">Riepilogo annuale</div>
+    <div onclick="vai('categorie')">Categorie</div>
   </div>
   <button class="lente" onclick="toggleCerca()">🔍</button>
 </header>
@@ -126,6 +140,24 @@ svg{display:block;margin:0 auto}
   <div class="card"><h4>Entrate e spese mese per mese</h4><div id="barre"></div></div>
 </section>
 
+<!-- CATEGORIE -->
+<section class="pagina" id="categorie">
+  <div class="sottotit">Categorie di spesa</div>
+  <div class="lista" style="padding-bottom:10px" id="listaCatU"></div>
+  <div class="catnuova">
+    <input type="text" id="nuovaU" placeholder="Nuova categoria di spesa">
+    <input type="color" id="colU" value="#e67e22">
+    <button onclick="aggiungiCat('u')">Aggiungi</button>
+  </div>
+  <div class="sottotit">Categorie di entrata</div>
+  <div class="lista" style="padding-bottom:10px" id="listaCatE"></div>
+  <div class="catnuova">
+    <input type="text" id="nuovaE" placeholder="Nuova categoria di entrata">
+    <input type="color" id="colE" value="#1e8a4c">
+    <button onclick="aggiungiCat('e')">Aggiungi</button>
+  </div>
+</section>
+
 <!-- Riquadro nuova voce -->
 <div class="overlay" id="ovNuovo">
   <div class="modal">
@@ -164,10 +196,54 @@ svg{display:block;margin:0 auto}
 </div>
 
 <script>
-const CAT_U=['Spesa alimentare','Bar e ristoranti','Trasporti','Viaggi','Bollette','Casa','Salute','Svago','Abbigliamento','Altro'];
-const CAT_E=['Stipendio','Altre entrate'];
 const COLORI=['#c0392b','#e67e22','#f1c40f','#8e44ad','#2980b9','#16a085','#d35400','#7f8c8d','#e84393','#34495e'];
 let voci=JSON.parse(localStorage.getItem('voci')||'[]');
+const CAT_DEFAULT={
+  u:[['Spesa alimentare',COLORI[0]],['Bar e ristoranti',COLORI[1]],['Trasporti',COLORI[2]],['Viaggi',COLORI[3]],['Bollette',COLORI[4]],['Casa',COLORI[5]],['Salute',COLORI[6]],['Svago',COLORI[7]],['Abbigliamento',COLORI[8]],['Altro',COLORI[9]]].map(c=>({nome:c[0],colore:c[1]})),
+  e:[{nome:'Stipendio',colore:'#1e8a4c'},{nome:'Altre entrate',colore:'#16a085'}]
+};
+let categorie=JSON.parse(localStorage.getItem('categorie')||'null')||CAT_DEFAULT;
+function salvaCat(){localStorage.setItem('categorie',JSON.stringify(categorie));}
+function coloreCat(nome){
+  const tutte=categorie.u.concat(categorie.e);
+  const c=tutte.find(x=>x.nome===nome);
+  return c?c.colore:'#7f8c8d';
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function disegnaCat(){
+  ['u','e'].forEach(t=>{
+    document.getElementById('listaCat'+t.toUpperCase()).innerHTML=categorie[t].map((c,i)=>
+      `<div class="catriga"><input type="color" value="${c.colore}" onchange="cambiaColoreCat('${t}',${i},this.value)"><span class="cn">${esc(c.nome)}</span><button class="ren" onclick="rinominaCat('${t}',${i})">Rinomina</button><button class="rm" onclick="eliminaCat('${t}',${i})">Elimina</button></div>`
+    ).join('')||'<div class="vuoto">Nessuna categoria</div>';
+  });
+}
+function aggiungiCat(t){
+  const campo=document.getElementById('nuova'+t.toUpperCase());
+  const nome=campo.value.trim();
+  if(!nome)return;
+  if(categorie[t].some(c=>c.nome.toLowerCase()===nome.toLowerCase())){alert('Esiste già una categoria con questo nome');return;}
+  categorie[t].push({nome,colore:document.getElementById('col'+t.toUpperCase()).value});
+  campo.value='';
+  salvaCat();disegnaCat();
+}
+function cambiaColoreCat(t,i,col){categorie[t][i].colore=col;salvaCat();}
+function rinominaCat(t,i){
+  const vecchio=categorie[t][i].nome;
+  const nuovo=(prompt('Nuovo nome della categoria',vecchio)||'').trim();
+  if(!nuovo||nuovo===vecchio)return;
+  if(categorie[t].some(c=>c.nome.toLowerCase()===nuovo.toLowerCase())){alert('Esiste già una categoria con questo nome');return;}
+  categorie[t][i].nome=nuovo;
+  voci.forEach(v=>{if(v.tipo===t&&v.cat===vecchio)v.cat=nuovo;});
+  salvaTutto();salvaCat();disegnaCat();
+}
+function eliminaCat(t,i){
+  const c=categorie[t][i];
+  const usate=voci.filter(v=>v.tipo===t&&v.cat===c.nome).length;
+  const msg=usate?`Eliminare "${c.nome}"? Le ${usate} voci già inserite restano com'erano.`:`Eliminare "${c.nome}"?`;
+  if(!confirm(msg))return;
+  categorie[t].splice(i,1);
+  salvaCat();disegnaCat();
+}
 let oggi=new Date();
 let anno=oggi.getFullYear(), mese=oggi.getMonth();
 let tipo='u', selId=null, pagina='home';
@@ -200,7 +276,7 @@ function vai(p){
   pagina=p;
   document.getElementById('menu').classList.remove('on');
   document.querySelectorAll('.pagina').forEach(s=>s.classList.toggle('on',s.id===p));
-  document.getElementById('titolo').textContent={home:'Home',grafMese:'Grafico mensile',grafAnno:'Riepilogo annuale'}[p];
+  document.getElementById('titolo').textContent={home:'Home',grafMese:'Grafico mensile',grafAnno:'Riepilogo annuale',categorie:'Categorie'}[p];
   disegna();
 }
 function cambiaMese(d){
@@ -212,7 +288,7 @@ function cambiaMese(d){
 function cambiaAnno(d){anno+=d;disegna();}
 
 function riempiCat(){
-  document.getElementById('fCat').innerHTML=(tipo==='u'?CAT_U:CAT_E).map(c=>`<option>${c}</option>`).join('');
+  document.getElementById('fCat').innerHTML=categorie[tipo].map(c=>`<option value="${esc(c.nome)}">${esc(c.nome)}</option>`).join('');
 }
 function setTipo(t){
   tipo=t;
@@ -267,18 +343,18 @@ function torta(el,dati){
   if(!tot){box.innerHTML='<div class="vuoto">Nessuna spesa</div>';return;}
   let ang=-Math.PI/2, svg='<svg width="220" height="220" viewBox="-110 -110 220 220">';
   if(dati.length===1){
-    svg+=`<circle r="100" fill="${COLORI[0]}"/>`;
+    svg+=`<circle r="100" fill="${coloreCat(dati[0][0])}"/>`;
   }else{
     dati.forEach((d,i)=>{
       const a=d[1]/tot*Math.PI*2;
       const x1=100*Math.cos(ang),y1=100*Math.sin(ang);
       ang+=a;
       const x2=100*Math.cos(ang),y2=100*Math.sin(ang);
-      svg+=`<path d="M0 0 L${x1} ${y1} A100 100 0 ${a>Math.PI?1:0} 1 ${x2} ${y2} Z" fill="${COLORI[i%COLORI.length]}" stroke="#fff" stroke-width="2"/>`;
+      svg+=`<path d="M0 0 L${x1} ${y1} A100 100 0 ${a>Math.PI?1:0} 1 ${x2} ${y2} Z" fill="${coloreCat(d[0])}" stroke="#fff" stroke-width="2"/>`;
     });
   }
   svg+='</svg>';
-  const leg=dati.map((d,i)=>`<div class="leg"><i style="background:${COLORI[i%COLORI.length]}"></i><span>${d[0]}</span><span>${Math.round(d[1]/tot*100)}% · ${euro(d[1])}</span></div>`).join('');
+  const leg=dati.map((d,i)=>`<div class="leg"><i style="background:${coloreCat(d[0])}"></i><span>${d[0]}</span><span>${Math.round(d[1]/tot*100)}% · ${euro(d[1])}</span></div>`).join('');
   box.innerHTML=svg+'<div style="margin-top:12px">'+leg+'</div>';
 }
 
@@ -358,6 +434,7 @@ function disegna(){
       return `<div class="riga ${v.tipo}" onclick="mostra(${v.id})"><span>${d}/${m}</span><span>${v.cat}</span><span class="imp">${v.tipo==='u'?'-':'+'}${euro(v.imp)}</span></div>`;
     }).join('');
   }
+  if(pagina==='categorie') disegnaCat();
   if(pagina==='grafMese'){torta('tortaMese',perCategoria(del));tortaEU('tortaEU',e,u);}
   if(pagina==='grafAnno'){
     document.getElementById('annoNome').textContent=anno;
@@ -371,6 +448,7 @@ function disegna(){
   }
 }
 
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
 document.addEventListener('click',ev=>{
   if(!ev.target.closest('.menu')&&!ev.target.closest('.burger'))document.getElementById('menu').classList.remove('on');
 });
