@@ -181,6 +181,7 @@ svg text{fill:var(--sub)}
   <div class="accu">
     <div class="ac"><small>Investimenti</small><b id="accInv">0</b></div>
     <div class="ac"><small>Fondo pensione</small><b id="accPen">0</b></div>
+    <div class="ac"><small>Inv. assicurativi</small><b id="accAss">0</b></div>
   </div>
   <div class="lista" id="lista"></div>
   <button class="fab" onclick="apriNuovo()">+</button>
@@ -231,6 +232,7 @@ svg text{fill:var(--sub)}
   <div class="accu">
     <div class="ac"><small>Investimenti</small><b id="pInv">0</b><button onclick="modificaAccu('inv')">Modifica</button></div>
     <div class="ac"><small>Fondo pensione</small><b id="pPen">0</b><button onclick="modificaAccu('pen')">Modifica</button></div>
+    <div class="ac"><small>Inv. assicurativi</small><b id="pAss">0</b><button onclick="modificaAccu('ass')">Modifica</button></div>
   </div>
   <div class="card"><h4>Versamenti mese per mese</h4><div id="barreAccu"></div></div>
   <div class="card"><h4>Riepilogo dell'anno</h4><div id="riepAccu"></div></div>
@@ -304,7 +306,7 @@ svg text{fill:var(--sub)}
 <!-- Riquadro nuova voce -->
 <div class="overlay" id="ovNuovo">
   <div class="modal">
-    <h3>Nuova voce</h3>
+    <h3 id="nvTit">Nuova voce</h3>
     <div class="tipo">
       <button id="bU" class="sel" onclick="setTipo('u')">Spesa</button>
       <button id="bE" onclick="setTipo('e')">Entrata</button>
@@ -353,6 +355,7 @@ svg text{fill:var(--sub)}
     <div class="nota" id="dNota"></div>
     <div class="azioni">
       <button class="del" onclick="elimina()">Elimina</button>
+      <button class="ok" onclick="modificaVoce()">Modifica</button>
       <button class="no" onclick="chiudi('ovDett')">Chiudi</button>
     </div>
   </div>
@@ -365,7 +368,7 @@ const CAT_DEFAULT={
   u:[['Spesa alimentare',COLORI[0]],['Bar e ristoranti',COLORI[1]],['Trasporti',COLORI[2]],['Viaggi',COLORI[3]],['Bollette',COLORI[4]],['Casa',COLORI[5]],['Salute',COLORI[6]],['Svago',COLORI[7]],['Abbigliamento',COLORI[8]],['Altro',COLORI[9]]].map(c=>({nome:c[0],colore:c[1]})),
   e:[{nome:'Stipendio',colore:'#1e8a4c'},{nome:'Altre entrate',colore:'#16a085'}]
 };
-const ICONE={'Spesa alimentare':'🍔','Bar e ristoranti':'☕','Trasporti':'🚌','Viaggi':'✈️','Bollette':'💡','Casa':'🏠','Salute':'💊','Svago':'🎬','Abbigliamento':'👕','Altro':'📦','Banca':'💶','Investimenti':'📈','Fondo pensione':'🏦','Stipendio':'💰','Altre entrate':'💶'};
+const ICONE={'Spesa alimentare':'🍔','Bar e ristoranti':'☕','Trasporti':'🚌','Viaggi':'✈️','Bollette':'💡','Casa':'🏠','Salute':'💊','Svago':'🎬','Abbigliamento':'👕','Altro':'📦','Banca':'💶','Investimenti':'📈','Fondo pensione':'🏦','Investimenti assicurativi':'🛡️','Stipendio':'💰','Altre entrate':'💶'};
 let iconeUtente=JSON.parse(localStorage.getItem('iconeUtente')||'{}');
 function iconaCat(nome){return iconeUtente[nome]||ICONE[nome]||'🏷️';}
 const SCELTA_ICONE=['🍔','🍕','🍎','🥖','🥩','🐟','🥗','☕','🍺','🍷','🛒','🚌','🚗','⛽','🚲','✈️','🚆','🏖️','💡','💧','🔥','📱','🌐','🏠','🛋️','🔧','🧹','💊','🩺','🦷','🏋️','🎬','🎮','🎵','📚','🎁','👕','👟','💇','🐶','🐱','👶','🎓','💼','💶','💰','🏦','📈','🧾','📦','🏷️','❤️','⭐'];
@@ -403,7 +406,10 @@ let categorie=JSON.parse(localStorage.getItem('categorie')||'null')||CAT_DEFAULT
 if(!categorie.u.some(c=>c.nome==='Banca')){categorie.u.push({nome:'Banca',colore:'#2c7a7b'});localStorage.setItem('categorie',JSON.stringify(categorie));}
 if(!categorie.u.some(c=>c.nome==='Investimenti')){categorie.u.push({nome:'Investimenti',colore:'#2e86c1'});localStorage.setItem('categorie',JSON.stringify(categorie));}
 if(!categorie.u.some(c=>c.nome==='Fondo pensione')){categorie.u.push({nome:'Fondo pensione',colore:'#8e6bbf'});localStorage.setItem('categorie',JSON.stringify(categorie));}
+if(!categorie.u.some(c=>c.nome==='Investimenti assicurativi')){categorie.u.push({nome:'Investimenti assicurativi',colore:'#e0913a'});localStorage.setItem('categorie',JSON.stringify(categorie));}
 let accu=JSON.parse(localStorage.getItem('accu')||'null')||{inv:{nome:'Investimenti',base:0},pen:{nome:'Fondo pensione',base:0}};
+if(!accu.ass)accu.ass={nome:'Investimenti assicurativi',base:0};
+const ACCU_CHIAVI=['inv','pen','ass'];
 function salvaAccu(){localStorage.setItem('accu',JSON.stringify(accu));}
 let conto=JSON.parse(localStorage.getItem('conto')||'null')||{base:0};
 function salvaConto(){localStorage.setItem('conto',JSON.stringify(conto));}
@@ -435,39 +441,45 @@ function totAccu(k){
 function disegnaAccu(){
   document.getElementById('accInv').textContent=euro(totAccu('inv'));
   document.getElementById('accPen').textContent=euro(totAccu('pen'));
+  document.getElementById('accAss').textContent=euro(totAccu('ass'));
 }
 function disegnaPaginaAccu(){
   document.getElementById('accAnno').textContent=anno;
   document.getElementById('pInv').textContent=euro(totAccu('inv'));
   document.getElementById('pPen').textContent=euro(totAccu('pen'));
+  document.getElementById('pAss').textContent=euro(totAccu('ass'));
   const nomi=['G','F','M','A','M','G','L','A','S','O','N','D'];
-  const I=[],P=[];
+  const I=[],P=[],A=[];
   for(let m=0;m<12;m++){
     const pref=anno+'-'+String(m+1).padStart(2,'0');
     const del=voci.filter(v=>(v.tipo==='u'||v.tipo==='a')&&v.data.startsWith(pref));
     I.push(del.filter(v=>v.cat===accu.inv.nome).reduce((s,v)=>s+v.imp,0));
     P.push(del.filter(v=>v.cat===accu.pen.nome).reduce((s,v)=>s+v.imp,0));
+    A.push(del.filter(v=>v.cat===accu.ass.nome).reduce((s,v)=>s+v.imp,0));
   }
-  const max=Math.max(1,...I,...P);
-  const W=320,H=190,base=160,bw=9;
+  const max=Math.max(1,...I,...P,...A);
+  const W=320,H=190,base=160,bw=7;
   let s='<svg width="100%" viewBox="0 0 '+W+' '+H+'">';
   for(let m=0;m<12;m++){
     const x=10+m*25.5;
-    const hi=I[m]/max*140, hp=P[m]/max*140;
+    const hi=I[m]/max*140, hp=P[m]/max*140, ha=A[m]/max*140;
     s+='<rect x="'+x+'" y="'+(base-hi)+'" width="'+bw+'" height="'+hi+'" rx="2" fill="#2e86c1"/>';
     s+='<rect x="'+(x+bw+1)+'" y="'+(base-hp)+'" width="'+bw+'" height="'+hp+'" rx="2" fill="#8e6bbf"/>';
+    s+='<rect x="'+(x+2*bw+2)+'" y="'+(base-ha)+'" width="'+bw+'" height="'+ha+'" rx="2" fill="#e0913a"/>';
     s+='<text x="'+(x+bw)+'" y="178" font-size="10" text-anchor="middle">'+nomi[m]+'</text>';
   }
   s+='<line x1="5" y1="'+base+'" x2="'+(W-5)+'" y2="'+base+'" stroke="#888"/></svg>';
   s+='<div class="leg"><i style="background:#2e86c1"></i><span>Investimenti</span></div>';
   s+='<div class="leg"><i style="background:#8e6bbf"></i><span>Fondo pensione</span></div>';
+  s+='<div class="leg"><i style="background:#e0913a"></i><span>Investimenti assicurativi</span></div>';
   document.getElementById('barreAccu').innerHTML=s;
-  const sI=I.reduce((a,b)=>a+b,0), sP=P.reduce((a,b)=>a+b,0);
+  const sI=I.reduce((a,b)=>a+b,0), sP=P.reduce((a,b)=>a+b,0), sA=A.reduce((a,b)=>a+b,0);
   document.getElementById('riepAccu').innerHTML=
     '<div class="leg"><i style="background:#2e86c1"></i><span>Investimenti versati nel '+anno+'</span><span>'+euro(sI)+'</span></div>'+
     '<div class="leg"><i style="background:#8e6bbf"></i><span>Fondo pensione versato nel '+anno+'</span><span>'+euro(sP)+'</span></div>'+
-    '<div class="leg"><i style="background:var(--verde)"></i><span>Totale versato nel '+anno+'</span><span>'+euro(sI+sP)+'</span></div>';
-  const elenco=voci.filter(v=>(v.tipo==='u'||v.tipo==='a')&&(v.cat===accu.inv.nome||v.cat===accu.pen.nome)).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,30);
+    '<div class="leg"><i style="background:#e0913a"></i><span>Inv. assicurativi versati nel '+anno+'</span><span>'+euro(sA)+'</span></div>'+
+    '<div class="leg"><i style="background:var(--verde)"></i><span>Totale versato nel '+anno+'</span><span>'+euro(sI+sP+sA)+'</span></div>';
+  const elenco=voci.filter(v=>(v.tipo==='u'||v.tipo==='a')&&(v.cat===accu.inv.nome||v.cat===accu.pen.nome||v.cat===accu.ass.nome)).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,30);
   document.getElementById('listaAccu').innerHTML=elenco.length?elenco.map(v=>{
     const [y,m,d]=v.data.split('-');
     return '<div class="riga u" onclick="mostra('+v.id+')"><span>'+d+'/'+m+'/'+y.slice(2)+'</span><span>'+esc(v.cat)+(v.tipo==='a'?' (accumulo)':'')+'</span><span class="imp">-'+euro(v.imp)+'</span></div>';
@@ -541,7 +553,8 @@ function rinominaCat(t,i){
   if(categorie[t].some(c=>c.nome.toLowerCase()===nuovo.toLowerCase())){alert('Esiste già una categoria con questo nome');return;}
   categorie[t][i].nome=nuovo;
   if(iconeUtente[vecchio]){iconeUtente[nuovo]=iconeUtente[vecchio];delete iconeUtente[vecchio];localStorage.setItem('iconeUtente',JSON.stringify(iconeUtente));}
-  voci.forEach(v=>{if(v.tipo===t&&v.cat===vecchio)v.cat=nuovo;});
+  voci.forEach(v=>{if((v.tipo===t||(t==='u'&&v.tipo==='a'))&&v.cat===vecchio)v.cat=nuovo;});
+  if(t==='u'){ACCU_CHIAVI.forEach(k=>{if(accu[k].nome===vecchio)accu[k].nome=nuovo;});salvaAccu();}
   salvaTutto();salvaCat();disegnaCat();
 }
 function eliminaCat(t,i){
@@ -719,7 +732,7 @@ function esportaExcel(){
     const righe=[['Mese','Data','Tipo','Categoria','Importo','Nota']];
     ordinate.forEach(v=>{
       const [y,m,d]=v.data.split('-');
-      righe.push([nomiMesi[parseInt(m,10)-1]+' '+y,d+'/'+m+'/'+y,v.tipo==='u'?'Spesa':'Entrata',v.cat,String(v.imp).replace('.',','),v.nota||'']);
+      righe.push([nomiMesi[parseInt(m,10)-1]+' '+y,d+'/'+m+'/'+y,v.tipo==='u'?'Spesa':(v.tipo==='a'?'Accumulo':'Entrata'),v.cat,String(v.imp).replace('.',','),v.nota||'']);
     });
     righe.push([]);
     righe.push(['RIEPILOGO PER MESE']);
@@ -782,7 +795,7 @@ async function importa(inp){
     if(!confirm('Trovate '+o.voci.length+' voci. Sostituire i dati attuali con il backup?'))return;
     voci=o.voci;categorie=o.categorie;
     if(Array.isArray(o.fisse)){fisse=o.fisse;salvaFisse();}
-    if(o.accu&&o.accu.inv&&o.accu.pen){accu=o.accu;salvaAccu();}
+    if(o.accu&&o.accu.inv&&o.accu.pen){accu=o.accu;if(!accu.ass)accu.ass={nome:'Investimenti assicurativi',base:0};salvaAccu();}
     if(o.conto&&typeof o.conto.base==='number'){conto=o.conto;salvaConto();}
     if(o.iconeUtente){iconeUtente=o.iconeUtente;localStorage.setItem('iconeUtente',JSON.stringify(iconeUtente));}
     salvaTutto();salvaCat();
@@ -831,7 +844,7 @@ function cambiaAnno(d){anno+=d;disegna();}
 /* NUOVA VOCE */
 function riempiCat(){
   if(tipo==='a'){
-    document.getElementById('fCat').innerHTML=[accu.inv.nome,accu.pen.nome].map(n=>`<option value="${esc(n)}">${iconaCat(n)} ${esc(n)}</option>`).join('');
+    document.getElementById('fCat').innerHTML=[accu.inv.nome,accu.pen.nome,accu.ass.nome].map(n=>`<option value="${esc(n)}">${iconaCat(n)} ${esc(n)}</option>`).join('');
     return;
   }
   document.getElementById('fCat').innerHTML=categorie[tipo].map(c=>`<option value="${esc(c.nome)}">${iconaCat(c.nome)} ${esc(c.nome)}</option>`).join('');
@@ -843,7 +856,23 @@ function setTipo(t){
   document.getElementById('bA').classList.toggle('sel',t==='a');
   riempiCat();
 }
+let modId=null;
+function modificaVoce(){
+  const v=voci.find(x=>x.id===selId);
+  if(!v)return;
+  chiudi('ovDett');
+  modId=v.id;
+  setTipo(v.tipo);
+  document.getElementById('fCat').value=v.cat;
+  document.getElementById('fData').value=v.data;
+  document.getElementById('fImp').value=v.imp;
+  document.getElementById('fNota').value=v.nota||'';
+  document.getElementById('nvTit').textContent='Modifica voce';
+  document.getElementById('ovNuovo').classList.add('on');
+}
 function apriNuovo(){
+  modId=null;
+  document.getElementById('nvTit').textContent='Nuova voce';
   setTipo('u');
   const d=new Date();
   const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -856,7 +885,15 @@ function salva(){
   const data=document.getElementById('fData').value;
   const imp=parseFloat(document.getElementById('fImp').value);
   if(!data||isNaN(imp)||imp<=0){alert('Inserisci data e importo valido');return;}
-  voci.push({id:Date.now(),tipo,data,cat:document.getElementById('fCat').value,imp,nota:document.getElementById('fNota').value.trim()});
+  const cat=document.getElementById('fCat').value;
+  const nota=document.getElementById('fNota').value.trim();
+  if(modId!==null){
+    const v=voci.find(x=>x.id===modId);
+    if(v){v.tipo=tipo;v.data=data;v.cat=cat;v.imp=imp;v.nota=nota;}
+    modId=null;
+  }else{
+    voci.push({id:Date.now(),tipo,data,cat,imp,nota});
+  }
   salvaTutto();
   chiudi('ovNuovo');
   const [y,m]=data.split('-');
@@ -1019,4 +1056,4 @@ document.addEventListener('click',ev=>{
 disegna();
 </script>
 </body>
-</html> 
+</html>
