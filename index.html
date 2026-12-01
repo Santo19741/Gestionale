@@ -21,6 +21,7 @@
   <button class="burger" onclick="toggleMenu()">☰</button>
   <div id="titolo">Home</div>
   <button id="btnTema" onclick="cambiaTema()">🌙</button>
+  <button onclick="apriColori()">🎨</button>
   <button onclick="toggleCerca()">🔍</button>
   <div class="menu" id="menu">
     <div onclick="vai('home')">Home</div>
@@ -235,6 +236,10 @@
     <details class="gd"><summary>12. Blocco all'apertura</summary><div>
       <p>Sempre nel menu Backup puoi attivare il blocco: l'app chiede impronta o PIN del telefono a ogni apertura. Utile se presti il telefono. Per disattivarlo serve sbloccare di nuovo.</p>
     </div></details>
+    <details class="gd"><summary>13. Colori</summary><div>
+      <p>Il tasto <b>🎨</b> accanto al sole o alla luna in alto apre i colori. Puoi scegliere il colore principale, lo sfondo, il colore delle entrate e quello delle spese, e vedi subito il risultato.</p>
+      <p>I colori sono separati per il tema scuro e per quello chiaro: cambia tema per sceglierli anche nell'altro. <b>Ripristina</b> torna ai colori originali del tema in uso.</p>
+    </div></details>
   </div>
 </section>
 
@@ -251,6 +256,25 @@
     <div class="azioni">
       <button class="no" onclick="iconaDefault()">Icona standard</button>
       <button class="no" onclick="chiudi('ovIcone')">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Riquadro colori -->
+<div class="overlay" id="ovColori">
+  <div class="modal">
+    <h3 id="colTit">Colori</h3>
+    <label>Colore principale (barra in alto e pulsanti)</label>
+    <input type="color" id="cPrinc" oninput="cambiaColore()">
+    <label>Sfondo</label>
+    <input type="color" id="cSfondo" oninput="cambiaColore()">
+    <label>Entrate</label>
+    <input type="color" id="cEntr" oninput="cambiaColore()">
+    <label>Spese</label>
+    <input type="color" id="cSpese" oninput="cambiaColore()">
+    <div class="azioni">
+      <button class="no" onclick="ripristinaColori()">Ripristina</button>
+      <button class="ok" onclick="chiudi('ovColori')">Fatto</button>
     </div>
   </div>
 </div>

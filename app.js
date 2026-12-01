@@ -148,9 +148,61 @@ function coloreCat(nome){
   return c?c.colore:'#7f8c8d';
 }
 
+/* COLORI */
+let colori=JSON.parse(localStorage.getItem('colori')||'{}');
+function colV(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function mixHex(h,t,f){
+  const n=parseInt(h.slice(1),16);
+  return '#'+[n>>16&255,n>>8&255,n&255].map(c=>Math.round(c+(t-c)*f).toString(16).padStart(2,'0')).join('');
+}
+function rgbDa(h){const n=parseInt(h.slice(1),16);return (n>>16&255)+','+(n>>8&255)+','+(n&255);}
+function applicaColori(t){
+  const st=document.documentElement.style,c=colori[t]||{},sc=t==='scuro';
+  ['--accento','--head','--head2','--g1','--g2','--bg1','--bg2','--verde','--rosso','--t1','--t2'].forEach(k=>st.removeProperty(k));
+  if(c.p){
+    st.setProperty('--accento',c.p);
+    st.setProperty('--head',sc?mixHex(c.p,0,.7):c.p);
+    st.setProperty('--head2',sc?mixHex(c.p,0,.5):mixHex(c.p,255,.15));
+    st.setProperty('--g1',c.p);
+    st.setProperty('--g2',mixHex(c.p,0,.35));
+    st.setProperty('--t1',rgbDa(c.p));
+  }
+  if(c.s){
+    st.setProperty('--bg2',c.s);
+    st.setProperty('--bg1',sc?mixHex(c.s,0,.55):mixHex(c.s,255,.55));
+  }
+  if(c.e)st.setProperty('--verde',c.e);
+  if(c.r){st.setProperty('--rosso',c.r);st.setProperty('--t2',rgbDa(c.r));}
+}
+function apriColori(){
+  const t=document.documentElement.getAttribute('data-tema'),c=colori[t]||{};
+  document.getElementById('colTit').textContent='Colori del tema '+(t==='scuro'?'scuro':'chiaro');
+  document.getElementById('cPrinc').value=c.p||colV('--accento');
+  document.getElementById('cSfondo').value=c.s||colV('--bg2');
+  document.getElementById('cEntr').value=c.e||colV('--verde');
+  document.getElementById('cSpese').value=c.r||colV('--rosso');
+  document.getElementById('ovColori').classList.add('on');
+}
+function cambiaColore(){
+  const t=document.documentElement.getAttribute('data-tema');
+  colori[t]={p:document.getElementById('cPrinc').value,s:document.getElementById('cSfondo').value,e:document.getElementById('cEntr').value,r:document.getElementById('cSpese').value};
+  localStorage.setItem('colori',JSON.stringify(colori));
+  applicaColori(t);
+  disegna();
+}
+function ripristinaColori(){
+  const t=document.documentElement.getAttribute('data-tema');
+  delete colori[t];
+  localStorage.setItem('colori',JSON.stringify(colori));
+  applicaColori(t);
+  disegna();
+  apriColori();
+}
+
 /* TEMA */
 function applicaTema(t){
   document.documentElement.setAttribute('data-tema',t);
+  applicaColori(t);
   document.getElementById('btnTema').textContent=t==='scuro'?'☀️':'🌙';
   const m=document.querySelector('meta[name=theme-color]');
   if(m)m.setAttribute('content',t==='scuro'?'#0c1f19':'#14634f');
@@ -417,7 +469,7 @@ function unb64(s){const r=atob(s),a=new Uint8Array(r.length);for(let i=0;i<r.len
 function statoBk(t,ok){const e=document.getElementById('bkStato');e.textContent=t;e.style.color=ok?'var(--verde)':'var(--rosso)';}
 async function esporta(){
   try{
-    const file=JSON.stringify({app:'gestionale',versione:6,voci,categorie,fisse,accu,iconeUtente,conto});
+    const file=JSON.stringify({app:'gestionale',versione:6,voci,categorie,fisse,accu,iconeUtente,conto,colori});
     const d=new Date();
     const nome='backup-gestionale-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
     const blob=new Blob([file],{type:'application/json'});
@@ -442,6 +494,7 @@ async function importa(inp){
     if(Array.isArray(o.fisse)){fisse=o.fisse;salvaFisse();}
     if(o.accu&&o.accu.inv&&o.accu.pen){accu=o.accu;if(!accu.ass)accu.ass={nome:'Investimenti assicurativi',base:0};salvaAccu();}
     if(o.conto&&typeof o.conto.base==='number'){conto=o.conto;salvaConto();}
+    if(o.colori){colori=o.colori;localStorage.setItem('colori',JSON.stringify(colori));applicaColori(document.documentElement.getAttribute('data-tema'));}
     if(o.iconeUtente){iconeUtente=o.iconeUtente;localStorage.setItem('iconeUtente',JSON.stringify(iconeUtente));}
     salvaTutto();salvaCat();
     statoBk('Backup importato: '+o.voci.length+' voci recuperate',true);
@@ -650,7 +703,7 @@ function tortaEU(el,e,u){
   const box=document.getElementById(el);
   const tot=e+u;
   if(!tot){box.innerHTML='<div class="vuoto">Nessun dato</div>';return;}
-  const dati=[['Spese',u,'#e0463a'],['Entrate',e,'#22b866']].filter(d=>d[1]>0);
+  const dati=[['Spese',u,colV('--rosso')],['Entrate',e,colV('--verde')]].filter(d=>d[1]>0);
   let ang=-Math.PI/2, svg='<svg width="150" height="150" viewBox="-110 -110 220 220">';
   if(dati.length===1){
     svg+=`<circle r="100" fill="${dati[0][2]}"/>`;
@@ -664,7 +717,7 @@ function tortaEU(el,e,u){
     });
   }
   svg+='</svg>';
-  const leg=[['Spese',u,'#e0463a'],['Entrate',e,'#22b866']].map(d=>`<div class="leg"><i style="background:${d[2]}"></i><span>${d[0]}</span><span>${Math.round(d[1]/tot*100)}% · ${euro(d[1])}</span></div>`).join('');
+  const leg=[['Spese',u,colV('--rosso')],['Entrate',e,colV('--verde')]].map(d=>`<div class="leg"><i style="background:${d[2]}"></i><span>${d[0]}</span><span>${Math.round(d[1]/tot*100)}% · ${euro(d[1])}</span></div>`).join('');
   box.innerHTML=svg+'<div style="margin-top:12px">'+leg+'</div>';
 }
 function barre(){
@@ -682,12 +735,12 @@ function barre(){
   for(let m=0;m<12;m++){
     const x=10+m*25.5;
     const he=E[m]/max*140, hu=U[m]/max*140;
-    s+=`<rect x="${x}" y="${base-he}" width="${bw}" height="${he}" rx="2" fill="#22b866"/>`;
-    s+=`<rect x="${x+bw+1}" y="${base-hu}" width="${bw}" height="${hu}" rx="2" fill="#e0463a"/>`;
+    s+=`<rect x="${x}" y="${base-he}" width="${bw}" height="${he}" rx="2" fill="${colV('--verde')}"/>`;
+    s+=`<rect x="${x+bw+1}" y="${base-hu}" width="${bw}" height="${hu}" rx="2" fill="${colV('--rosso')}"/>`;
     s+=`<text x="${x+bw}" y="178" font-size="10" text-anchor="middle">${nomi[m]}</text>`;
   }
   s+=`<line x1="5" y1="${base}" x2="${W-5}" y2="${base}" stroke="#888"/></svg>`;
-  s+='<div class="leg"><i style="background:#22b866"></i><span>Entrate</span></div><div class="leg"><i style="background:#e0463a"></i><span>Spese</span></div>';
+  s+='<div class="leg"><i style="background:var(--verde)"></i><span>Entrate</span></div><div class="leg"><i style="background:var(--rosso)"></i><span>Spese</span></div>';
   box.innerHTML=s;
 }
 

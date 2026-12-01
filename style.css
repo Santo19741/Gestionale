@@ -2,7 +2,7 @@
 :root{
   --bg1:#f4f8f6;--bg2:#dff0e8;--card:rgba(255,255,255,.82);--testo:#17211d;--sub:#5d6b65;
   --bordo:rgba(0,0,0,.08);--ombra:0 2px 10px rgba(20,60,40,.12);--head:#14634f;--head2:#1e8a6a;
-  --input:#ffffff;--verde:#13924d;--rosso:#d23a2b;--accento:#14634f;--overlay:rgba(0,0,0,.45);
+  --input:#ffffff;--verde:#13924d;--rosso:#d23a2b;--accento:#14634f;--overlay:rgba(0,0,0,.45);--g1:#22c55e;--g2:#14634f;--t1:34,197,94;--t2:239,68,68;
 }
 [data-tema=scuro]{
   --bg1:#060d0b;--bg2:#0f2a22;--card:rgba(24,38,33,.82);--testo:#e8f1ed;--sub:#93a69d;
@@ -11,9 +11,9 @@
 }
 body{margin:0;font-family:system-ui,sans-serif;color:var(--testo);min-height:100vh;
   background:
-    radial-gradient(circle at 15% 8%,rgba(34,197,94,.20),transparent 40%),
-    radial-gradient(circle at 90% 30%,rgba(239,68,68,.10),transparent 38%),
-    radial-gradient(circle at 20% 95%,rgba(34,197,94,.16),transparent 42%),
+    radial-gradient(circle at 15% 8%,rgba(var(--t1),.20),transparent 40%),
+    radial-gradient(circle at 90% 30%,rgba(var(--t2),.10),transparent 38%),
+    radial-gradient(circle at 20% 95%,rgba(var(--t1),.16),transparent 42%),
     linear-gradient(160deg,var(--bg1),var(--bg2));
   background-attachment:fixed}
 header{background:linear-gradient(90deg,var(--head),var(--head2));color:#fff;padding:12px 14px;display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:15;box-shadow:0 2px 10px rgba(0,0,0,.3)}
@@ -49,7 +49,7 @@ header button{background:transparent;border:0;color:#fff;line-height:1;padding:6
 .riga .imp{font-weight:700}
 .riga.u .imp{color:var(--rosso)}.riga.e .imp{color:var(--verde)}
 .vuoto{text-align:center;color:var(--sub);padding:30px}
-.fab{position:fixed;right:18px;bottom:18px;width:60px;height:60px;border-radius:50%;border:0;background:linear-gradient(135deg,#22c55e,#14634f);color:#fff;font-size:34px;box-shadow:0 4px 14px rgba(0,0,0,.5);z-index:10}
+.fab{position:fixed;right:18px;bottom:18px;width:60px;height:60px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-size:34px;box-shadow:0 4px 14px rgba(0,0,0,.5);z-index:10}
 .overlay{position:fixed;inset:0;background:var(--overlay);display:none;align-items:center;justify-content:center;padding:20px;z-index:30}
 .overlay.on{display:flex}
 .modal{background:var(--bg1);color:var(--testo);border-radius:16px;padding:18px;width:100%;max-width:400px;border:1px solid var(--bordo)}
@@ -108,7 +108,7 @@ svg text{fill:var(--sub)}
 .fissa .fb{display:flex;gap:6px;justify-content:flex-end}
 .fissa button{border:0;border-radius:8px;padding:6px 10px;font-size:13px}
 .fissa .ren{background:var(--bordo);color:var(--testo)}.fissa .rm{background:var(--rosso);color:#fff}
-.btnpieno{display:block;width:calc(100% - 24px);margin:6px 12px 16px;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:600;color:#fff;background:linear-gradient(135deg,#22c55e,#14634f)}
+.btnpieno{display:block;width:calc(100% - 24px);margin:6px 12px 16px;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2))}
 .blocco{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;text-align:center;background:linear-gradient(160deg,#060d0b,#0f2a22);color:#e8f1ed}
 .blocco.on{display:flex}
 .blocco .lk{font-size:64px}
@@ -117,7 +117,7 @@ svg text{fill:var(--sub)}
 .interr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
 .bk{padding:6px 12px 40px}
 .bkbtn{display:block;width:100%;border:0;border-radius:14px;padding:18px;font-size:18px;font-weight:600;margin:10px 0;color:#fff;box-shadow:var(--ombra)}
-.bkbtn.esp{background:linear-gradient(135deg,#22c55e,#14634f)}
+.bkbtn.esp{background:linear-gradient(135deg,var(--g1),var(--g2))}
 .bkbtn.imp{background:linear-gradient(135deg,#3b82f6,#1e3a8a)}
 .bk p{color:var(--sub);font-size:14px;margin:6px 4px}
 .bk .stato{margin:10px 4px;font-weight:600}
@@ -129,3 +129,4 @@ svg text{fill:var(--sub)}
 .gd div{padding:0 14px 14px;font-size:15px;line-height:1.45;color:var(--sub)}
 .gd div b{color:var(--testo)}
 .gd div p{margin:0 0 8px}
+.modal input[type=color]{height:44px;padding:3px}
