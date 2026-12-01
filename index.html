@@ -41,6 +41,10 @@ header button{background:transparent;border:0;color:#fff;line-height:1;padding:6
 .menu div:last-child{border:0}
 .pagina{display:none}
 .pagina.on{display:block}
+.conto{margin:10px 12px 0;background:var(--card);backdrop-filter:blur(6px);border-radius:14px;padding:10px 12px;box-shadow:var(--ombra);border:1px solid var(--bordo);text-align:center}
+.conto small{display:block;color:var(--sub);font-size:13px}
+.conto b{display:block;font-size:28px;color:var(--verde);margin-top:2px}
+.conto b.neg{color:var(--rosso)}
 .data{text-align:center;font-size:17px;font-weight:600;padding:14px 12px 0;text-transform:capitalize}
 .mese{display:flex;align-items:center;justify-content:center;gap:16px;padding:8px}
 .mese button{background:var(--card);color:var(--testo);border:1px solid var(--bordo);border-radius:10px;font-size:22px;padding:2px 14px}
@@ -159,6 +163,7 @@ svg text{fill:var(--sub)}
 
 <!-- HOME -->
 <section class="pagina on" id="home">
+  <div class="conto" onclick="modificaConto()"><small>Saldo conto (tocca per modificare)</small><b id="contoSaldo">0</b></div>
   <div class="data" id="oggiData"></div>
   <div class="mese">
     <button onclick="cambiaMese(-1)">‹</button>
@@ -400,6 +405,27 @@ if(!categorie.u.some(c=>c.nome==='Investimenti')){categorie.u.push({nome:'Invest
 if(!categorie.u.some(c=>c.nome==='Fondo pensione')){categorie.u.push({nome:'Fondo pensione',colore:'#8e6bbf'});localStorage.setItem('categorie',JSON.stringify(categorie));}
 let accu=JSON.parse(localStorage.getItem('accu')||'null')||{inv:{nome:'Investimenti',base:0},pen:{nome:'Fondo pensione',base:0}};
 function salvaAccu(){localStorage.setItem('accu',JSON.stringify(accu));}
+let conto=JSON.parse(localStorage.getItem('conto')||'null')||{base:0};
+function salvaConto(){localStorage.setItem('conto',JSON.stringify(conto));}
+function movConto(){
+  return voci.reduce((s,v)=>v.tipo==='e'?s+v.imp:s-v.imp,0);
+}
+function totConto(){return conto.base+movConto();}
+function disegnaConto(){
+  const el=document.getElementById('contoSaldo');
+  const t=totConto();
+  el.textContent=euro(t);
+  el.classList.toggle('neg',t<0);
+}
+function modificaConto(){
+  const att=totConto();
+  const r=prompt('Saldo del conto (adesso '+euro(att)+'). Scrivi il saldo giusto. Entrate e spese future si sommano da qui.',String(Math.round(att*100)/100).replace('.',','));
+  if(r===null)return;
+  const n=parseFloat(String(r).replace(',','.'));
+  if(isNaN(n)){alert('Inserisci un importo valido');return;}
+  conto.base=n-movConto();
+  salvaConto();disegnaConto();
+}
 function versAccu(k){
   return voci.filter(v=>(v.tipo==='u'||v.tipo==='a')&&v.cat===accu[k].nome).reduce((s,v)=>s+v.imp,0);
 }
@@ -444,7 +470,7 @@ function disegnaPaginaAccu(){
   const elenco=voci.filter(v=>(v.tipo==='u'||v.tipo==='a')&&(v.cat===accu.inv.nome||v.cat===accu.pen.nome)).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,30);
   document.getElementById('listaAccu').innerHTML=elenco.length?elenco.map(v=>{
     const [y,m,d]=v.data.split('-');
-    return '<div class="riga '+(v.tipo==='a'?'e':'u')+'" onclick="mostra('+v.id+')"><span>'+d+'/'+m+'/'+y.slice(2)+'</span><span>'+esc(v.cat)+(v.tipo==='a'?' (accumulo)':'')+'</span><span class="imp">'+(v.tipo==='a'?'+':'')+euro(v.imp)+'</span></div>';
+    return '<div class="riga u" onclick="mostra('+v.id+')"><span>'+d+'/'+m+'/'+y.slice(2)+'</span><span>'+esc(v.cat)+(v.tipo==='a'?' (accumulo)':'')+'</span><span class="imp">-'+euro(v.imp)+'</span></div>';
   }).join(''):'<div class="vuoto">Nessun versamento ancora</div>';
 }
 function modificaAccu(k){
@@ -734,7 +760,7 @@ async function chiave(pw,salt){
 function statoBk(t,ok){const e=document.getElementById('bkStato');e.textContent=t;e.style.color=ok?'var(--verde)':'var(--rosso)';}
 async function esporta(){
   try{
-    const file=JSON.stringify({app:'gestionale',versione:5,voci,categorie,fisse,accu,iconeUtente});
+    const file=JSON.stringify({app:'gestionale',versione:6,voci,categorie,fisse,accu,iconeUtente,conto});
     const d=new Date();
     const nome='backup-gestionale-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
     const blob=new Blob([file],{type:'application/json'});
@@ -757,6 +783,7 @@ async function importa(inp){
     voci=o.voci;categorie=o.categorie;
     if(Array.isArray(o.fisse)){fisse=o.fisse;salvaFisse();}
     if(o.accu&&o.accu.inv&&o.accu.pen){accu=o.accu;salvaAccu();}
+    if(o.conto&&typeof o.conto.base==='number'){conto=o.conto;salvaConto();}
     if(o.iconeUtente){iconeUtente=o.iconeUtente;localStorage.setItem('iconeUtente',JSON.stringify(iconeUtente));}
     salvaTutto();salvaCat();
     statoBk('Backup importato: '+o.voci.length+' voci recuperate',true);
@@ -851,10 +878,10 @@ function elimina(){
 }
 
 /* CALCOLI E GRAFICI */
-function somma(arr,t){return arr.filter(v=>v.tipo===t).reduce((s,v)=>s+v.imp,0);}
+function somma(arr,t){return arr.filter(v=>t==='u'?(v.tipo==='u'||v.tipo==='a'):v.tipo===t).reduce((s,v)=>s+v.imp,0);}
 function perCategoria(arr){
   const m={};
-  arr.filter(v=>v.tipo==='u').forEach(v=>m[v.cat]=(m[v.cat]||0)+v.imp);
+  arr.filter(v=>v.tipo==='u'||v.tipo==='a').forEach(v=>m[v.cat]=(m[v.cat]||0)+v.imp);
   return Object.entries(m).sort((a,b)=>b[1]-a[1]);
 }
 function torta(el,dati){
@@ -939,13 +966,14 @@ function disegna(){
     const l=document.getElementById('lista');
     l.innerHTML=ris.length?ris.map(v=>{
       const [y,m,d]=v.data.split('-');
-      return `<div class="riga ${v.tipo}" onclick="mostra(${v.id})"><span>${d}/${m}/${y.slice(2)}</span><span>${esc(v.cat)}</span><span class="imp">${v.tipo==='u'?'-':'+'}${euro(v.imp)}</span></div>`;
+      return `<div class="riga ${v.tipo==='e'?'e':'u'}" onclick="mostra(${v.id})"><span>${d}/${m}/${y.slice(2)}</span><span>${esc(v.cat)}${v.tipo==='a'?' (accumulo)':''}</span><span class="imp">${v.tipo==='e'?'+':'-'}${euro(v.imp)}</span></div>`;
     }).join(''):'<div class="vuoto">Nessun risultato</div>';
   }else if(pagina==='home'){
     document.getElementById('qInfo').textContent='';
     document.getElementById('totE').textContent=euro(e);
     document.getElementById('totU').textContent='-'+euro(u);
     document.getElementById('saldo').textContent=euro(e-u);
+    disegnaConto();
     disegnaAccu();
     const mp=new Date(anno,mese-1,1);
     const prefP=mp.getFullYear()+'-'+String(mp.getMonth()+1).padStart(2,'0');
@@ -962,7 +990,7 @@ function disegna(){
     if(!del.length){l.innerHTML='<div class="vuoto">Nessuna voce in questo mese</div>';}
     else l.innerHTML=del.map(v=>{
       const [y,m,d]=v.data.split('-');
-      return `<div class="riga ${v.tipo}" onclick="mostra(${v.id})"><span>${d}/${m}</span><span>${esc(v.cat)}</span><span class="imp">${v.tipo==='u'?'-':'+'}${euro(v.imp)}</span></div>`;
+      return `<div class="riga ${v.tipo==='e'?'e':'u'}" onclick="mostra(${v.id})"><span>${d}/${m}</span><span>${esc(v.cat)}${v.tipo==='a'?' (accumulo)':''}</span><span class="imp">${v.tipo==='e'?'+':'-'}${euro(v.imp)}</span></div>`;
     }).join('');
   }
   if(pagina==='accumulo') disegnaPaginaAccu();
@@ -991,4 +1019,4 @@ document.addEventListener('click',ev=>{
 disegna();
 </script>
 </body>
-</html>
+</html> 
