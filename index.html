@@ -93,6 +93,14 @@ header button{background:transparent;border:0;color:#fff;line-height:1;padding:6
 .leg span:last-child{margin-left:auto;font-weight:600}
 svg{display:block;margin:0 auto}
 svg text{fill:var(--sub)}
+.ico{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;font-size:22px;flex:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.trasc{opacity:.55;transform:scale(1.02);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.catriga,.fissa{touch-action:pan-y}
+.accu{display:flex;gap:10px;margin:0 12px 10px}
+.accu .ac{flex:1;background:var(--card);backdrop-filter:blur(6px);border-radius:14px;padding:12px;box-shadow:var(--ombra);border:1px solid var(--bordo);text-align:center}
+.accu .ac small{display:block;color:var(--sub);font-size:13px}
+.accu .ac b{display:block;font-size:20px;color:var(--verde);margin:4px 0 8px}
+.accu .ac button{border:0;border-radius:8px;padding:6px 12px;font-size:13px;background:var(--bordo);color:var(--testo)}
 .confr{text-align:center;font-size:14px;color:var(--sub);padding:0 12px 8px}
 .confr b{font-weight:700}
 .confr .su{color:var(--rosso)}.confr .giu{color:var(--verde)}
@@ -135,6 +143,7 @@ svg text{fill:var(--sub)}
     <div onclick="vai('fisse')">Spese fisse</div>
     <div onclick="vai('grafMese')">Grafico mensile</div>
     <div onclick="vai('grafAnno')">Riepilogo annuale</div>
+    <div onclick="vai('accumulo')">Investimenti e pensione</div>
     <div onclick="vai('categorie')">Categorie</div>
     <div onclick="vai('backup')">Backup</div>
   </div>
@@ -160,6 +169,10 @@ svg text{fill:var(--sub)}
   </div>
   <div class="rimane">Ti rimane: <b id="saldo">0</b></div>
   <div class="confr" id="confr"></div>
+  <div class="accu">
+    <div class="ac"><small>Investimenti</small><b id="accInv">0</b></div>
+    <div class="ac"><small>Fondo pensione</small><b id="accPen">0</b></div>
+  </div>
   <div class="lista" id="lista"></div>
   <button class="fab" onclick="apriNuovo()">+</button>
 </section>
@@ -199,6 +212,23 @@ svg text{fill:var(--sub)}
   <div class="card"><h4>Entrate e spese mese per mese</h4><div id="barre"></div></div>
 </section>
 
+<!-- INVESTIMENTI E PENSIONE -->
+<section class="pagina" id="accumulo">
+  <div class="mese">
+    <button onclick="cambiaAnno(-1)">‹</button>
+    <span id="accAnno"></span>
+    <button onclick="cambiaAnno(1)">›</button>
+  </div>
+  <div class="accu">
+    <div class="ac"><small>Investimenti</small><b id="pInv">0</b><button onclick="modificaAccu('inv')">Modifica</button></div>
+    <div class="ac"><small>Fondo pensione</small><b id="pPen">0</b><button onclick="modificaAccu('pen')">Modifica</button></div>
+  </div>
+  <div class="card"><h4>Versamenti mese per mese</h4><div id="barreAccu"></div></div>
+  <div class="card"><h4>Riepilogo dell'anno</h4><div id="riepAccu"></div></div>
+  <div class="sottotit">Ultimi versamenti</div>
+  <div class="lista" style="padding-bottom:30px" id="listaAccu"></div>
+</section>
+
 <!-- CATEGORIE -->
 <section class="pagina" id="categorie">
   <div class="sottotit">Categorie di spesa</div>
@@ -222,14 +252,19 @@ svg text{fill:var(--sub)}
   <div class="bk">
     <div class="card" style="margin:10px 0">
       <h4>Salva i tuoi dati</h4>
-      <p>Crea un file protetto da password con tutte le voci e le categorie. Lo trovi nella cartella Download del telefono.</p>
+      <p>Crea un file di backup con tutte le voci, le categorie e le spese fisse. Lo trovi nella cartella Download del telefono. Il file non ha password: tienilo al sicuro.</p>
       <button class="bkbtn esp" onclick="esporta()">⬇ Esporta backup</button>
     </div>
     <div class="card" style="margin:10px 0">
       <h4>Recupera i tuoi dati</h4>
-      <p>Scegli un file di backup e inserisci la password. Attenzione: i dati attuali verranno sostituiti.</p>
+      <p>Scegli un file di backup. Attenzione: i dati attuali verranno sostituiti.</p>
       <button class="bkbtn imp" onclick="document.getElementById('fileBk').click()">⬆ Importa backup</button>
-      <input type="file" id="fileBk" accept=".gbk,.json,application/json" style="display:none" onchange="importa(this)">
+      <input type="file" id="fileBk" accept=".json,.gbk,application/json" style="display:none" onchange="importa(this)">
+    </div>
+    <div class="card" style="margin:10px 0">
+      <h4>Esporta per Excel</h4>
+      <p>Crea una tabella con tutte le voci, ordinate per mese, che puoi aprire con Excel o Fogli Google per fare i tuoi grafici.</p>
+      <button class="bkbtn esp" onclick="esportaExcel()">📊 Esporta tabella</button>
     </div>
     <div class="card" style="margin:10px 0">
       <h4>Blocco all'apertura</h4>
@@ -237,7 +272,6 @@ svg text{fill:var(--sub)}
       <div class="interr"><span id="bloccoTesto">Blocco disattivato</span><button class="bkbtn imp" style="width:auto;margin:0;padding:12px 18px;font-size:15px" id="bloccoBtn" onclick="toggleBlocco()">Attiva</button></div>
     </div>
     <div class="stato" id="bkStato"></div>
-    <p>Se dimentichi la password il backup non si può recuperare.</p>
   </div>
 </section>
 
@@ -304,7 +338,68 @@ const CAT_DEFAULT={
   u:[['Spesa alimentare',COLORI[0]],['Bar e ristoranti',COLORI[1]],['Trasporti',COLORI[2]],['Viaggi',COLORI[3]],['Bollette',COLORI[4]],['Casa',COLORI[5]],['Salute',COLORI[6]],['Svago',COLORI[7]],['Abbigliamento',COLORI[8]],['Altro',COLORI[9]]].map(c=>({nome:c[0],colore:c[1]})),
   e:[{nome:'Stipendio',colore:'#1e8a4c'},{nome:'Altre entrate',colore:'#16a085'}]
 };
+const ICONE={'Spesa alimentare':'🍔','Bar e ristoranti':'☕','Trasporti':'🚌','Viaggi':'✈️','Bollette':'💡','Casa':'🏠','Salute':'💊','Svago':'🎬','Abbigliamento':'👕','Altro':'📦','Banca':'💶','Investimenti':'📈','Fondo pensione':'🏦','Stipendio':'💰','Altre entrate':'💶'};
+function iconaCat(nome){return ICONE[nome]||'🏷️';}
 let categorie=JSON.parse(localStorage.getItem('categorie')||'null')||CAT_DEFAULT;
+if(!categorie.u.some(c=>c.nome==='Banca')){categorie.u.push({nome:'Banca',colore:'#2c7a7b'});localStorage.setItem('categorie',JSON.stringify(categorie));}
+if(!categorie.u.some(c=>c.nome==='Investimenti')){categorie.u.push({nome:'Investimenti',colore:'#2e86c1'});localStorage.setItem('categorie',JSON.stringify(categorie));}
+if(!categorie.u.some(c=>c.nome==='Fondo pensione')){categorie.u.push({nome:'Fondo pensione',colore:'#8e6bbf'});localStorage.setItem('categorie',JSON.stringify(categorie));}
+let accu=JSON.parse(localStorage.getItem('accu')||'null')||{inv:{nome:'Investimenti',base:0},pen:{nome:'Fondo pensione',base:0}};
+function salvaAccu(){localStorage.setItem('accu',JSON.stringify(accu));}
+function totAccu(k){
+  return accu[k].base+voci.filter(v=>v.tipo==='u'&&v.cat===accu[k].nome).reduce((s,v)=>s+v.imp,0);
+}
+function disegnaAccu(){
+  document.getElementById('accInv').textContent=euro(totAccu('inv'));
+  document.getElementById('accPen').textContent=euro(totAccu('pen'));
+}
+function disegnaPaginaAccu(){
+  document.getElementById('accAnno').textContent=anno;
+  document.getElementById('pInv').textContent=euro(totAccu('inv'));
+  document.getElementById('pPen').textContent=euro(totAccu('pen'));
+  const nomi=['G','F','M','A','M','G','L','A','S','O','N','D'];
+  const I=[],P=[];
+  for(let m=0;m<12;m++){
+    const pref=anno+'-'+String(m+1).padStart(2,'0');
+    const del=voci.filter(v=>v.tipo==='u'&&v.data.startsWith(pref));
+    I.push(del.filter(v=>v.cat===accu.inv.nome).reduce((s,v)=>s+v.imp,0));
+    P.push(del.filter(v=>v.cat===accu.pen.nome).reduce((s,v)=>s+v.imp,0));
+  }
+  const max=Math.max(1,...I,...P);
+  const W=320,H=190,base=160,bw=9;
+  let s='<svg width="100%" viewBox="0 0 '+W+' '+H+'">';
+  for(let m=0;m<12;m++){
+    const x=10+m*25.5;
+    const hi=I[m]/max*140, hp=P[m]/max*140;
+    s+='<rect x="'+x+'" y="'+(base-hi)+'" width="'+bw+'" height="'+hi+'" rx="2" fill="#2e86c1"/>';
+    s+='<rect x="'+(x+bw+1)+'" y="'+(base-hp)+'" width="'+bw+'" height="'+hp+'" rx="2" fill="#8e6bbf"/>';
+    s+='<text x="'+(x+bw)+'" y="178" font-size="10" text-anchor="middle">'+nomi[m]+'</text>';
+  }
+  s+='<line x1="5" y1="'+base+'" x2="'+(W-5)+'" y2="'+base+'" stroke="#888"/></svg>';
+  s+='<div class="leg"><i style="background:#2e86c1"></i><span>Investimenti</span></div>';
+  s+='<div class="leg"><i style="background:#8e6bbf"></i><span>Fondo pensione</span></div>';
+  document.getElementById('barreAccu').innerHTML=s;
+  const sI=I.reduce((a,b)=>a+b,0), sP=P.reduce((a,b)=>a+b,0);
+  document.getElementById('riepAccu').innerHTML=
+    '<div class="leg"><i style="background:#2e86c1"></i><span>Investimenti versati nel '+anno+'</span><span>'+euro(sI)+'</span></div>'+
+    '<div class="leg"><i style="background:#8e6bbf"></i><span>Fondo pensione versato nel '+anno+'</span><span>'+euro(sP)+'</span></div>'+
+    '<div class="leg"><i style="background:var(--verde)"></i><span>Totale versato nel '+anno+'</span><span>'+euro(sI+sP)+'</span></div>';
+  const elenco=voci.filter(v=>v.tipo==='u'&&(v.cat===accu.inv.nome||v.cat===accu.pen.nome)).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,30);
+  document.getElementById('listaAccu').innerHTML=elenco.length?elenco.map(v=>{
+    const [y,m,d]=v.data.split('-');
+    return '<div class="riga u" onclick="mostra('+v.id+')"><span>'+d+'/'+m+'/'+y.slice(2)+'</span><span>'+esc(v.cat)+'</span><span class="imp">'+euro(v.imp)+'</span></div>';
+  }).join(''):'<div class="vuoto">Nessun versamento ancora</div>';
+}
+function modificaAccu(k){
+  const dalleVoci=voci.filter(v=>v.tipo==='u'&&v.cat===accu[k].nome).reduce((s,v)=>s+v.imp,0);
+  const att=totAccu(k);
+  const r=prompt('Totale di "'+accu[k].nome+'" (adesso '+euro(att)+'). Scrivi il nuovo totale. Le spese future si sommeranno da qui.',String(att).replace('.',','));
+  if(r===null)return;
+  const n=parseFloat(String(r).replace(',','.'));
+  if(isNaN(n)||n<0){alert('Inserisci un importo valido');return;}
+  accu[k].base=n-dalleVoci;
+  salvaAccu();disegnaAccu();disegna();
+}
 let fisse=JSON.parse(localStorage.getItem('fisse')||'[]');
 let fissaIdx=-1;
 let oggi=new Date();
@@ -341,8 +436,9 @@ applicaTema(localStorage.getItem('tema')||'scuro');
 function disegnaCat(){
   ['u','e'].forEach(t=>{
     document.getElementById('listaCat'+t.toUpperCase()).innerHTML=categorie[t].map((c,i)=>
-      `<div class="catriga"><input type="color" value="${c.colore}" onchange="cambiaColoreCat('${t}',${i},this.value)"><span class="cn">${esc(c.nome)}</span><button class="ren" onclick="rinominaCat('${t}',${i})">Rinomina</button><button class="rm" onclick="eliminaCat('${t}',${i})">Elimina</button></div>`
+      `<div class="catriga" data-i="${i}"><span class="ico" data-trasc="1" style="background:${c.colore}33">${iconaCat(c.nome)}</span><input type="color" value="${c.colore}" onchange="cambiaColoreCat('${t}',${i},this.value)"><span class="cn">${esc(c.nome)}</span><button class="ren" onclick="rinominaCat('${t}',${i})">Rinomina</button><button class="rm" onclick="eliminaCat('${t}',${i})">Elimina</button></div>`
     ).join('')||'<div class="vuoto">Nessuna categoria</div>';
+    abilitaTrascina(document.getElementById('listaCat'+t.toUpperCase()),'.catriga',function(o){riordinaCat(t,o);});
   });
 }
 function aggiungiCat(t){
@@ -375,15 +471,68 @@ function eliminaCat(t,i){
 
 /* SPESE FISSE */
 function salvaFisse(){localStorage.setItem('fisse',JSON.stringify(fisse));}
+/* TRASCINAMENTO: tocca l'icona o il nome e trascina su/giu */
+function abilitaTrascina(contenitore,selRiga,callback){
+  let rigaT=null,startY=0,attivo=false,timer=null;
+  contenitore.onpointerdown=function(ev){
+    const h=ev.target.closest('[data-trasc]');
+    if(!h)return;
+    const riga=h.closest(selRiga);
+    if(!riga)return;
+    startY=ev.clientY;
+    timer=setTimeout(function(){
+      attivo=true;rigaT=riga;riga.classList.add('trasc');
+      if(navigator.vibrate)navigator.vibrate(20);
+    },250);
+    try{contenitore.setPointerCapture(ev.pointerId);}catch(e){}
+  };
+  contenitore.onpointermove=function(ev){
+    if(!attivo){
+      if(timer&&Math.abs(ev.clientY-startY)>8){clearTimeout(timer);timer=null;}
+      return;
+    }
+    ev.preventDefault();
+    const altre=Array.from(contenitore.querySelectorAll(selRiga)).filter(r=>r!==rigaT);
+    for(const r of altre){
+      const b=r.getBoundingClientRect();
+      if(ev.clientY>b.top&&ev.clientY<b.bottom){
+        if(ev.clientY<b.top+b.height/2)contenitore.insertBefore(rigaT,r);
+        else contenitore.insertBefore(rigaT,r.nextSibling);
+        break;
+      }
+    }
+  };
+  const fine=function(){
+    if(timer){clearTimeout(timer);timer=null;}
+    if(attivo){
+      attivo=false;
+      rigaT.classList.remove('trasc');
+      const ordine=Array.from(contenitore.querySelectorAll(selRiga)).map(r=>parseInt(r.getAttribute('data-i'),10));
+      rigaT=null;
+      callback(ordine);
+    }
+  };
+  contenitore.onpointerup=fine;
+  contenitore.onpointercancel=fine;
+}
+function riordinaCat(t,ordine){
+  categorie[t]=ordine.map(i=>categorie[t][i]);
+  salvaCat();disegnaCat();
+}
+function riordinaFisse(ordine){
+  fisse=ordine.map(i=>fisse[i]);
+  salvaFisse();disegnaFisse();
+}
 function disegnaFisse(){
   const l=document.getElementById('listaFisse');
   l.innerHTML=fisse.length?fisse.map((f,i)=>
-    `<div class="fissa"><div><div class="fn">${esc(f.nome)}</div><div class="fs">${esc(f.cat)} · ogni ${f.giorno} del mese</div></div><div class="fi">-${euro(f.imp)}</div><div></div><div class="fb"><button class="ren" onclick="apriFissa(${i})">Modifica</button><button class="rm" onclick="eliminaFissa(${i})">Rimuovi</button></div></div>`
+    `<div class="fissa" data-i="${i}"><div><div class="fn" data-trasc="1">${iconaCat(f.cat)} ${esc(f.nome)}</div><div class="fs">${esc(f.cat)} · ogni ${f.giorno} del mese</div></div><div class="fi">-${euro(f.imp)}</div><div></div><div class="fb"><button class="ren" onclick="apriFissa(${i})">Modifica</button><button class="rm" onclick="eliminaFissa(${i})">Rimuovi</button></div></div>`
   ).join(''):'<div class="vuoto">Nessuna spesa fissa</div>';
+  abilitaTrascina(l,'.fissa',riordinaFisse);
 }
 function apriFissa(i){
   fissaIdx=(typeof i==='number')?i:-1;
-  document.getElementById('fxCat').innerHTML=categorie.u.map(c=>`<option value="${esc(c.nome)}">${esc(c.nome)}</option>`).join('');
+  document.getElementById('fxCat').innerHTML=categorie.u.map(c=>`<option value="${esc(c.nome)}">${iconaCat(c.nome)} ${esc(c.nome)}</option>`).join('');
   const f=fissaIdx>=0?fisse[fissaIdx]:null;
   document.getElementById('fxTit').textContent=f?'Modifica spesa fissa':'Nuova spesa fissa';
   document.getElementById('fxNome').value=f?f.nome:'';
@@ -474,7 +623,50 @@ async function toggleBlocco(){
   }catch(e){statoBk('Attivazione annullata o non riuscita',false);}
 }
 
-/* BACKUP CIFRATO */
+/* ESPORTA PER EXCEL (CSV, si apre con Excel e Fogli Google) */
+function cella(v){
+  const s=String(v==null?'':v);
+  return /[";\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+function esportaExcel(){
+  try{
+    const nomiMesi=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+    const ordinate=voci.slice().sort((a,b)=>a.data.localeCompare(b.data));
+    const righe=[['Mese','Data','Tipo','Categoria','Importo','Nota']];
+    ordinate.forEach(v=>{
+      const [y,m,d]=v.data.split('-');
+      righe.push([nomiMesi[parseInt(m,10)-1]+' '+y,d+'/'+m+'/'+y,v.tipo==='u'?'Spesa':'Entrata',v.cat,String(v.imp).replace('.',','),v.nota||'']);
+    });
+    righe.push([]);
+    righe.push(['RIEPILOGO PER MESE']);
+    righe.push(['Mese','Entrate','Spese','Rimasti']);
+    const perMese={};
+    ordinate.forEach(v=>{
+      const k=v.data.slice(0,7);
+      if(!perMese[k])perMese[k]={e:0,u:0};
+      if(v.tipo==='e')perMese[k].e+=v.imp;else perMese[k].u+=v.imp;
+    });
+    Object.keys(perMese).sort().forEach(k=>{
+      const [y,m]=k.split('-');
+      const o=perMese[k];
+      righe.push([nomiMesi[parseInt(m,10)-1]+' '+y,o.e.toFixed(2).replace('.',','),o.u.toFixed(2).replace('.',','),(o.e-o.u).toFixed(2).replace('.',',')]);
+    });
+    righe.push([]);
+    righe.push(['SPESE PER CATEGORIA (TUTTO IL PERIODO)']);
+    righe.push(['Categoria','Totale']);
+    perCategoria(voci).forEach(c=>righe.push([c[0],c[1].toFixed(2).replace('.',',')]));
+    const testo='\uFEFFsep=;\n'+righe.map(r=>r.map(cella).join(';')).join('\r\n');
+    const blob=new Blob([testo],{type:'text/csv;charset=utf-8'});
+    const d=new Date();
+    const nome='gestionale-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.csv';
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=nome;
+    document.body.appendChild(a);a.click();a.remove();
+    statoBk('Tabella creata: '+nome,true);
+  }catch(e){statoBk('Errore durante l\'esportazione',false);}
+}
+
+/* BACKUP */
 function b64(buf){let s='';new Uint8Array(buf).forEach(b=>s+=String.fromCharCode(b));return btoa(s);}
 function unb64(s){const r=atob(s),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a;}
 async function chiave(pw,salt){
@@ -484,20 +676,10 @@ async function chiave(pw,salt){
 function statoBk(t,ok){const e=document.getElementById('bkStato');e.textContent=t;e.style.color=ok?'var(--verde)':'var(--rosso)';}
 async function esporta(){
   try{
-    const pw=prompt('Scegli una password per il backup (almeno 6 caratteri). Se la dimentichi non potrai recuperare i dati.');
-    if(pw===null)return;
-    if(pw.length<6){alert('La password deve avere almeno 6 caratteri');return;}
-    const pw2=prompt('Reinserisci la password per conferma');
-    if(pw2!==pw){alert('Le due password non coincidono');return;}
-    const dati=JSON.stringify({versione:2,voci,categorie,fisse});
-    const salt=crypto.getRandomValues(new Uint8Array(16));
-    const iv=crypto.getRandomValues(new Uint8Array(12));
-    const k=await chiave(pw,salt);
-    const cifr=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(dati));
-    const file=JSON.stringify({app:'gestionale',salt:b64(salt),iv:b64(iv),dati:b64(cifr)});
+    const file=JSON.stringify({app:'gestionale',versione:4,voci,categorie,fisse,accu});
     const d=new Date();
-    const nome='backup-gestionale-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.gbk';
-    const blob=new Blob([file],{type:'application/octet-stream'});
+    const nome='backup-gestionale-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
+    const blob=new Blob([file],{type:'application/json'});
     const a=document.createElement('a');
     a.href=URL.createObjectURL(blob);a.download=nome;
     document.body.appendChild(a);a.click();a.remove();
@@ -511,17 +693,12 @@ async function importa(inp){
   try{
     const j=JSON.parse(await f.text());
     if(j.app!=='gestionale')throw new Error('formato');
-    const pw=prompt('Inserisci la password del backup');
-    if(pw===null)return;
-    const k=await chiave(pw,unb64(j.salt));
-    let chiaro;
-    try{chiaro=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(j.iv)},k,unb64(j.dati));}
-    catch(e){statoBk('Password errata o file danneggiato',false);return;}
-    const o=JSON.parse(new TextDecoder().decode(chiaro));
+    const o=j;
     if(!Array.isArray(o.voci)||!o.categorie)throw new Error('formato');
     if(!confirm('Trovate '+o.voci.length+' voci. Sostituire i dati attuali con il backup?'))return;
     voci=o.voci;categorie=o.categorie;
     if(Array.isArray(o.fisse)){fisse=o.fisse;salvaFisse();}
+    if(o.accu&&o.accu.inv&&o.accu.pen){accu=o.accu;salvaAccu();}
     salvaTutto();salvaCat();
     statoBk('Backup importato: '+o.voci.length+' voci recuperate',true);
     disegna();
@@ -554,7 +731,7 @@ function vai(p){
   pagina=p;
   document.getElementById('menu').classList.remove('on');
   document.querySelectorAll('.pagina').forEach(s=>s.classList.toggle('on',s.id===p));
-  document.getElementById('titolo').textContent={home:'Home',fisse:'Spese fisse',grafMese:'Grafico mensile',grafAnno:'Riepilogo annuale',categorie:'Categorie',backup:'Backup'}[p];
+  document.getElementById('titolo').textContent={home:'Home',fisse:'Spese fisse',grafMese:'Grafico mensile',grafAnno:'Riepilogo annuale',accumulo:'Investimenti e pensione',categorie:'Categorie',backup:'Backup'}[p];
   disegna();
 }
 function cambiaMese(d){
@@ -567,7 +744,7 @@ function cambiaAnno(d){anno+=d;disegna();}
 
 /* NUOVA VOCE */
 function riempiCat(){
-  document.getElementById('fCat').innerHTML=categorie[tipo].map(c=>`<option value="${esc(c.nome)}">${esc(c.nome)}</option>`).join('');
+  document.getElementById('fCat').innerHTML=categorie[tipo].map(c=>`<option value="${esc(c.nome)}">${iconaCat(c.nome)} ${esc(c.nome)}</option>`).join('');
 }
 function setTipo(t){
   tipo=t;
@@ -705,6 +882,7 @@ function disegna(){
     document.getElementById('totE').textContent=euro(e);
     document.getElementById('totU').textContent='-'+euro(u);
     document.getElementById('saldo').textContent=euro(e-u);
+    disegnaAccu();
     const mp=new Date(anno,mese-1,1);
     const prefP=mp.getFullYear()+'-'+String(mp.getMonth()+1).padStart(2,'0');
     const uP=somma(voci.filter(v=>v.data.startsWith(prefP)),'u');
@@ -723,6 +901,7 @@ function disegna(){
       return `<div class="riga ${v.tipo}" onclick="mostra(${v.id})"><span>${d}/${m}</span><span>${esc(v.cat)}</span><span class="imp">${v.tipo==='u'?'-':'+'}${euro(v.imp)}</span></div>`;
     }).join('');
   }
+  if(pagina==='accumulo') disegnaPaginaAccu();
   if(pagina==='categorie') disegnaCat();
   if(pagina==='fisse') disegnaFisse();
   if(pagina==='grafMese'){torta('tortaMese',perCategoria(del));tortaEU('tortaEU',e,u);}
