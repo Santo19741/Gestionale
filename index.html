@@ -93,6 +93,8 @@ header button{background:transparent;border:0;color:#fff;line-height:1;padding:6
 .leg span:last-child{margin-left:auto;font-weight:600}
 svg{display:block;margin:0 auto}
 svg text{fill:var(--sub)}
+.icoGriglia{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-height:260px;overflow-y:auto;margin-bottom:8px}
+.icoBtn{border:1px solid var(--bordo);background:var(--input);border-radius:10px;font-size:24px;padding:8px 0}
 .ico{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;font-size:22px;flex:none;touch-action:none;user-select:none;-webkit-user-select:none}
 .trasc{opacity:.55;transform:scale(1.02);box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .catriga,.fissa{touch-action:pan-y}
@@ -275,6 +277,23 @@ svg text{fill:var(--sub)}
   </div>
 </section>
 
+<!-- Riquadro scelta icona -->
+<div class="overlay" id="ovIcone">
+  <div class="modal">
+    <h3 id="icoTit">Scegli l'icona</h3>
+    <div class="icoGriglia" id="icoGriglia"></div>
+    <label>Oppure scrivi o incolla un'emoji tua</label>
+    <div style="display:flex;gap:8px">
+      <input type="text" id="icoLibera" placeholder="es. 🥐" style="flex:1">
+      <button class="ok" style="border:0;border-radius:10px;padding:0 14px;font-size:15px" onclick="iconaLibera()">Usa</button>
+    </div>
+    <div class="azioni">
+      <button class="no" onclick="iconaDefault()">Icona standard</button>
+      <button class="no" onclick="chiudi('ovIcone')">Chiudi</button>
+    </div>
+  </div>
+</div>
+
 <!-- Riquadro nuova voce -->
 <div class="overlay" id="ovNuovo">
   <div class="modal">
@@ -339,7 +358,39 @@ const CAT_DEFAULT={
   e:[{nome:'Stipendio',colore:'#1e8a4c'},{nome:'Altre entrate',colore:'#16a085'}]
 };
 const ICONE={'Spesa alimentare':'🍔','Bar e ristoranti':'☕','Trasporti':'🚌','Viaggi':'✈️','Bollette':'💡','Casa':'🏠','Salute':'💊','Svago':'🎬','Abbigliamento':'👕','Altro':'📦','Banca':'💶','Investimenti':'📈','Fondo pensione':'🏦','Stipendio':'💰','Altre entrate':'💶'};
-function iconaCat(nome){return ICONE[nome]||'🏷️';}
+let iconeUtente=JSON.parse(localStorage.getItem('iconeUtente')||'{}');
+function iconaCat(nome){return iconeUtente[nome]||ICONE[nome]||'🏷️';}
+const SCELTA_ICONE=['🍔','🍕','🍎','🥖','🥩','🐟','🥗','☕','🍺','🍷','🛒','🚌','🚗','⛽','🚲','✈️','🚆','🏖️','💡','💧','🔥','📱','🌐','🏠','🛋️','🔧','🧹','💊','🩺','🦷','🏋️','🎬','🎮','🎵','📚','🎁','👕','👟','💇','🐶','🐱','👶','🎓','💼','💶','💰','🏦','📈','🧾','📦','🏷️','❤️','⭐'];
+let catIcona=null;
+function apriIcone(t,i){
+  catIcona={t:t,i:i};
+  const nome=categorie[t][i].nome;
+  document.getElementById('icoTit').textContent='Icona per '+nome;
+  document.getElementById('icoGriglia').innerHTML=SCELTA_ICONE.map(e=>'<button class="icoBtn" onclick="scegliIcona(\''+e+'\')">'+e+'</button>').join('');
+  document.getElementById('icoLibera').value='';
+  document.getElementById('ovIcone').classList.add('on');
+}
+function scegliIcona(e){
+  if(!catIcona)return;
+  const nome=categorie[catIcona.t][catIcona.i].nome;
+  iconeUtente[nome]=e;
+  localStorage.setItem('iconeUtente',JSON.stringify(iconeUtente));
+  chiudi('ovIcone');
+  disegnaCat();disegna();
+}
+function iconaLibera(){
+  const v=document.getElementById('icoLibera').value.trim();
+  if(!v)return;
+  scegliIcona(Array.from(v)[0]);
+}
+function iconaDefault(){
+  if(!catIcona)return;
+  const nome=categorie[catIcona.t][catIcona.i].nome;
+  delete iconeUtente[nome];
+  localStorage.setItem('iconeUtente',JSON.stringify(iconeUtente));
+  chiudi('ovIcone');
+  disegnaCat();disegna();
+}
 let categorie=JSON.parse(localStorage.getItem('categorie')||'null')||CAT_DEFAULT;
 if(!categorie.u.some(c=>c.nome==='Banca')){categorie.u.push({nome:'Banca',colore:'#2c7a7b'});localStorage.setItem('categorie',JSON.stringify(categorie));}
 if(!categorie.u.some(c=>c.nome==='Investimenti')){categorie.u.push({nome:'Investimenti',colore:'#2e86c1'});localStorage.setItem('categorie',JSON.stringify(categorie));}
@@ -436,7 +487,7 @@ applicaTema(localStorage.getItem('tema')||'scuro');
 function disegnaCat(){
   ['u','e'].forEach(t=>{
     document.getElementById('listaCat'+t.toUpperCase()).innerHTML=categorie[t].map((c,i)=>
-      `<div class="catriga" data-i="${i}"><span class="ico" data-trasc="1" style="background:${c.colore}33">${iconaCat(c.nome)}</span><input type="color" value="${c.colore}" onchange="cambiaColoreCat('${t}',${i},this.value)"><span class="cn">${esc(c.nome)}</span><button class="ren" onclick="rinominaCat('${t}',${i})">Rinomina</button><button class="rm" onclick="eliminaCat('${t}',${i})">Elimina</button></div>`
+      `<div class="catriga" data-i="${i}"><span class="ico" data-trasc="1" style="background:${c.colore}33">${iconaCat(c.nome)}</span><button class="ren" onclick="apriIcone('${t}',${i})">Icona</button><input type="color" value="${c.colore}" onchange="cambiaColoreCat('${t}',${i},this.value)"><span class="cn">${esc(c.nome)}</span><button class="ren" onclick="rinominaCat('${t}',${i})">Rinomina</button><button class="rm" onclick="eliminaCat('${t}',${i})">Elimina</button></div>`
     ).join('')||'<div class="vuoto">Nessuna categoria</div>';
     abilitaTrascina(document.getElementById('listaCat'+t.toUpperCase()),'.catriga',function(o){riordinaCat(t,o);});
   });
@@ -457,6 +508,7 @@ function rinominaCat(t,i){
   if(!nuovo||nuovo===vecchio)return;
   if(categorie[t].some(c=>c.nome.toLowerCase()===nuovo.toLowerCase())){alert('Esiste già una categoria con questo nome');return;}
   categorie[t][i].nome=nuovo;
+  if(iconeUtente[vecchio]){iconeUtente[nuovo]=iconeUtente[vecchio];delete iconeUtente[vecchio];localStorage.setItem('iconeUtente',JSON.stringify(iconeUtente));}
   voci.forEach(v=>{if(v.tipo===t&&v.cat===vecchio)v.cat=nuovo;});
   salvaTutto();salvaCat();disegnaCat();
 }
@@ -676,7 +728,7 @@ async function chiave(pw,salt){
 function statoBk(t,ok){const e=document.getElementById('bkStato');e.textContent=t;e.style.color=ok?'var(--verde)':'var(--rosso)';}
 async function esporta(){
   try{
-    const file=JSON.stringify({app:'gestionale',versione:4,voci,categorie,fisse,accu});
+    const file=JSON.stringify({app:'gestionale',versione:5,voci,categorie,fisse,accu,iconeUtente});
     const d=new Date();
     const nome='backup-gestionale-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
     const blob=new Blob([file],{type:'application/json'});
@@ -699,6 +751,7 @@ async function importa(inp){
     voci=o.voci;categorie=o.categorie;
     if(Array.isArray(o.fisse)){fisse=o.fisse;salvaFisse();}
     if(o.accu&&o.accu.inv&&o.accu.pen){accu=o.accu;salvaAccu();}
+    if(o.iconeUtente){iconeUtente=o.iconeUtente;localStorage.setItem('iconeUtente',JSON.stringify(iconeUtente));}
     salvaTutto();salvaCat();
     statoBk('Backup importato: '+o.voci.length+' voci recuperate',true);
     disegna();
