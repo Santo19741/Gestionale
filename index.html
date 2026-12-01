@@ -68,13 +68,15 @@ header button{background:transparent;border:0;color:#fff;line-height:1;padding:6
 .tipo button{flex:1;padding:10px;border:1px solid var(--bordo);background:var(--input);color:var(--sub);border-radius:10px;font-size:16px}
 #bU.sel{background:var(--rosso);color:#fff;border-color:var(--rosso)}
 #bE.sel{background:var(--verde);color:#fff;border-color:var(--verde)}
+#bA.sel{background:#2e86c1;color:#fff;border-color:#2e86c1}
 .azioni{display:flex;gap:8px;margin-top:14px}
 .azioni button{flex:1;padding:12px;border:0;border-radius:10px;font-size:16px}
 .ok{background:var(--accento);color:#fff}.no{background:var(--bordo);color:var(--testo)}.del{background:var(--rosso);color:#fff}
 .nota{background:var(--input);padding:10px;border-radius:10px;min-height:40px}
 .catriga{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--ombra);border:1px solid var(--bordo)}
 .catriga input[type=color]{width:38px;height:38px;border:0;padding:0;background:none}
-.catriga .cn{flex:1;font-size:16px}
+.catriga .cn{flex:1;font-size:16px;min-width:0;overflow-wrap:anywhere}
+.catriga{flex-wrap:wrap}
 .catriga button{border:0;border-radius:8px;padding:8px 10px;font-size:14px}
 .catriga .ren{background:var(--bordo);color:var(--testo)}.catriga .rm{background:var(--rosso);color:#fff}
 .catnuova{display:flex;gap:8px;margin:0 12px 12px}
@@ -301,6 +303,7 @@ svg text{fill:var(--sub)}
     <div class="tipo">
       <button id="bU" class="sel" onclick="setTipo('u')">Spesa</button>
       <button id="bE" onclick="setTipo('e')">Entrata</button>
+      <button id="bA" onclick="setTipo('a')">Accumulo</button>
     </div>
     <label>Data</label>
     <input type="date" id="fData">
@@ -397,8 +400,11 @@ if(!categorie.u.some(c=>c.nome==='Investimenti')){categorie.u.push({nome:'Invest
 if(!categorie.u.some(c=>c.nome==='Fondo pensione')){categorie.u.push({nome:'Fondo pensione',colore:'#8e6bbf'});localStorage.setItem('categorie',JSON.stringify(categorie));}
 let accu=JSON.parse(localStorage.getItem('accu')||'null')||{inv:{nome:'Investimenti',base:0},pen:{nome:'Fondo pensione',base:0}};
 function salvaAccu(){localStorage.setItem('accu',JSON.stringify(accu));}
+function versAccu(k){
+  return voci.filter(v=>(v.tipo==='u'||v.tipo==='a')&&v.cat===accu[k].nome).reduce((s,v)=>s+v.imp,0);
+}
 function totAccu(k){
-  return accu[k].base+voci.filter(v=>v.tipo==='u'&&v.cat===accu[k].nome).reduce((s,v)=>s+v.imp,0);
+  return accu[k].base+versAccu(k);
 }
 function disegnaAccu(){
   document.getElementById('accInv').textContent=euro(totAccu('inv'));
@@ -412,7 +418,7 @@ function disegnaPaginaAccu(){
   const I=[],P=[];
   for(let m=0;m<12;m++){
     const pref=anno+'-'+String(m+1).padStart(2,'0');
-    const del=voci.filter(v=>v.tipo==='u'&&v.data.startsWith(pref));
+    const del=voci.filter(v=>(v.tipo==='u'||v.tipo==='a')&&v.data.startsWith(pref));
     I.push(del.filter(v=>v.cat===accu.inv.nome).reduce((s,v)=>s+v.imp,0));
     P.push(del.filter(v=>v.cat===accu.pen.nome).reduce((s,v)=>s+v.imp,0));
   }
@@ -435,14 +441,14 @@ function disegnaPaginaAccu(){
     '<div class="leg"><i style="background:#2e86c1"></i><span>Investimenti versati nel '+anno+'</span><span>'+euro(sI)+'</span></div>'+
     '<div class="leg"><i style="background:#8e6bbf"></i><span>Fondo pensione versato nel '+anno+'</span><span>'+euro(sP)+'</span></div>'+
     '<div class="leg"><i style="background:var(--verde)"></i><span>Totale versato nel '+anno+'</span><span>'+euro(sI+sP)+'</span></div>';
-  const elenco=voci.filter(v=>v.tipo==='u'&&(v.cat===accu.inv.nome||v.cat===accu.pen.nome)).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,30);
+  const elenco=voci.filter(v=>(v.tipo==='u'||v.tipo==='a')&&(v.cat===accu.inv.nome||v.cat===accu.pen.nome)).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,30);
   document.getElementById('listaAccu').innerHTML=elenco.length?elenco.map(v=>{
     const [y,m,d]=v.data.split('-');
-    return '<div class="riga u" onclick="mostra('+v.id+')"><span>'+d+'/'+m+'/'+y.slice(2)+'</span><span>'+esc(v.cat)+'</span><span class="imp">'+euro(v.imp)+'</span></div>';
+    return '<div class="riga '+(v.tipo==='a'?'e':'u')+'" onclick="mostra('+v.id+')"><span>'+d+'/'+m+'/'+y.slice(2)+'</span><span>'+esc(v.cat)+(v.tipo==='a'?' (accumulo)':'')+'</span><span class="imp">'+(v.tipo==='a'?'+':'')+euro(v.imp)+'</span></div>';
   }).join(''):'<div class="vuoto">Nessun versamento ancora</div>';
 }
 function modificaAccu(k){
-  const dalleVoci=voci.filter(v=>v.tipo==='u'&&v.cat===accu[k].nome).reduce((s,v)=>s+v.imp,0);
+  const dalleVoci=versAccu(k);
   const att=totAccu(k);
   const r=prompt('Totale di "'+accu[k].nome+'" (adesso '+euro(att)+'). Scrivi il nuovo totale. Le spese future si sommeranno da qui.',String(att).replace('.',','));
   if(r===null)return;
@@ -487,7 +493,7 @@ applicaTema(localStorage.getItem('tema')||'scuro');
 function disegnaCat(){
   ['u','e'].forEach(t=>{
     document.getElementById('listaCat'+t.toUpperCase()).innerHTML=categorie[t].map((c,i)=>
-      `<div class="catriga" data-i="${i}"><span class="ico" data-trasc="1" style="background:${c.colore}33">${iconaCat(c.nome)}</span><button class="ren" onclick="apriIcone('${t}',${i})">Icona</button><input type="color" value="${c.colore}" onchange="cambiaColoreCat('${t}',${i},this.value)"><span class="cn">${esc(c.nome)}</span><button class="ren" onclick="rinominaCat('${t}',${i})">Rinomina</button><button class="rm" onclick="eliminaCat('${t}',${i})">Elimina</button></div>`
+      `<div class="catriga" data-i="${i}"><span class="ico" data-trasc="1" onclick="apriIcone('${t}',${i})" style="background:${c.colore}33">${iconaCat(c.nome)}</span><input type="color" value="${c.colore}" onchange="cambiaColoreCat('${t}',${i},this.value)"><span class="cn">${esc(c.nome)}</span><button class="ren" onclick="rinominaCat('${t}',${i})">Rinomina</button><button class="rm" onclick="eliminaCat('${t}',${i})">Elimina</button></div>`
     ).join('')||'<div class="vuoto">Nessuna categoria</div>';
     abilitaTrascina(document.getElementById('listaCat'+t.toUpperCase()),'.catriga',function(o){riordinaCat(t,o);});
   });
@@ -775,7 +781,7 @@ function corrisponde(v,q){
   const t=q.toLowerCase().trim().replace(',','.');
   if(!t)return true;
   const [y,m,d]=v.data.split('-');
-  const campi=[v.nota,v.cat,v.data,d+'/'+m+'/'+y,d+'/'+m,String(v.imp),v.imp.toFixed(2),v.tipo==='u'?'spesa':'entrata'];
+  const campi=[v.nota,v.cat,v.data,d+'/'+m+'/'+y,d+'/'+m,String(v.imp),v.imp.toFixed(2),v.tipo==='u'?'spesa':(v.tipo==='a'?'accumulo':'entrata')];
   return campi.some(c=>String(c).toLowerCase().includes(t));
 }
 
@@ -797,12 +803,17 @@ function cambiaAnno(d){anno+=d;disegna();}
 
 /* NUOVA VOCE */
 function riempiCat(){
+  if(tipo==='a'){
+    document.getElementById('fCat').innerHTML=[accu.inv.nome,accu.pen.nome].map(n=>`<option value="${esc(n)}">${iconaCat(n)} ${esc(n)}</option>`).join('');
+    return;
+  }
   document.getElementById('fCat').innerHTML=categorie[tipo].map(c=>`<option value="${esc(c.nome)}">${iconaCat(c.nome)} ${esc(c.nome)}</option>`).join('');
 }
 function setTipo(t){
   tipo=t;
   document.getElementById('bU').classList.toggle('sel',t==='u');
   document.getElementById('bE').classList.toggle('sel',t==='e');
+  document.getElementById('bA').classList.toggle('sel',t==='a');
   riempiCat();
 }
 function apriNuovo(){
@@ -828,7 +839,7 @@ function salva(){
 function mostra(id){
   const v=voci.find(x=>x.id===id);
   selId=id;
-  document.getElementById('dTit').textContent=(v.tipo==='u'?'Spesa: ':'Entrata: ')+v.cat;
+  document.getElementById('dTit').textContent=(v.tipo==='u'?'Spesa: ':(v.tipo==='a'?'Accumulo: ':'Entrata: '))+v.cat;
   document.getElementById('dInfo').textContent=v.data.split('-').reverse().join('/')+' · '+euro(v.imp);
   document.getElementById('dNota').textContent=v.nota||'(nessuna nota)';
   document.getElementById('ovDett').classList.add('on');
