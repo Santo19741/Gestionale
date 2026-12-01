@@ -30,6 +30,7 @@
     <div onclick="vai('perCat')">Per categoria</div>
     <div onclick="vai('grafMese')">Grafico mensile</div>
     <div onclick="vai('grafAnno')">Riepilogo annuale</div>
+    <div onclick="vai('confronto')">Confronto anni</div>
     <div onclick="vai('categorie')">Categorie</div>
     <div onclick="vai('backup')">Backup</div>
     <div onclick="vai('guida')">📖 Guida all'app</div>
@@ -101,6 +102,25 @@
   </div>
   <div class="card"><h4>Dove hai speso di più nell'anno</h4><div id="tortaAnno"></div></div>
   <div class="card"><h4>Entrate e spese mese per mese</h4><div id="barre"></div></div>
+</section>
+
+<!-- CONFRONTO ANNI -->
+<section class="pagina" id="confronto">
+  <div class="mese">
+    <button onclick="cambiaMese(-1)">‹</button>
+    <span class="meseNome"></span>
+    <button onclick="cambiaMese(1)">›</button>
+  </div>
+  <div class="tipo" style="margin:0 12px 8px">
+    <button id="cf3" onclick="setConf(3)">3 mesi</button>
+    <button id="cf6" onclick="setConf(6)">6 mesi</button>
+    <button id="cf9" onclick="setConf(9)">9 mesi</button>
+    <button id="cf12" onclick="setConf(12)">12 mesi</button>
+  </div>
+  <div class="confr" id="cfLabel"></div>
+  <div class="card"><h4>Totali</h4><div class="cfr" id="cfTot"></div></div>
+  <div class="card"><h4>Spese mese per mese</h4><div id="cfBarre"></div></div>
+  <div class="card"><h4>Cosa è cambiato di più</h4><div id="cfCat"></div></div>
 </section>
 
 <!-- PER CATEGORIA -->
@@ -240,6 +260,14 @@
       <p>Il tasto <b>🎨</b> accanto al sole o alla luna in alto apre i colori. Puoi scegliere il colore principale, lo sfondo, il colore delle entrate e quello delle spese, e vedi subito il risultato.</p>
       <p>I colori sono separati per il tema scuro e per quello chiaro: cambia tema per sceglierli anche nell'altro. <b>Ripristina</b> torna ai colori originali del tema in uso.</p>
     </div></details>
+    <details class="gd"><summary>14. Allegati 📎</summary><div>
+      <p>Quando inserisci o modifichi una voce, sotto la nota c'è <b>📎 Aggiungi allegato</b>: puoi scegliere uno scontrino o un documento dalla galleria o dai file, oppure fare una foto. Nel dettaglio della voce, tocca l'allegato per aprirlo.</p>
+      <p>Le foto vengono ridotte per occupare poco spazio e restano solo su questo telefono. Gli allegati sono compresi nel backup, che quindi diventa più grande. Le voci con allegati mostrano 📎 nell'elenco.</p>
+    </div></details>
+    <details class="gd"><summary>15. Confronto anni</summary><div>
+      <p>Scegli 3, 6, 9 o 12 mesi: l'app prende gli ultimi mesi fino al mese che vedi in alto e li confronta con lo stesso periodo dell'anno prima. Con le frecce sposti il mese finale.</p>
+      <p>Vedi entrate, spese e rimasti con la differenza in percentuale, le barre delle spese mese per mese dei due anni e le sei categorie che sono cambiate di più.</p>
+    </div></details>
   </div>
 </section>
 
@@ -296,8 +324,12 @@
     <input type="number" id="fImp" inputmode="decimal" step="0.01">
     <label>Nota</label>
     <textarea id="fNota" rows="2" placeholder="Aggiungi nota"></textarea>
+    <label>Allegati 📎</label>
+    <div id="allLista"></div>
+    <div class="allRiga"><button class="allBtn" onclick="document.getElementById('fileAll').click()">📎 Aggiungi allegato</button></div>
+    <input type="file" id="fileAll" accept="image/*,application/pdf" multiple style="display:none" onchange="aggiungiAllegati(this)">
     <div class="azioni">
-      <button class="no" onclick="chiudi('ovNuovo')">Annulla</button>
+      <button class="no" onclick="annullaVoce()">Annulla</button>
       <button class="ok" onclick="salva()">Salva</button>
     </div>
   </div>
@@ -331,11 +363,22 @@
     <div id="dInfo" style="margin-bottom:8px"></div>
     <label>Nota</label>
     <div class="nota" id="dNota"></div>
+    <div id="dAll"></div>
     <div class="azioni">
       <button class="del" onclick="elimina()">Elimina</button>
       <button class="ok" onclick="modificaVoce()">Modifica</button>
       <button class="no" onclick="duplicaVoce()">Duplica</button>
       <button class="no" onclick="chiudi('ovDett')">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Riquadro allegato -->
+<div class="overlay" id="ovAll">
+  <div class="modal" style="text-align:center">
+    <img id="allImg" alt="" style="max-width:100%;max-height:68vh;border-radius:10px">
+    <div class="azioni">
+      <button class="no" onclick="chiudiAll()">Chiudi</button>
     </div>
   </div>
 </div>

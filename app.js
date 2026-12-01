@@ -148,6 +148,134 @@ function coloreCat(nome){
   return c?c.colore:'#7f8c8d';
 }
 
+/* ALLEGATI */
+let allForm=[],allNuovi=[],allRimossi=[],dbA=null,allUrl=null;
+function dbOp(modo,fn){
+  return new Promise((ok,ko)=>{
+    const go=db=>{
+      const tx=db.transaction('f',modo),rq=fn(tx.objectStore('f'));
+      tx.oncomplete=()=>ok(rq&&rq.result);
+      tx.onerror=()=>ko(tx.error);
+    };
+    if(dbA)return go(dbA);
+    const r=indexedDB.open('gestionale-allegati',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('f',{keyPath:'id'});
+    r.onsuccess=()=>{dbA=r.result;go(dbA);};
+    r.onerror=()=>ko(r.error);
+  });
+}
+const salvaFile=r=>dbOp('readwrite',s=>s.put(r));
+const leggiFile=id=>dbOp('readonly',s=>s.get(id));
+const eliminaFile=id=>dbOp('readwrite',s=>s.delete(id)).catch(()=>{});
+const tuttiFile=()=>dbOp('readonly',s=>s.getAll());
+function riduciImg(f){
+  return new Promise(ok=>{
+    if(!f.type.startsWith('image/'))return ok(f);
+    const img=new Image(),u=URL.createObjectURL(f);
+    img.onload=()=>{
+      const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');
+      c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(u);
+      c.toBlob(b=>ok(b||f),'image/jpeg',.8);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(u);ok(f);};
+    img.src=u;
+  });
+}
+async function aggiungiAllegati(inp){
+  const fs=Array.from(inp.files);
+  inp.value='';
+  for(const f of fs){
+    if(f.size>15*1024*1024){alert('"'+f.name+'" è troppo grande (massimo 15 MB)');continue;}
+    try{
+      const b=await riduciImg(f),id='a'+Date.now()+Math.random().toString(36).slice(2,6);
+      let nome=f.name||'allegato';
+      if(b!==f)nome=nome.replace(/\.[^.]*$/,'')+'.jpg';
+      await salvaFile({id,nome,tipo:b.type||f.type||'',blob:b});
+      allForm.push({id,nome,tipo:b.type||f.type||''});allNuovi.push(id);
+    }catch(e){alert('Non sono riuscito a salvare "'+(f.name||'il file')+'"');}
+  }
+  disegnaAllForm();
+}
+function disegnaAllForm(){
+  document.getElementById('allLista').innerHTML=allForm.map((a,i)=>`<div class="allRiga"><button class="allBtn" onclick="apriAllegato('${a.id}')">📎 ${esc(a.nome)}</button><button class="allX" onclick="rimuoviAllForm(${i})">✕</button></div>`).join('');
+}
+function rimuoviAllForm(i){
+  const a=allForm.splice(i,1)[0];
+  if(!a)return;
+  const k=allNuovi.indexOf(a.id);
+  if(k>=0){allNuovi.splice(k,1);eliminaFile(a.id);}else allRimossi.push(a.id);
+  disegnaAllForm();
+}
+function annullaVoce(){allNuovi.forEach(id=>eliminaFile(id));allNuovi=[];allRimossi=[];chiudi('ovNuovo');}
+function disegnaAllDett(v){
+  const a=v.all||[];
+  document.getElementById('dAll').innerHTML=a.length?'<label>Allegati 📎</label>'+a.map(x=>`<div class="allRiga"><button class="allBtn" onclick="apriAllegato('${x.id}')">📎 ${esc(x.nome)}</button></div>`).join(''):'';
+}
+function apriAllegato(id){
+  leggiFile(id).then(r=>{
+    if(!r){alert('Allegato non trovato su questo telefono');return;}
+    const u=URL.createObjectURL(r.blob);
+    if((r.tipo||'').startsWith('image/')){
+      allUrl=u;
+      document.getElementById('allImg').src=u;
+      document.getElementById('ovAll').classList.add('on');
+    }else{
+      const a=document.createElement('a');
+      a.href=u;a.download=r.nome||'allegato';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(u),60000);
+    }
+  });
+}
+function chiudiAll(){
+  chiudi('ovAll');
+  document.getElementById('allImg').removeAttribute('src');
+  if(allUrl){URL.revokeObjectURL(allUrl);allUrl=null;}
+}
+function blobDataURL(b){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ko(r.error);r.readAsDataURL(b);});}
+async function esportaAllegati(){
+  try{
+    const out=[];
+    for(const r of await tuttiFile())out.push({id:r.id,nome:r.nome,tipo:r.tipo,dati:await blobDataURL(r.blob)});
+    return out;
+  }catch(e){return [];}
+}
+
+/* CONFRONTO ANNI */
+let confN=12;
+function setConf(n){confN=n;disegna();}
+function disegnaConfronto(){
+  const mk=k=>{const r=[];for(let i=confN-1;i>=0;i--){const d=new Date(anno-k,mese-i,1);r.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));}return r;};
+  const P=[mk(0),mk(1)],V=P.map(p=>voci.filter(v=>p.includes(v.data.slice(0,7))));
+  const lab=p=>{const f=s=>{const x=s.split('-');return new Date(x[0],x[1]-1,1).toLocaleDateString('it-IT',{month:'short',year:'2-digit'});};return f(p[0])+' – '+f(p[confN-1]);};
+  [3,6,9,12].forEach(n=>document.getElementById('cf'+n).classList.toggle('on',n===confN));
+  document.getElementById('cfLabel').innerHTML='<b>'+lab(P[0])+'</b> contro <b>'+lab(P[1])+'</b>';
+  const dif=(a,b,buono)=>{
+    if(b<=0)return '–';
+    const p=Math.round((a-b)/b*100);
+    if(p===0)return '0%';
+    return '<span class="'+((p>0)===buono?'giu':'su')+'">'+(p>0?'+':'')+p+'%</span>';
+  };
+  const e=V.map(v=>somma(v,'e')),u=V.map(v=>somma(v,'u'));
+  document.getElementById('cfTot').innerHTML='<span></span><span class="h">Ora</span><span class="h">Anno prima</span><span class="h">Diff.</span>'+
+    [['Entrate',e,true],['Spese',u,false],['Rimasti',[e[0]-u[0],e[1]-u[1]],true]].map(r=>'<b>'+r[0]+'</b><span>'+euro(r[1][0])+'</span><span>'+euro(r[1][1])+'</span><span>'+dif(r[1][0],r[1][1],r[2])+'</span>').join('');
+  const T=P.map((p,k)=>p.map(m=>somma(V[k].filter(v=>v.data.startsWith(m)),'u')));
+  const max=Math.max(1,...T[0],...T[1]),gw=300/confN,bw=Math.max(3,gw/2-1.5);
+  let s='<svg width="100%" viewBox="0 0 320 190">';
+  for(let i=0;i<confN;i++){
+    const x=10+i*gw,h0=T[0][i]/max*140,h1=T[1][i]/max*140;
+    s+='<rect x="'+x+'" y="'+(160-h1)+'" width="'+bw+'" height="'+h1+'" rx="2" fill="'+colV('--sub')+'"/><rect x="'+(x+bw+1)+'" y="'+(160-h0)+'" width="'+bw+'" height="'+h0+'" rx="2" fill="'+colV('--accento')+'"/>';
+    s+='<text x="'+(x+bw)+'" y="178" font-size="10" text-anchor="middle">'+'GFMAMGLASOND'[+P[0][i].slice(5)-1]+'</text>';
+  }
+  document.getElementById('cfBarre').innerHTML=s+'<line x1="5" y1="160" x2="315" y2="160" stroke="#888"/></svg><div class="leg"><i style="background:var(--accento)"></i><span>'+lab(P[0])+'</span></div><div class="leg"><i style="background:var(--sub)"></i><span>'+lab(P[1])+'</span></div>';
+  const C=V.map(v=>Object.fromEntries(perCategoria(v)));
+  const nomi=[...new Set(Object.keys(C[0]).concat(Object.keys(C[1])))];
+  const R=nomi.map(n=>[n,(C[0][n]||0)-(C[1][n]||0)]).filter(r=>Math.abs(r[1])>=0.01).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,6);
+  document.getElementById('cfCat').innerHTML=R.length?R.map(r=>'<div class="leg"><span>'+iconaCat(r[0])+' '+esc(r[0])+'</span><span class="'+(r[1]>0?'su':'giu')+'">'+(r[1]>0?'+':'-')+euro(Math.abs(r[1]))+'</span></div>').join(''):'<div class="vuoto">Nessun dato da confrontare</div>';
+}
+
 /* COLORI */
 let colori=JSON.parse(localStorage.getItem('colori')||'{}');
 function colV(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
@@ -469,7 +597,7 @@ function unb64(s){const r=atob(s),a=new Uint8Array(r.length);for(let i=0;i<r.len
 function statoBk(t,ok){const e=document.getElementById('bkStato');e.textContent=t;e.style.color=ok?'var(--verde)':'var(--rosso)';}
 async function esporta(){
   try{
-    const file=JSON.stringify({app:'gestionale',versione:6,voci,categorie,fisse,accu,iconeUtente,conto,colori});
+    const allegati=await esportaAllegati(),file=JSON.stringify({app:'gestionale',versione:6,voci,categorie,fisse,accu,allegati,iconeUtente,conto,colori});
     const d=new Date();
     const nome='backup-gestionale-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
     const blob=new Blob([file],{type:'application/json'});
@@ -495,6 +623,7 @@ async function importa(inp){
     if(o.accu&&o.accu.inv&&o.accu.pen){accu=o.accu;if(!accu.ass)accu.ass={nome:'Investimenti assicurativi',base:0};salvaAccu();}
     if(o.conto&&typeof o.conto.base==='number'){conto=o.conto;salvaConto();}
     if(o.colori){colori=o.colori;localStorage.setItem('colori',JSON.stringify(colori));applicaColori(document.documentElement.getAttribute('data-tema'));}
+    try{await dbOp('readwrite',s=>s.clear());for(const r of (o.allegati||[])){const b=await(await fetch(r.dati)).blob();await salvaFile({id:r.id,nome:r.nome,tipo:r.tipo,blob:b});}}catch(e){}
     if(o.iconeUtente){iconeUtente=o.iconeUtente;localStorage.setItem('iconeUtente',JSON.stringify(iconeUtente));}
     salvaTutto();salvaCat();
     statoBk('Backup importato: '+o.voci.length+' voci recuperate',true);
@@ -588,7 +717,7 @@ function vai(p){
   pagina=p;
   document.getElementById('menu').classList.remove('on');
   document.querySelectorAll('.pagina').forEach(s=>s.classList.toggle('on',s.id===p));
-  document.getElementById('titolo').textContent={home:'Home',fisse:'Spese fisse',grafMese:'Grafico mensile',grafAnno:'Riepilogo annuale',accumulo:'Investimenti e pensione',perCat:'Per categoria',guida:"Guida all'app",categorie:'Categorie',backup:'Backup'}[p];
+  document.getElementById('titolo').textContent={home:'Home',fisse:'Spese fisse',grafMese:'Grafico mensile',grafAnno:'Riepilogo annuale',accumulo:'Investimenti e pensione',perCat:'Per categoria',confronto:'Confronto anni',guida:"Guida all'app",categorie:'Categorie',backup:'Backup'}[p];
   disegna();
 }
 function cambiaMese(d){
@@ -626,11 +755,13 @@ function modificaVoce(){
   document.getElementById('fImp').value=v.imp;
   document.getElementById('fNota').value=v.nota||'';
   document.getElementById('nvTit').textContent='Modifica voce';
+  allForm=(v.all||[]).slice();allNuovi=[];allRimossi=[];disegnaAllForm();
   document.getElementById('ovNuovo').classList.add('on');
 }
 function apriNuovo(){
   modId=null;
   document.getElementById('nvTit').textContent='Nuova voce';
+  allForm=[];allNuovi=[];allRimossi=[];disegnaAllForm();
   setTipo('u');
   const d=new Date();
   const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -647,15 +778,16 @@ function salva(){
   const nota=document.getElementById('fNota').value.trim();
   if(modId!==null){
     const v=voci.find(x=>x.id===modId);
-    if(v){v.tipo=tipo;v.data=data;v.cat=cat;v.imp=imp;v.nota=nota;}
+    if(v){v.tipo=tipo;v.data=data;v.cat=cat;v.imp=imp;v.nota=nota;v.all=allForm.slice();}
     modId=null;
   }else{
-    voci.push({id:Date.now(),tipo,data,cat,imp,nota});
+    voci.push({id:Date.now(),tipo,data,cat,imp,nota,all:allForm.slice()});
   }
   salvaTutto();
   chiudi('ovNuovo');
   const [y,m]=data.split('-');
   anno=+y;mese=+m-1;
+  allRimossi.forEach(id=>eliminaFile(id));allRimossi=[];allNuovi=[];
   disegna();
 }
 function mostra(id){
@@ -664,10 +796,13 @@ function mostra(id){
   document.getElementById('dTit').textContent=(v.tipo==='u'?'Spesa: ':(v.tipo==='a'?'Accumulo: ':'Entrata: '))+v.cat;
   document.getElementById('dInfo').textContent=v.data.split('-').reverse().join('/')+' · '+euro(v.imp);
   document.getElementById('dNota').textContent=v.nota||'(nessuna nota)';
+  disegnaAllDett(v);
   document.getElementById('ovDett').classList.add('on');
 }
 function elimina(){
   if(!confirm('Eliminare questa voce?'))return;
+  const vv=voci.find(x=>x.id===selId);
+  if(vv&&vv.all)vv.all.forEach(a=>eliminaFile(a.id));
   voci=voci.filter(x=>x.id!==selId);
   salvaTutto();chiudi('ovDett');disegna();
 }
@@ -762,7 +897,7 @@ function disegna(){
     const l=document.getElementById('lista');
     l.innerHTML=ris.length?ris.map(v=>{
       const [y,m,d]=v.data.split('-');
-      return `<div class="riga ${v.tipo==='e'?'e':'u'}" onclick="mostra(${v.id})"><span>${d}/${m}/${y.slice(2)}</span><span>${esc(v.cat)}${v.tipo==='a'?' (accumulo)':''}</span><span class="imp">${v.tipo==='e'?'+':'-'}${euro(v.imp)}</span></div>`;
+      return `<div class="riga ${v.tipo==='e'?'e':'u'}" onclick="mostra(${v.id})"><span>${d}/${m}/${y.slice(2)}</span><span>${esc(v.cat)}${v.tipo==='a'?' (accumulo)':''}${v.all&&v.all.length?' 📎':''}</span><span class="imp">${v.tipo==='e'?'+':'-'}${euro(v.imp)}</span></div>`;
     }).join(''):'<div class="vuoto">Nessun risultato</div>';
   }else if(pagina==='home'){
     document.getElementById('qInfo').textContent='';
@@ -787,13 +922,14 @@ function disegna(){
     if(!del.length){l.innerHTML='<div class="vuoto">Nessuna voce in questo mese</div>';}
     else l.innerHTML=del.map(v=>{
       const [y,m,d]=v.data.split('-');
-      return `<div class="riga ${v.tipo==='e'?'e':'u'}" onclick="mostra(${v.id})"><span>${d}/${m}</span><span>${esc(v.cat)}${v.tipo==='a'?' (accumulo)':''}</span><span class="imp">${v.tipo==='e'?'+':'-'}${euro(v.imp)}</span></div>`;
+      return `<div class="riga ${v.tipo==='e'?'e':'u'}" onclick="mostra(${v.id})"><span>${d}/${m}</span><span>${esc(v.cat)}${v.tipo==='a'?' (accumulo)':''}${v.all&&v.all.length?' 📎':''}</span><span class="imp">${v.tipo==='e'?'+':'-'}${euro(v.imp)}</span></div>`;
     }).join('');
   }
   if(pagina==='accumulo') disegnaPaginaAccu();
   if(pagina==='categorie') disegnaCat();
   if(pagina==='fisse') disegnaFisse();
   if(pagina==='perCat') disegnaPerCat();
+  if(pagina==='confronto') disegnaConfronto();
   if(pagina==='grafMese'){torta('tortaMese',perCategoria(del));tortaEU('tortaEU',e,u);}
   if(pagina==='grafAnno'){
     document.getElementById('annoNome').textContent=anno;
