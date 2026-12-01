@@ -130,3 +130,11 @@ svg text{fill:var(--sub)}
 .gd div b{color:var(--testo)}
 .gd div p{margin:0 0 8px}
 .modal input[type=color]{height:44px;padding:3px}
+.modal{max-height:92vh;overflow-y:auto}
+.allRiga{display:flex;gap:6px;margin-top:6px}
+.allBtn{flex:1;padding:10px;border:0;border-radius:10px;background:var(--bordo);color:var(--testo);font-size:15px;text-align:left;overflow-wrap:anywhere}
+.allX{border:0;border-radius:10px;padding:0 14px;background:var(--rosso);color:#fff;font-size:15px}
+.tipo button.on{background:var(--accento);color:#fff;border-color:var(--accento)}
+.cfr{display:grid;grid-template-columns:.9fr 1.1fr 1.1fr .7fr;gap:8px 6px;font-size:13px;align-items:center}
+.cfr .h{color:var(--sub);font-size:12px}
+.su{color:var(--rosso)}.giu{color:var(--verde)}
