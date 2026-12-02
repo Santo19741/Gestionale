@@ -111,12 +111,7 @@
     <span class="meseNome"></span>
     <button onclick="cambiaMese(1)">›</button>
   </div>
-  <div class="tipo" style="margin:0 12px 8px">
-    <button id="cf3" onclick="setConf(3)">3 mesi</button>
-    <button id="cf6" onclick="setConf(6)">6 mesi</button>
-    <button id="cf9" onclick="setConf(9)">9 mesi</button>
-    <button id="cf12" onclick="setConf(12)">12 mesi</button>
-  </div>
+  <button class="btnpieno" onclick="apriConf()">⚙ Impostazioni confronto</button>
   <div class="confr" id="cfLabel"></div>
   <div class="card"><h4>Totali</h4><div class="cfr" id="cfTot"></div></div>
   <div class="card"><h4>Spese mese per mese</h4><div id="cfBarre"></div></div>
@@ -261,12 +256,13 @@
       <p>I colori sono separati per il tema scuro e per quello chiaro: cambia tema per sceglierli anche nell'altro. <b>Ripristina</b> torna ai colori originali del tema in uso.</p>
     </div></details>
     <details class="gd"><summary>14. Allegati 📎</summary><div>
-      <p>Quando inserisci o modifichi una voce, sotto la nota c'è <b>📎 Aggiungi allegato</b>: puoi scegliere uno scontrino o un documento dalla galleria o dai file, oppure fare una foto. Nel dettaglio della voce, tocca l'allegato per aprirlo.</p>
+      <p>Quando inserisci o modifichi una voce, sotto la nota c'è <b>📎 Aggiungi allegato</b>: puoi scegliere uno scontrino o un documento dalla galleria o dai file, oppure fare una foto. Nel dettaglio della voce, tocca l'allegato per aprirlo, oppure <b>Scarica</b> per salvarlo come file nella cartella Download del telefono.</p>
       <p>Le foto vengono ridotte per occupare poco spazio e restano solo su questo telefono. Gli allegati sono compresi nel backup, che quindi diventa più grande. Le voci con allegati mostrano 📎 nell'elenco.</p>
     </div></details>
     <details class="gd"><summary>15. Confronto anni</summary><div>
       <p>Scegli 3, 6, 9 o 12 mesi: l'app prende gli ultimi mesi fino al mese che vedi in alto e li confronta con lo stesso periodo dell'anno prima. Con le frecce sposti il mese finale.</p>
-      <p>Vedi entrate, spese e rimasti con la differenza in percentuale, le barre delle spese mese per mese dei due anni e le sei categorie che sono cambiate di più.</p>
+      <p>Il tasto <b>⚙ Impostazioni confronto</b> apre una finestra con tutto: scegli quali anni confrontare (anche tre o quattro insieme), il periodo con un tocco (ultimi 3, 6, 9, 12 mesi o anno intero) oppure dal mese al mese che vuoi. Con <b>Applica</b> il confronto si aggiorna.</p>
+      <p>Vedi entrate, spese e rimasti, la differenza in percentuale dell'anno più recente rispetto al più vecchio, le barre mese per mese e le sei categorie cambiate di più.</p>
     </div></details>
   </div>
 </section>
@@ -373,6 +369,32 @@
   </div>
 </div>
 
+<!-- Riquadro impostazioni confronto -->
+<div class="overlay" id="ovConf">
+  <div class="modal">
+    <h3>Impostazioni confronto</h3>
+    <label>Anni da confrontare (tocca per scegliere)</label>
+    <div class="chips" id="cfAnni"></div>
+    <label>Periodo</label>
+    <div class="chips">
+      <button class="chip" onclick="rapidoConf(3)">Ultimi 3 mesi</button>
+      <button class="chip" onclick="rapidoConf(6)">Ultimi 6</button>
+      <button class="chip" onclick="rapidoConf(9)">Ultimi 9</button>
+      <button class="chip" onclick="rapidoConf(12)">Ultimi 12</button>
+      <button class="chip" onclick="rapidoConf(0)">Anno intero</button>
+    </div>
+    <label>Dal mese</label>
+    <select id="cfDa"></select>
+    <label>Al mese</label>
+    <select id="cfA"></select>
+    <div class="confr" id="cfNota" style="padding:8px 0 0"></div>
+    <div class="azioni">
+      <button class="no" onclick="chiudi('ovConf')">Annulla</button>
+      <button class="ok" onclick="applicaConf()">Applica</button>
+    </div>
+  </div>
+</div>
+
 <!-- Riquadro allegato -->
 <div class="overlay" id="ovAll">
   <div class="modal" style="text-align:center">
@@ -384,5 +406,6 @@
 </div>
 
 <script src="app.js"></script>
+<script src="azioni.js"></script>
 </body>
 </html>

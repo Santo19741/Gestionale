@@ -211,7 +211,7 @@ function rimuoviAllForm(i){
 function annullaVoce(){allNuovi.forEach(id=>eliminaFile(id));allNuovi=[];allRimossi=[];chiudi('ovNuovo');}
 function disegnaAllDett(v){
   const a=v.all||[];
-  document.getElementById('dAll').innerHTML=a.length?'<label>Allegati 📎</label>'+a.map(x=>`<div class="allRiga"><button class="allBtn" onclick="apriAllegato('${x.id}')">📎 ${esc(x.nome)}</button></div>`).join(''):'';
+  document.getElementById('dAll').innerHTML=a.length?'<label>Allegati 📎</label>'+a.map(x=>`<div class="allRiga"><button class="allBtn" onclick="apriAllegato('${x.id}')">📎 ${esc(x.nome)}</button><button class="allBtn sc" onclick="scaricaAllegato('${x.id}')">⬇ Scarica</button></div>`).join(''):'';
 }
 function apriAllegato(id){
   leggiFile(id).then(r=>{
@@ -243,15 +243,96 @@ async function esportaAllegati(){
   }catch(e){return [];}
 }
 
+function scaricaAllegato(id){
+  leggiFile(id).then(r=>{
+    if(!r){alert('Allegato non trovato su questo telefono');return;}
+    const u=URL.createObjectURL(r.blob),a=document.createElement('a');
+    a.href=u;a.download=r.nome||'allegato';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),60000);
+  });
+}
+
 /* CONFRONTO ANNI */
-let confN=12;
-function setConf(n){confN=n;disegna();}
+const MESI_L=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+let confImp=JSON.parse(localStorage.getItem('confImp')||'null'),cfTemp=null;
+function annoMin(){return voci.reduce((m,v)=>Math.min(m,+v.data.slice(0,4)),oggi.getFullYear());}
+function confPred(){
+  const a=oggi.getFullYear();
+  return {anni:[a,a-1],da:0,a:11,auto:12};
+}
+function confAtt(){
+  const c=confImp||confPred();
+  return {anni:(c.anni||[]).slice().sort((x,y)=>y-x),da:c.da,a:c.a,auto:c.auto};
+}
+function apriConf(){
+  const c=confAtt();
+  cfTemp={anni:c.anni.slice(),auto:c.auto};
+  const opz=MESI_L.map((m,i)=>'<option value="'+i+'">'+m+'</option>').join('');
+  document.getElementById('cfDa').innerHTML=opz;document.getElementById('cfA').innerHTML=opz;
+  if(c.auto){const f=new Date(anno,mese,1),i=new Date(anno,mese-c.auto+1,1);document.getElementById('cfDa').value=i.getMonth();document.getElementById('cfA').value=f.getMonth();}
+  else{document.getElementById('cfDa').value=c.da;document.getElementById('cfA').value=c.a;}
+  disegnaChipAnni();
+  document.getElementById('ovConf').classList.add('on');
+}
+function disegnaChipAnni(){
+  const a1=oggi.getFullYear(),a0=Math.min(annoMin(),a1-1),r=[];
+  for(let y=a1;y>=a0;y--)r.push(y);
+  document.getElementById('cfAnni').innerHTML=r.map(y=>'<button class="chip'+(cfTemp.anni.includes(y)?' on':'')+'" onclick="toggleAnnoConf('+y+')">'+y+'</button>').join('');
+  document.getElementById('cfNota').textContent=cfTemp.anni.length<2?'Scegli almeno due anni.':'';
+}
+function toggleAnnoConf(y){
+  const i=cfTemp.anni.indexOf(y);
+  if(i>=0)cfTemp.anni.splice(i,1);else if(cfTemp.anni.length<4)cfTemp.anni.push(y);
+  disegnaChipAnni();
+}
+function rapidoConf(n){
+  cfTemp.auto=n;
+  if(n===0){document.getElementById('cfDa').value=0;document.getElementById('cfA').value=11;}
+  else{const f=new Date(anno,mese,1),i=new Date(anno,mese-n+1,1);document.getElementById('cfDa').value=i.getMonth();document.getElementById('cfA').value=f.getMonth();}
+}
+function applicaConf(){
+  if(cfTemp.anni.length<2){document.getElementById('cfNota').textContent='Scegli almeno due anni.';return;}
+  const da=+document.getElementById('cfDa').value,a=+document.getElementById('cfA').value;
+  confImp={anni:cfTemp.anni.slice().sort((x,y)=>y-x),da:da,a:a,auto:0};
+  localStorage.setItem('confImp',JSON.stringify(confImp));
+  chiudi('ovConf');disegna();
+}
 function disegnaConfronto(){
-  const mk=k=>{const r=[];for(let i=confN-1;i>=0;i--){const d=new Date(anno-k,mese-i,1);r.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));}return r;};
-  const P=[mk(0),mk(1)],V=P.map(p=>voci.filter(v=>p.includes(v.data.slice(0,7))));
-  const lab=p=>{const f=s=>{const x=s.split('-');return new Date(x[0],x[1]-1,1).toLocaleDateString('it-IT',{month:'short',year:'2-digit'});};return f(p[0])+' – '+f(p[confN-1]);};
-  [3,6,9,12].forEach(n=>document.getElementById('cf'+n).classList.toggle('on',n===confN));
-  document.getElementById('cfLabel').innerHTML='<b>'+lab(P[0])+'</b> contro <b>'+lab(P[1])+'</b>';
+  const c=confAtt(),anni=c.anni;
+  let mesi=[];
+  if(c.auto){for(let i=c.auto-1;i>=0;i--)mesi.push(new Date(anno,mese-i,1).getMonth());}
+  else{let m=c.da;mesi.push(m);while(m!==c.a&&mesi.length<12){m=(m+1)%12;mesi.push(m);}}
+  const CL=['#2e86c1','#e0913a','#8e6bbf','#16a085'],colA=anni.map((y,i)=>i===0?colV('--accento'):CL[(i-1)%CL.length]);
+  const nM=mesi.length,pf=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
+  const V=anni.map(y=>voci.filter(v=>mesi.some(m=>v.data.slice(0,7)===pf(y,m))));
+  const periodo=nM===12?'tutto l\'anno':MESI_L[mesi[0]]+(nM>1?' – '+MESI_L[mesi[nM-1]]:'');
+  document.getElementById('cfLabel').innerHTML='<b>'+periodo+'</b> · anni '+anni.join(', ');
+  const e=V.map(v=>somma(v,'e')),u=V.map(v=>somma(v,'u'));
+  const dif=(a,b,buono)=>{
+    if(b<=0)return '–';
+    const p=Math.round((a-b)/b*100);
+    if(p===0)return '0%';
+    return '<span class="'+((p>0)===buono?'giu':'su')+'">'+(p>0?'+':'')+p+'%</span>';
+  };
+  const ult=anni.length-1,righe=[['Entrate',e,true],['Spese',u,false],['Rimasti',e.map((x,i)=>x-u[i]),true]];
+  document.getElementById('cfTot').innerHTML='<div class="tabCf"><div class="rCf h"><span></span>'+anni.map(y=>'<span>'+y+'</span>').join('')+'<span>Diff.</span></div>'+righe.map(r=>'<div class="rCf"><b>'+r[0]+'</b>'+r[1].map(x=>'<span>'+euro(x)+'</span>').join('')+'<span>'+dif(r[1][0],r[1][ult],r[2])+'</span></div>').join('')+'</div><div class="confr" style="padding:6px 0 0">Differenza: '+anni[0]+' rispetto a '+anni[ult]+'</div>';
+  const T=anni.map((y,k)=>mesi.map(m=>somma(V[k].filter(v=>v.data.startsWith(pf(y,m))),'u')));
+  const max=Math.max(1,...T.flat()),gw=300/nM,bw=Math.max(2,Math.min(14,gw/anni.length-1.5));
+  let s='<svg width="100%" viewBox="0 0 320 190">';
+  for(let i=0;i<nM;i++){
+    const x=10+i*gw;
+    for(let k=0;k<anni.length;k++){const h=T[k][i]/max*140;s+='<rect x="'+(x+k*(bw+1))+'" y="'+(160-h)+'" width="'+bw+'" height="'+h+'" rx="2" fill="'+colA[k]+'"/>';}
+    s+='<text x="'+(x+bw*anni.length/2)+'" y="178" font-size="10" text-anchor="middle">'+'GFMAMGLASOND'[mesi[i]]+'</text>';
+  }
+  document.getElementById('cfBarre').innerHTML=s+'<line x1="5" y1="160" x2="315" y2="160" stroke="#888"/></svg>'+anni.map((y,k)=>'<div class="leg"><i style="background:'+colA[k]+'"></i><span>'+y+'</span><span>'+euro(u[k])+'</span></div>').join('');
+  const C=V.map(v=>Object.fromEntries(perCategoria(v)));
+  const nomi=[...new Set(C.flatMap(o=>Object.keys(o)))];
+  const R=nomi.map(n=>[n,(C[0][n]||0)-(C[ult][n]||0)]).filter(r=>Math.abs(r[1])>=0.01).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,6);
+  document.getElementById('cfCat').innerHTML=R.length?R.map(r=>'<div class="leg"><span>'+iconaCat(r[0])+' '+esc(r[0])+'</span><span class="'+(r[1]>0?'su':'giu')+'">'+(r[1]>0?'+':'-')+euro(Math.abs(r[1]))+'</span></div>').join(''):'<div class="vuoto">Nessun dato da confrontare</div>';
+}
+function disegnaConfrontoVecchio(){
+  const confN=12,P=[[],[]],V=[[],[]],lab=()=>'';
   const dif=(a,b,buono)=>{
     if(b<=0)return '–';
     const p=Math.round((a-b)/b*100);
@@ -597,7 +678,7 @@ function unb64(s){const r=atob(s),a=new Uint8Array(r.length);for(let i=0;i<r.len
 function statoBk(t,ok){const e=document.getElementById('bkStato');e.textContent=t;e.style.color=ok?'var(--verde)':'var(--rosso)';}
 async function esporta(){
   try{
-    const allegati=await esportaAllegati(),file=JSON.stringify({app:'gestionale',versione:6,voci,categorie,fisse,accu,allegati,iconeUtente,conto,colori});
+    const allegati=await esportaAllegati(),file=JSON.stringify({app:'gestionale',versione:6,voci,categorie,fisse,accu,allegati,iconeUtente,conto,colori,azioni:JSON.parse(localStorage.getItem('azioniPos')||'[]'),azPrezzi:JSON.parse(localStorage.getItem('azioniPrezzi')||'null')});
     const d=new Date();
     const nome='backup-gestionale-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
     const blob=new Blob([file],{type:'application/json'});
@@ -625,6 +706,7 @@ async function importa(inp){
     if(o.colori){colori=o.colori;localStorage.setItem('colori',JSON.stringify(colori));applicaColori(document.documentElement.getAttribute('data-tema'));}
     try{await dbOp('readwrite',s=>s.clear());for(const r of (o.allegati||[])){const b=await(await fetch(r.dati)).blob();await salvaFile({id:r.id,nome:r.nome,tipo:r.tipo,blob:b});}}catch(e){}
     if(o.iconeUtente){iconeUtente=o.iconeUtente;localStorage.setItem('iconeUtente',JSON.stringify(iconeUtente));}
+    localStorage.setItem('azioniPos',JSON.stringify(o.azioni||[]));localStorage.setItem('azioniPrezzi',JSON.stringify(o.azPrezzi||{cambio:0,t:{}}));if(window.azRicarica)azRicarica();
     salvaTutto();salvaCat();
     statoBk('Backup importato: '+o.voci.length+' voci recuperate',true);
     disegna();

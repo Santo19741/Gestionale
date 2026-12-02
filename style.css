@@ -138,3 +138,12 @@ svg text{fill:var(--sub)}
 .cfr{display:grid;grid-template-columns:.9fr 1.1fr 1.1fr .7fr;gap:8px 6px;font-size:13px;align-items:center}
 .cfr .h{color:var(--sub);font-size:12px}
 .su{color:var(--rosso)}.giu{color:var(--verde)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--bordo);background:var(--input);color:var(--testo);border-radius:20px;padding:8px 14px;font-size:14px}
+.chip.on{background:var(--accento);color:#fff;border-color:var(--accento)}
+.allBtn.sc{flex:none;background:var(--accento);color:#fff}
+.tabCf{font-size:13px}
+.rCf{display:flex;gap:6px;padding:5px 0;border-bottom:1px solid var(--bordo)}
+.rCf>*{flex:1;min-width:0;overflow-wrap:anywhere}
+.rCf b{flex:.9}
+.rCf.h{color:var(--sub);font-size:12px;font-weight:600}
