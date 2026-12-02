@@ -194,7 +194,7 @@ var CSS='#azioni .azr,#azioni .azcerca{display:flex;gap:8px;margin:6px 0;align-i
 '.azk b{color:var(--testo)}'+
 '.azp{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}'+
 '.azp b{min-width:56px}'+
-'.azt .riga{margin-bottom:6px;box-shadow:none}';
+'.azt .riga{grid-template-columns:78px 1fr auto;margin-bottom:6px;box-shadow:none}';
 
 var HTML='<section class="pagina" id="azioni">'+
 '<div class="card"><h4>Il tuo portafoglio</h4><div id="azRiep"></div></div>'+
