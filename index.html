@@ -26,6 +26,14 @@
 .rfdon{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
 .rfdon>div{flex:1;min-width:150px}
 .rfrow{margin:10px 0}
+.rfmodo{margin:0 12px 10px}
+.ryr{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:14px}
+.ryr .ya{width:42px;font-weight:700}
+.ryr .yb{flex:1;height:14px;background:var(--bordo);border-radius:7px;overflow:hidden}
+.ryr .yb i{display:block;height:100%;border-radius:7px}
+.ryr .yv{min-width:84px;text-align:right}
+.rdl{font-size:12px;font-weight:700;margin-left:4px}
+.rdl.su{color:var(--rosso)}.rdl.giu{color:var(--verde)}
 .rft{display:flex;justify-content:space-between;gap:8px;font-size:14px}
 .rfbar{height:8px;background:var(--bordo);border-radius:6px;margin-top:5px;overflow:hidden}
 .rfbar i{display:block;height:100%;background:var(--accento);border-radius:6px}
@@ -141,6 +149,8 @@
   <div class="card"><h4>Cosa è cambiato di più</h4><div id="cfCat"></div></div>
   </div>
   <div id="rpFisse" style="display:none">
+    <div class="chips rfmodo" id="rfModo"></div>
+    <div id="rfPeriodo">
     <div class="card"><h4>Per quanto tempo?</h4>
       <div class="chips" id="rfChips"></div>
       <div class="rfcustom"><input type="number" id="rfN" min="1" inputmode="numeric" placeholder="Altro"><select id="rfU"><option value="m">mesi</option><option value="a">anni</option></select><button onclick="rfCustom()">Vai</button></div>
@@ -150,6 +160,15 @@
     <div class="card"><h4>Quanto pesano sulle tue spese</h4><div id="rfTorta"></div></div>
     <div class="card"><h4>Nel tempo</h4><div id="rfBarre"></div></div>
     <div class="card"><h4>Quali spese fisse pesano di più</h4><div id="rfLista"></div></div>
+    </div>
+    <div id="rfAnniBox" style="display:none">
+      <div class="card"><h4>Quali anni vuoi confrontare?</h4>
+        <div class="chips" id="rfAnniChips"></div>
+        <div class="confr" id="rfAnniInfo"></div>
+      </div>
+      <div class="card"><h4>Spese fisse anno per anno</h4><div id="rfAnniTot"></div></div>
+      <div class="card"><h4>Spesa fissa per spesa fissa</h4><div id="rfAnniDett"></div></div>
+    </div>
   </div>
 </section>
 
@@ -445,5 +464,6 @@
 
 <script src="app.js"></script>
 <script src="azioni.js"></script>
+<script src="riepilogo.js"></script>
 </body>
 </html>

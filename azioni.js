@@ -43,7 +43,7 @@ function carica(){
     })},{id:nid(),nome:SEED2_NOME,vq:null,vqData:'',righe:[]}];
   }
   fondi=f;
-  fondi.forEach(function(x){if(!Array.isArray(x.righe))x.righe=[];});
+  fondi.forEach(function(x){if(!Array.isArray(x.righe))x.righe=[];if(!x.breve)x.breve=breveAuto(x.nome);});
   if(!Array.isArray(v)){
     v=voci.filter(function(x){return (x.tipo==='u'||x.tipo==='a')&&x.cat===accu.inv.nome;}).map(function(x){return x.id;});
   }
@@ -77,6 +77,14 @@ function salva(){
   localStorage.setItem(K_F,JSON.stringify(fondi));
   localStorage.setItem(K_V,JSON.stringify(visti));
 }
+var sel=localStorage.getItem('azioniSel')||'tot';
+function breveAuto(n){
+  var w=String(n).split(' - ')[0].trim().split(/\s+/),g=['Global','Investment','Funds','Fund','SICAV','ETF','Group'];
+  var b=(w.length>1&&g.indexOf(w[1])<0)?w[0]+' '+w[1]:w[0];
+  return b.slice(0,18);
+}
+function nomeB(f){return f.breve||breveAuto(f.nome);}
+function azSel(s){sel=String(s);localStorage.setItem('azioniSel',sel);disegna();}
 function trova(id){return fondi.find(function(f){return f.id===id;})||null;}
 
 function stat(f){
@@ -116,7 +124,7 @@ function disegnaAz(){
   if(!$('azioni'))return;
   var d=daAssegnare(),h='';
   if(d.length){
-    var opz=fondi.map(function(f){return '<option value="'+f.id+'">'+esc(f.nome)+'</option>';}).join('')+'<option value="new">+ Nuovo investimento...</option>';
+    var opz=fondi.map(function(f){return '<option value="'+f.id+'">'+esc(nomeB(f))+'</option>';}).join('')+'<option value="new">+ Nuovo investimento...</option>';
     h='<div class="card"><h4>Nuovi investimenti da assegnare</h4><div class="azn">Scegli a quale investimento appartengono. Poi completi tu gli altri dati.</div>'+
       d.map(function(v){
         return '<div class="azs"><div><b>'+dataBreve(v.data)+'</b> · '+eu(v.imp)+(v.nota?'<br><span class="azn">'+esc(v.nota)+'</span>':'')+'</div>'+
@@ -126,30 +134,49 @@ function disegnaAz(){
   }
   $('azDa').innerHTML=h;
 
-  if(!fondi.length){
-    $('azFondi').innerHTML='<div class="azn" style="text-align:center">Nessun investimento. Tocca <b>+ Aggiungi investimento</b> e scrivi il nome.</div>';
+  if(sel!=='tot'&&!trova(+sel))sel='tot';
+  var tt=totaliTutti();
+  var T='<div class="azgrid"><div class="azti'+(sel==='tot'?' on':'')+'" onclick="azSel(\'tot\')"><b>Totale</b><small>'+eu(tt.vers)+'</small></div>';
+  fondi.forEach(function(f){
+    T+='<div class="azti'+(String(f.id)===sel?' on':'')+'" onclick="azSel('+f.id+')"><b>'+esc(nomeB(f))+'</b><small>'+eu(stat(f).vers)+'</small></div>';
+  });
+  T+='<div class="azti azplus" onclick="azAggiungiFondo()"><b>+</b><small>Aggiungi investimento</small></div></div>';
+  $('azTiles').innerHTML=T;
+  if(sel==='tot'){
+    var g='<div class="azt"><div class="azth"><b>Tutti gli investimenti</b></div><div class="tot"><div><small>Versato</small><b>'+eu(tt.vers)+'</b></div>'+
+      '<div><small>Valore</small><b>'+(tt.conValore?eu(tt.valore):'–')+'</b></div>'+
+      '<div><small>Guadagno</small><b style="color:'+(tt.conValore?colG(tt.guad):'inherit')+'">'+(tt.conValore?segno(tt.guad)+eu(Math.abs(tt.guad)):'–')+'</b></div></div>'+
+      '<div class="azk">'+(tt.conValore&&tt.vers>0?'<b style="color:'+colG(tt.guad)+'">'+perc(tt.guad/tt.vers*100)+'</b> sul versato':'Per vedere valore e guadagno inserisci il valore quota')+'</div></div>';
+    if(fondi.length){
+      g+='<div class="azt"><div class="azth"><b>Riepilogo per investimento</b></div>'+fondi.map(function(f){
+        var s=stat(f);
+        return '<div class="azr" onclick="azSel('+f.id+')"><div><b>'+esc(nomeB(f))+'</b><br><small class="azn">'+f.righe.length+(f.righe.length===1?' movimento':' movimenti')+' · '+fmtN(s.quote,3)+' quote</small></div>'+
+          '<div class="azrv">'+eu(s.vers)+'<br><small class="azn">'+(s.valore!=null?'valore '+eu(s.valore):'valore –')+'</small>'+
+          (s.guad!=null?'<br><small style="color:'+colG(s.guad)+'">'+segno(s.guad)+eu(Math.abs(s.guad))+'</small>':'')+'</div></div>';
+      }).join('')+'</div>';
+    }else g+='<div class="azn" style="text-align:center">Nessun investimento. Tocca <b>+</b> e scrivi il nome.</div>';
+    $('azFondi').innerHTML=g;
   }else{
-    $('azFondi').innerHTML=fondi.map(function(f){
-      var s=stat(f);
-      var rr=f.righe.slice().sort(function(a,b){return a.data<b.data?1:(a.data>b.data?-1:0);});
-      var t='<div class="tot"><div><small>Versato</small><b>'+eu(s.vers)+'</b></div>'+
-        '<div><small>Valore</small><b>'+(s.valore!=null?eu(s.valore):'–')+'</b></div>'+
-        '<div><small>Guadagno</small><b style="color:'+colG(s.guad)+'">'+(s.guad==null?'–':segno(s.guad)+eu(Math.abs(s.guad)))+'</b></div></div>';
-      var k='<div class="azk"><b>'+fmtN(s.quote,3)+'</b> quote · commissioni <b>'+eu(s.comm)+'</b>'+
-        (s.vq>0?'<br>valore quota <b>'+fmtN(s.vq,2)+' €</b>'+(s.vqData?' del '+dataBreve(s.vqData):''):'')+
-        (s.perc!=null?' · <b style="color:'+colG(s.guad)+'">'+perc(s.perc)+'</b>':'')+
-        (s.incompl?'<br><span style="color:var(--rosso)">'+s.incompl+(s.incompl===1?' movimento da completare':' movimenti da completare')+'</span>':'')+'</div>';
-      var vq='<div class="azp"><span>Valore quota oggi (€)</span><input type="text" inputmode="decimal" id="azq'+f.id+'" value="'+(f.vq>0?inpVal(f.vq):'')+'" placeholder="es. 141,52">'+
-        '<button onclick="azVq('+f.id+')">Salva</button></div>';
-      var righe=rr.map(function(r){
-        var mid=(r.nq!=null&&r.vq!=null)?fmtN(r.nq,3)+' q. a '+fmtN(r.vq,2)+' €':'<span style="color:var(--rosso)">da completare</span>';
-        return '<div class="riga u" onclick="azApriRiga('+f.id+','+r.id+')"><span>'+dataBreve(r.data)+'</span><span>'+mid+
-          (r.comm!=null&&r.comm>0?'<br><small class="azn">comm. '+eu(r.comm)+'</small>':'')+'</span><span class="imp">'+eu(r.vers)+'</span></div>';
-      }).join('');
-      return '<div class="azt"><div class="azth"><b>'+esc(f.nome)+'</b></div>'+t+k+vq+
-        '<button class="btnpieno azmini" onclick="azApriRiga('+f.id+')">+ Aggiungi movimento</button>'+righe+
-        '<div class="azb" style="margin-top:8px"><button class="no" onclick="azRinomina('+f.id+')">Cambia nome</button><button class="no" onclick="azElimFondo('+f.id+')">Elimina investimento</button></div></div>';
+    var f=trova(+sel),s=stat(f);
+    var rr=f.righe.slice().sort(function(a,b){return a.data<b.data?1:(a.data>b.data?-1:0);});
+    var t='<div class="tot"><div><small>Versato</small><b>'+eu(s.vers)+'</b></div>'+
+      '<div><small>Valore</small><b>'+(s.valore!=null?eu(s.valore):'–')+'</b></div>'+
+      '<div><small>Guadagno</small><b style="color:'+colG(s.guad)+'">'+(s.guad==null?'–':segno(s.guad)+eu(Math.abs(s.guad)))+'</b></div></div>';
+    var k='<div class="azk"><b>'+fmtN(s.quote,3)+'</b> quote · commissioni <b>'+eu(s.comm)+'</b>'+
+      (s.vq>0?'<br>valore quota <b>'+fmtN(s.vq,2)+' €</b>'+(s.vqData?' del '+dataBreve(s.vqData):''):'')+
+      (s.perc!=null?' · <b style="color:'+colG(s.guad)+'">'+perc(s.perc)+'</b>':'')+
+      (s.incompl?'<br><span style="color:var(--rosso)">'+s.incompl+(s.incompl===1?' movimento da completare':' movimenti da completare')+'</span>':'')+'</div>';
+    var vq='<div class="azp"><span>Valore quota oggi (€)</span><input type="text" inputmode="decimal" id="azq'+f.id+'" value="'+(f.vq>0?inpVal(f.vq):'')+'" placeholder="es. 141,52">'+
+      '<button onclick="azVq('+f.id+')">Salva</button></div>';
+    var righe=rr.map(function(r){
+      var mid=(r.nq!=null&&r.vq!=null)?fmtN(r.nq,3)+' q. a '+fmtN(r.vq,2)+' €':'<span style="color:var(--rosso)">da completare</span>';
+      return '<div class="riga u" onclick="azApriRiga('+f.id+','+r.id+')"><span>'+dataBreve(r.data)+'</span><span>'+mid+
+        (r.comm!=null&&r.comm>0?'<br><small class="azn">comm. '+eu(r.comm)+'</small>':'')+'</span><span class="imp">'+eu(r.vers)+'</span></div>';
     }).join('');
+    $('azFondi').innerHTML='<div class="azt"><div class="azth"><b>'+esc(nomeB(f))+'</b><br><small class="azn">'+esc(f.nome)+'</small></div>'+t+k+vq+
+      '<button class="btnpieno azmini" onclick="azApriRiga('+f.id+')">+ Aggiungi movimento</button>'+
+      (righe||'<div class="azn" style="text-align:center">Nessun movimento ancora.</div>')+
+      '<div class="azb" style="margin-top:8px"><button class="no" onclick="azRinomina('+f.id+')">Cambia nome</button><button class="no" onclick="azElimFondo('+f.id+')">Elimina investimento</button></div></div>';
   }
 }
 
@@ -173,22 +200,31 @@ function chiediNome(vecchio){
   n=n.trim();
   return n?n:null;
 }
+function chiediBreve(def){
+  var b=prompt('Nome breve per il riquadro (basta una parte, es. Morgan Stanley)',def||'');
+  if(b==null)return def;
+  b=b.trim();
+  return b?b.slice(0,18):def;
+}
 function azAggiungiFondo(){
   var n=chiediNome('');
   if(!n)return;
-  fondi.push({id:nid(),nome:n,vq:null,vqData:'',righe:[]});
+  var f={id:nid(),nome:n,breve:chiediBreve(breveAuto(n)),vq:null,vqData:'',righe:[]};
+  fondi.push(f);
+  sel=String(f.id);localStorage.setItem('azioniSel',sel);
   salva();disegna();
 }
 function azRinomina(id){
   var f=trova(id);if(!f)return;
   var n=chiediNome(f.nome);
   if(!n)return;
-  f.nome=n;salva();disegna();
+  f.nome=n;f.breve=chiediBreve(nomeB(f));salva();disegna();
 }
 function azElimFondo(id){
   var f=trova(id);if(!f)return;
   if(!confirm('Eliminare "'+f.nome+'" con tutti i suoi '+f.righe.length+' movimenti? Le spese nel gestionale restano.'))return;
   fondi=fondi.filter(function(x){return x.id!==id;});
+  sel='tot';localStorage.setItem('azioniSel',sel);
   salva();disegna();
 }
 function azVq(id){
@@ -209,7 +245,7 @@ function azAssegna(vid){
   if(sel.value==='new'){
     var n=chiediNome('');
     if(!n)return;
-    f={id:nid(),nome:n,vq:null,vqData:'',righe:[]};
+    f={id:nid(),nome:n,breve:chiediBreve(breveAuto(n)),vq:null,vqData:'',righe:[]};
     fondi.push(f);
   }else f=trova(+sel.value);
   if(!f)return;
@@ -306,13 +342,23 @@ var CSS='.azn{color:var(--sub);font-size:13px;margin:6px 0;line-height:1.4}'+
 '.azb{display:flex;gap:8px}'+
 '.azb button.no{background:var(--bordo);color:var(--testo);flex:1}'+
 '.azs{border-top:1px solid var(--bordo);padding:10px 0;display:flex;flex-direction:column;gap:8px}'+
-'.azmini{margin:6px 0 10px}'+
+'.azmini{margin:6px 0 10px;width:100%}'+
 '.azt .riga{grid-template-columns:78px 1fr auto;margin-bottom:6px;box-shadow:none}'+
+'.azgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}'+
+'.azti{background:var(--card);backdrop-filter:blur(6px);border:1px solid var(--bordo);border-radius:16px;padding:14px 8px;min-height:74px;text-align:center;box-shadow:var(--ombra);display:flex;flex-direction:column;justify-content:center;gap:4px;cursor:pointer}'+
+'.azti b{font-size:16px;line-height:1.2}'+
+'.azti small{color:var(--sub);font-size:13px}'+
+'.azti.on{background:linear-gradient(135deg,var(--head2),var(--accento));color:#fff;border-color:transparent}'+
+'.azti.on small{color:#e6fff3}'+
+'.azplus{border-style:dashed;background:transparent;box-shadow:none}'+
+'.azplus b{font-size:24px}'+
+'.azr{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--bordo);cursor:pointer}'+
+'.azrv{text-align:right;font-weight:700;white-space:nowrap}'+
+'#azTiles,#azFondi{margin-left:12px;margin-right:12px}#azTiles{margin-top:12px}'+
 '#azHome{margin-top:0}';
 
 var HTML='<section class="pagina" id="azioni">'+
-'<div id="azDa"></div><div id="azFondi"></div>'+
-'<button class="btnpieno" onclick="azAggiungiFondo()">+ Aggiungi investimento</button>'+
+'<div id="azDa"></div><div id="azTiles"></div><div id="azFondi"></div>'+
 '<div style="height:30px"></div></section>';
 
 var OV='<div class="overlay" id="ovAz"><div class="modal"><h3 id="azTit">Nuovo movimento</h3>'+
@@ -327,8 +373,8 @@ var OV='<div class="overlay" id="ovAz"><div class="modal"><h3 id="azTit">Nuovo m
 '</div></div>';
 
 var GUIDA='<details class="gd"><summary>16. Azioni 📈</summary><div>'+
-'<p>Nel menu <b>Azioni</b> ogni investimento ha il suo riquadro. Tocca <b>+ Aggiungi investimento</b>, scrivi il nome e il riquadro nasce da solo. Puoi averne quanti vuoi.</p>'+
-'<p>In ogni riquadro tocca <b>+ Aggiungi movimento</b> e scrivi data, versamento, commissioni, valore quota e numero quote. Il netto e le quote si calcolano da soli, ma puoi correggerli. Per modificare un movimento, toccalo.</p>'+
+'<p>Nel menu <b>Azioni</b> in alto trovi i riquadri: <b>Totale</b> (tutto insieme) e uno per ogni investimento, con un nome breve. Tocca un riquadro per vedere solo quell\'investimento. Con il riquadro <b>+</b> ne crei altri: scrivi il nome intero e poi un nome breve. Puoi averne quanti vuoi.</p>'+
+'<p>Dentro un investimento tocca <b>+ Aggiungi movimento</b> e scrivi data, versamento, commissioni, valore quota e numero quote. Il netto e le quote si calcolano da soli, ma puoi correggerli. Per modificare un movimento, toccalo.</p>'+
 '<p>Quando inserisci una spesa, anche fissa, nella categoria Investimenti, compare in alto in Azioni: scegli a quale investimento appartiene e poi completi i dati mancanti. Non cambia i totali del gestionale.</p>'+
 '<p>Il valore si calcola con il valore quota dell\'ultimo movimento, oppure con quello che scrivi in <b>Valore quota oggi</b>. Nella Home trovi la somma di tutti i riquadri.</p>'+
 '</div></details>';
@@ -358,7 +404,7 @@ function init(){
     disegnaHome();
     if(typeof pagina!=='undefined'&&pagina==='azioni')disegnaAz();
   };
-  window.azAggiungiFondo=azAggiungiFondo;window.azRinomina=azRinomina;window.azElimFondo=azElimFondo;
+  window.azAggiungiFondo=azAggiungiFondo;window.azSel=azSel;window.azRinomina=azRinomina;window.azElimFondo=azElimFondo;
   window.azVq=azVq;window.azAssegna=azAssegna;window.azIgnora=azIgnora;
   window.azApriRiga=azApriRiga;window.azCalc=azCalc;window.azRicalcola=azRicalcola;
   window.azSalvaRiga=azSalvaRiga;window.azEliminaRiga=azEliminaRiga;window.azRicarica=azRicarica;
