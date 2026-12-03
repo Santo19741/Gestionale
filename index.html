@@ -79,10 +79,10 @@
 <!-- RIEPILOGO E CONFRONTO -->
 <section class="pagina" id="riepilogo">
   <div class="rptabs">
-    <button id="rpt_mese" onclick="rpTab('mese')">Mese</button>
-    <button id="rpt_anno" onclick="rpTab('anno')">Anno</button>
-    <button id="rpt_conf" onclick="rpTab('conf')">Confronto</button>
-    <button id="rpt_fisse" onclick="rpTab('fisse')">Spese fisse</button>
+    <button id="rpt_mese" onclick="rpTab('mese')"><span>📅</span>Mese</button>
+    <button id="rpt_anno" onclick="rpTab('anno')"><span>📊</span>Anno</button>
+    <button id="rpt_conf" onclick="rpTab('conf')"><span>⚖️</span>Confronto</button>
+    <button id="rpt_fisse" onclick="rpTab('fisse')"><span>📌</span>Spese fisse</button>
   </div>
   <div id="rpMese">
   <div class="mese">
@@ -330,7 +330,8 @@
     <label>Data</label>
     <input type="date" id="fData">
     <label>Categoria</label>
-    <select id="fCat"></select>
+    <select id="fCat" onchange="aggFondoBox()"></select>
+    <div id="fFondoBox" style="display:none"><label>Quale investimento?</label><select id="fFondo"></select></div>
     <label>Importo (€)</label>
     <input type="number" id="fImp" inputmode="decimal" step="0.01">
     <label>Nota</label>
@@ -353,7 +354,8 @@
     <label>Nome</label>
     <input type="text" id="fxNome" placeholder="es. Affitto">
     <label>Categoria</label>
-    <select id="fxCat"></select>
+    <select id="fxCat" onchange="aggFondoFx()"></select>
+    <div id="fxFondoBox" style="display:none"><label>Quale investimento?</label><select id="fxFondo"></select></div>
     <label>Importo (€)</label>
     <input type="number" id="fxImp" inputmode="decimal" step="0.01">
     <label>Giorno del mese (1-28)</label>

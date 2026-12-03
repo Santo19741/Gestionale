@@ -522,7 +522,7 @@ function disegnaFisse(){
   const mensile=fisse.reduce((s,f)=>s+f.imp/(f.ogni||1),0);
   document.getElementById('fisseTot').innerHTML=`<div><small>Al mese</small><b>${euro(mensile)}</b></div><div><small>All'anno</small><b>${euro(mensile*12)}</b></div><div><small>Voci</small><b>${fisse.length}</b></div>`;
   l.innerHTML=fisse.length?fisse.map((f,i)=>
-    `<div class="fissa" data-i="${i}"><div><div class="fn" data-trasc="1">${iconaCat(f.cat)} ${esc(f.nome)}</div><div class="fs">${esc(f.cat)} · il ${f.giorno} ${(f.ogni||1)>1?'ogni '+f.ogni+' mesi':'di ogni mese'}</div></div><div class="fi">-${euro(f.imp)}</div><div></div><div class="fb"><button class="ren" onclick="apriFissa(${i})">Modifica</button><button class="rm" onclick="eliminaFissa(${i})">Rimuovi</button></div></div>`
+    `<div class="fissa" data-i="${i}"><div><div class="fn" data-trasc="1">${iconaCat(f.cat)} ${esc(f.nome)}</div><div class="fs">${esc(f.cat)}${f.fondo&&(listaFondi().find(x=>x.id===f.fondo)||null)?' → '+esc(listaFondi().find(x=>x.id===f.fondo).nome):''} · il ${f.giorno} ${(f.ogni||1)>1?'ogni '+f.ogni+' mesi':'di ogni mese'}</div></div><div class="fi">-${euro(f.imp)}</div><div></div><div class="fb"><button class="ren" onclick="apriFissa(${i})">Modifica</button><button class="rm" onclick="eliminaFissa(${i})">Rimuovi</button></div></div>`
   ).join(''):'<div class="vuoto">Nessuna spesa fissa</div>';
   abilitaTrascina(l,'.fissa',riordinaFisse);
 }
@@ -535,6 +535,7 @@ function apriFissa(i){
   document.getElementById('fxImp').value=f?f.imp:'';
   document.getElementById('fxGiorno').value=f?f.giorno:1;
   if(f)document.getElementById('fxCat').value=f.cat;
+  aggFondoFx(f?(f.fondo||''):'');
   document.getElementById('fxOgni').value=f?String(f.ogni||1):'1';
   document.getElementById('ovFissa').classList.add('on');
 }
@@ -551,6 +552,8 @@ function salvaFissa(){
   const mCorr=n0.getFullYear()+'-'+String(n0.getMonth()+1).padStart(2,'0');
   const inizio=(prec&&prec.inizio&&(prec.ogni||1)===ogni)?prec.inizio:mCorr;
   const f={id:fissaIdx>=0?fisse[fissaIdx].id:Date.now(),nome,cat:document.getElementById('fxCat').value,imp,giorno,ogni,inizio};
+  const fx=(document.getElementById('fxFondoBox').style.display!=='none'&&f.cat===accu.inv.nome)?(parseInt(document.getElementById('fxFondo').value,10)||null):null;
+  if(fx)f.fondo=fx;
   if(fissaIdx>=0)fisse[fissaIdx]=f;else fisse.push(f);
   salvaFisse();chiudi('ovFissa');
   applicaFisse();
@@ -575,7 +578,9 @@ function applicaFisse(){
     }
     const chiaveF='fissa-'+f.id+'-'+pref;
     if(voci.some(v=>v.chiaveFissa===chiaveF))return;
-    voci.push({id:Date.now()+aggiunte,tipo:'u',data:pref+'-'+String(f.giorno).padStart(2,'0'),cat:f.cat,imp:f.imp,nota:f.nome+' (fissa)',chiaveFissa:chiaveF});
+    const nv={id:Date.now()+aggiunte,tipo:'u',data:pref+'-'+String(f.giorno).padStart(2,'0'),cat:f.cat,imp:f.imp,nota:f.nome+' (fissa)',chiaveFissa:chiaveF};
+    if(f.fondo)nv.fondo=f.fondo;
+    voci.push(nv);
     aggiunte++;
   });
   if(aggiunte)salvaTutto();
@@ -913,12 +918,29 @@ function riempiCat(){
   }
   document.getElementById('fCat').innerHTML=categorie[tipo].map(c=>`<option value="${esc(c.nome)}">${iconaCat(c.nome)} ${esc(c.nome)}</option>`).join('');
 }
+function listaFondi(){try{const a=JSON.parse(localStorage.getItem('azioniFondi')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function riempiFondi(selId,boxId,mostra,cur){
+  const box=document.getElementById(boxId),sel=document.getElementById(selId),fl=listaFondi();
+  if(!mostra||!fl.length){box.style.display='none';sel.value='';return;}
+  const prima=(cur!==undefined&&cur!==null)?String(cur):sel.value;
+  sel.innerHTML='<option value="">Scegli dopo (da assegnare)</option>'+fl.map(f=>`<option value="${f.id}">${esc(f.nome)}</option>`).join('');
+  sel.value=prima;
+  if(sel.value!==prima)sel.value='';
+  box.style.display='block';
+}
+function aggFondoBox(cur){
+  riempiFondi('fFondo','fFondoBox',(tipo==='u'||tipo==='a')&&document.getElementById('fCat').value===accu.inv.nome,cur);
+}
+function aggFondoFx(cur){
+  riempiFondi('fxFondo','fxFondoBox',document.getElementById('fxCat').value===accu.inv.nome,cur);
+}
 function setTipo(t){
   tipo=t;
   document.getElementById('bU').classList.toggle('sel',t==='u');
   document.getElementById('bE').classList.toggle('sel',t==='e');
   document.getElementById('bA').classList.toggle('sel',t==='a');
   riempiCat();
+  aggFondoBox('');
 }
 let modId=null;
 function modificaVoce(){
@@ -928,6 +950,7 @@ function modificaVoce(){
   modId=v.id;
   setTipo(v.tipo);
   document.getElementById('fCat').value=v.cat;
+  aggFondoBox(v.fondo||'');
   document.getElementById('fData').value=v.data;
   document.getElementById('fImp').value=v.imp;
   document.getElementById('fNota').value=v.nota||'';
@@ -953,12 +976,15 @@ function salva(){
   if(!data||isNaN(imp)||imp<=0){alert('Inserisci data e importo valido');return;}
   const cat=document.getElementById('fCat').value;
   const nota=document.getElementById('fNota').value.trim();
+  const fondoSel=(document.getElementById('fFondoBox').style.display!=='none'&&cat===accu.inv.nome)?(parseInt(document.getElementById('fFondo').value,10)||null):null;
   if(modId!==null){
     const v=voci.find(x=>x.id===modId);
-    if(v){v.tipo=tipo;v.data=data;v.cat=cat;v.imp=imp;v.nota=nota;v.all=allForm.slice();}
+    if(v){v.tipo=tipo;v.data=data;v.cat=cat;v.imp=imp;v.nota=nota;v.all=allForm.slice();if(fondoSel)v.fondo=fondoSel;else delete v.fondo;}
     modId=null;
   }else{
-    voci.push({id:Date.now(),tipo,data,cat,imp,nota,all:allForm.slice()});
+    const nv={id:Date.now(),tipo,data,cat,imp,nota,all:allForm.slice()};
+    if(fondoSel)nv.fondo=fondoSel;
+    voci.push(nv);
   }
   salvaTutto();
   chiudi('ovNuovo');
@@ -1058,6 +1084,7 @@ function barre(){
 
 /* DISEGNO PAGINA */
 function disegna(){
+  disegnaConto();
   const nomeMese=new Date(anno,mese,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
   document.querySelectorAll('.meseNome').forEach(e=>e.textContent=nomeMese);
   document.getElementById('oggiData').textContent=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
