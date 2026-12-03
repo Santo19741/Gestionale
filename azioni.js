@@ -110,30 +110,30 @@ function azCambio(){
   cambioSalva(v,false);disegna();
 }
 function stat(f){
-  var s={vers:0,comm:0,quote:0,incompl:0,vq:0,vqData:'',valore:null,guad:null,perc:null};
+  var s={vers:0,versC:0,comm:0,quote:0,incompl:0,vq:0,vqData:'',valore:null,guad:null,perc:null};
   var ult=null;
   f.righe.forEach(function(r){
     s.vers+=r.vers||0;s.comm+=r.comm||0;s.quote+=r.nq||0;
-    if(r.nq==null||r.vq==null)s.incompl++;
+    if(r.nq==null||r.vq==null)s.incompl++;else s.versC+=r.vers||0;
     if(r.vq>0&&(!ult||r.data>=ult.data))ult=r;
   });
-  s.vers=r2(s.vers);s.comm=r2(s.comm);
+  s.vers=r2(s.vers);s.versC=r2(s.versC);s.comm=r2(s.comm);
   var cb=cambioR();
   if(f.vqUsd>0&&cb>0){s.vq=f.vqUsd/cb;s.vqData=f.vqData||'';s.usd=f.vqUsd;}
   else if(f.vq>0){s.vq=f.vq;s.vqData=f.vqData||'';}
   else if(ult){s.vq=ult.vq;s.vqData=ult.data;}
   if(s.vq>0&&s.quote>0){
     s.valore=r2(s.quote*s.vq);
-    s.guad=r2(s.valore-s.vers);
-    s.perc=s.vers>0?s.guad/s.vers*100:null;
+    s.guad=r2(s.valore-s.versC);
+    s.perc=s.versC>0?s.guad/s.versC*100:null;
   }
   return s;
 }
 function totaliTutti(){
-  var t={vers:0,valore:0,guad:0,conValore:false};
+  var t={vers:0,versC:0,valore:0,guad:0,conValore:false};
   fondi.forEach(function(f){
     var s=stat(f);t.vers+=s.vers;
-    if(s.valore!=null){t.valore+=s.valore;t.guad+=s.guad;t.conValore=true;}
+    if(s.valore!=null){t.valore+=s.valore;t.guad+=s.guad;t.versC+=s.versC;t.conValore=true;}
   });
   return t;
 }
@@ -170,7 +170,7 @@ function disegnaAz(){
     var g='<div class="azt azsum"><div class="azsl">Totale investimenti</div><div class="tot"><div><small>Versato</small><b>'+eu(tt.vers)+'</b></div>'+
       '<div><small>Valore</small><b>'+(tt.conValore?eu(tt.valore):'–')+'</b></div>'+
       '<div><small>Guadagno</small><b style="color:'+(tt.conValore?colG(tt.guad):'inherit')+'">'+(tt.conValore?segno(tt.guad)+eu(Math.abs(tt.guad)):'–')+'</b></div></div>'+
-      '<div class="azk">'+(tt.conValore&&tt.vers>0?'<b style="color:'+colG(tt.guad)+'">'+perc(tt.guad/tt.vers*100)+'</b> sul versato':'Per vedere valore e guadagno inserisci il valore quota')+'</div></div>';
+      '<div class="azk">'+(tt.conValore&&tt.versC>0?'<b style="color:'+colG(tt.guad)+'">'+perc(tt.guad/tt.versC*100)+'</b> sul versato':'Per vedere valore e guadagno inserisci il valore quota')+'</div></div>';
     if(fondi.length){
       g+='<div class="azt"><div class="azth"><b>Riepilogo per investimento</b></div>'+fondi.map(function(f){
         var s=stat(f);
