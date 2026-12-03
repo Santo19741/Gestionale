@@ -28,9 +28,7 @@
     <div onclick="vai('accumulo')">Investimenti e pensione</div>
     <div onclick="vai('fisse')">Spese fisse</div>
     <div onclick="vai('perCat')">Per categoria</div>
-    <div onclick="vai('grafMese')">Grafico mensile</div>
-    <div onclick="vai('grafAnno')">Riepilogo annuale</div>
-    <div onclick="vai('confronto')">Confronto anni</div>
+    <div onclick="vai('riepilogo')">Riepilogo e confronto</div>
     <div onclick="vai('categorie')">Categorie</div>
     <div onclick="vai('backup')">Backup</div>
     <div onclick="vai('guida')">📖 Guida all'app</div>
@@ -71,14 +69,22 @@
 
 <!-- SPESE FISSE -->
 <section class="pagina" id="fisse">
+  <div class="card"><h4>Totale spese fisse</h4><div class="tot" id="fisseTot"></div></div>
   <div class="sottotit">Spese che si ripetono ogni mese</div>
   <div class="lista" style="padding-bottom:10px" id="listaFisse"></div>
   <button class="btnpieno" onclick="apriFissa()">+ Aggiungi spesa fissa</button>
   <div class="confr">Ogni volta che apri l'app, le spese fisse del mese corrente mancanti vengono inserite da sole.</div>
 </section>
 
-<!-- GRAFICO MENSILE -->
-<section class="pagina" id="grafMese">
+<!-- RIEPILOGO E CONFRONTO -->
+<section class="pagina" id="riepilogo">
+  <div class="rptabs">
+    <button id="rpt_mese" onclick="rpTab('mese')">Mese</button>
+    <button id="rpt_anno" onclick="rpTab('anno')">Anno</button>
+    <button id="rpt_conf" onclick="rpTab('conf')">Confronto</button>
+    <button id="rpt_fisse" onclick="rpTab('fisse')">Spese fisse</button>
+  </div>
+  <div id="rpMese">
   <div class="mese">
     <button onclick="cambiaMese(-1)">‹</button>
     <span class="meseNome"></span>
@@ -86,10 +92,8 @@
   </div>
   <div class="card"><h4>Dove hai speso di più questo mese</h4><div id="tortaMese"></div></div>
   <div class="card"><h4>Entrate e spese del mese</h4><div id="tortaEU"></div></div>
-</section>
-
-<!-- RIEPILOGO ANNUALE -->
-<section class="pagina" id="grafAnno">
+  </div>
+  <div id="rpAnno" style="display:none">
   <div class="mese">
     <button onclick="cambiaAnno(-1)">‹</button>
     <span id="annoNome"></span>
@@ -102,10 +106,8 @@
   </div>
   <div class="card"><h4>Dove hai speso di più nell'anno</h4><div id="tortaAnno"></div></div>
   <div class="card"><h4>Entrate e spese mese per mese</h4><div id="barre"></div></div>
-</section>
-
-<!-- CONFRONTO ANNI -->
-<section class="pagina" id="confronto">
+  </div>
+  <div id="rpConf" style="display:none">
   <div class="mese">
     <button onclick="cambiaMese(-1)">‹</button>
     <span class="meseNome"></span>
@@ -116,6 +118,18 @@
   <div class="card"><h4>Totali</h4><div id="cfTot"></div></div>
   <div class="card"><h4>Spese mese per mese</h4><div id="cfBarre"></div></div>
   <div class="card"><h4>Cosa è cambiato di più</h4><div id="cfCat"></div></div>
+  </div>
+  <div id="rpFisse" style="display:none">
+    <div class="card"><h4>Per quanto tempo?</h4>
+      <div class="chips" id="rfChips"></div>
+      <div class="rfcustom"><input type="number" id="rfN" min="1" inputmode="numeric" placeholder="Altro"><select id="rfU"><option value="m">mesi</option><option value="a">anni</option></select><button onclick="rfCustom()">Vai</button></div>
+      <div class="confr" id="rfLabel"></div>
+    </div>
+    <div class="rfk" id="rfKpi"></div>
+    <div class="card"><h4>Quanto pesano sulle tue spese</h4><div id="rfTorta"></div></div>
+    <div class="card"><h4>Nel tempo</h4><div id="rfBarre"></div></div>
+    <div class="card"><h4>Quali spese fisse pesano di più</h4><div id="rfLista"></div></div>
+  </div>
 </section>
 
 <!-- PER CATEGORIA -->
@@ -233,9 +247,10 @@
       <p>Menu <b>Spese fisse</b>. Qui metti le spese che si ripetono, come affitto o abbonamenti: nome, categoria, importo, giorno del mese (da 1 a 28) e ogni quanto si ripetono: ogni mese, ogni 2, 3, 4, 6 mesi oppure ogni anno.</p>
       <p>Ogni volta che apri l'app, le spese fisse del mese che mancano vengono inserite da sole. Per quelle non mensili il conteggio parte dal mese in cui le crei. Premi a lungo il nome per trascinarle e cambiare ordine.</p>
     </div></details>
-    <details class="gd"><summary>8. Grafico mensile e riepilogo annuale</summary><div>
-      <p><b>Grafico mensile</b>: due torte, una con le categorie dove hai speso di più nel mese e una con entrate contro spese.</p>
-      <p><b>Riepilogo annuale</b>: totali dell'anno, torta per categoria e barre mese per mese.</p>
+    <details class="gd"><summary>8. Riepilogo e confronto (grafico mensile e annuale)</summary><div>
+      <p><b>Mese</b>: due torte, una con le categorie dove hai speso di più nel mese e una con entrate contro spese.</p>
+      <p><b>Riepilogo e confronto</b>: in alto scegli <b>Mese</b> (le due torte del mese), <b>Anno</b> (totali dell'anno, torta per categoria e barre mese per mese), <b>Confronto</b> oppure <b>Spese fisse</b>.</p>
+      <p>In <b>Spese fisse</b> scegli per quanto tempo (1, 2, 3, 6 mesi, 1, 3, 5, 7 anni o un numero tuo) e vedi quanto hai speso in spese fisse, quanto pesano sul totale delle spese e quali sono le più care. La stima usa il totale mensile delle tue spese fisse di oggi.</p>
     </div></details>
     <details class="gd"><summary>9. Per categoria</summary><div>
       <p>Scegli una categoria e vedi il totale dell'anno, la media al mese, il mese più alto, le barre mese per mese e l'elenco delle voci. Vale anche per gli accumuli.</p>

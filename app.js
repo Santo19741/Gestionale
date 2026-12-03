@@ -519,6 +519,8 @@ function riordinaFisse(ordine){
 }
 function disegnaFisse(){
   const l=document.getElementById('listaFisse');
+  const mensile=fisse.reduce((s,f)=>s+f.imp/(f.ogni||1),0);
+  document.getElementById('fisseTot').innerHTML=`<div><small>Al mese</small><b>${euro(mensile)}</b></div><div><small>All'anno</small><b>${euro(mensile*12)}</b></div><div><small>Voci</small><b>${fisse.length}</b></div>`;
   l.innerHTML=fisse.length?fisse.map((f,i)=>
     `<div class="fissa" data-i="${i}"><div><div class="fn" data-trasc="1">${iconaCat(f.cat)} ${esc(f.nome)}</div><div class="fs">${esc(f.cat)} · il ${f.giorno} ${(f.ogni||1)>1?'ogni '+f.ogni+' mesi':'di ogni mese'}</div></div><div class="fi">-${euro(f.imp)}</div><div></div><div class="fb"><button class="ren" onclick="apriFissa(${i})">Modifica</button><button class="rm" onclick="eliminaFissa(${i})">Rimuovi</button></div></div>`
   ).join(''):'<div class="vuoto">Nessuna spesa fissa</div>';
@@ -678,7 +680,7 @@ function unb64(s){const r=atob(s),a=new Uint8Array(r.length);for(let i=0;i<r.len
 function statoBk(t,ok){const e=document.getElementById('bkStato');e.textContent=t;e.style.color=ok?'var(--verde)':'var(--rosso)';}
 async function esporta(){
   try{
-    const allegati=await esportaAllegati(),file=JSON.stringify({app:'gestionale',versione:6,voci,categorie,fisse,accu,allegati,iconeUtente,conto,colori,azioni:JSON.parse(localStorage.getItem('azioniPos')||'[]'),azPrezzi:JSON.parse(localStorage.getItem('azioniPrezzi')||'null')});
+    const allegati=await esportaAllegati(),file=JSON.stringify({app:'gestionale',versione:6,voci,categorie,fisse,accu,allegati,iconeUtente,conto,colori,azFondi:JSON.parse(localStorage.getItem('azioniFondi')||'null'),azVisti:JSON.parse(localStorage.getItem('azioniVisti')||'null')});
     const d=new Date();
     const nome='backup-gestionale-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
     const blob=new Blob([file],{type:'application/json'});
@@ -706,7 +708,7 @@ async function importa(inp){
     if(o.colori){colori=o.colori;localStorage.setItem('colori',JSON.stringify(colori));applicaColori(document.documentElement.getAttribute('data-tema'));}
     try{await dbOp('readwrite',s=>s.clear());for(const r of (o.allegati||[])){const b=await(await fetch(r.dati)).blob();await salvaFile({id:r.id,nome:r.nome,tipo:r.tipo,blob:b});}}catch(e){}
     if(o.iconeUtente){iconeUtente=o.iconeUtente;localStorage.setItem('iconeUtente',JSON.stringify(iconeUtente));}
-    localStorage.setItem('azioniPos',JSON.stringify(o.azioni||[]));localStorage.setItem('azioniPrezzi',JSON.stringify(o.azPrezzi||{cambio:0,t:{}}));if(window.azRicarica)azRicarica();
+    if(o.azFondi){localStorage.setItem('azioniFondi',JSON.stringify(o.azFondi));localStorage.setItem('azioniVisti',JSON.stringify(o.azVisti||[]));}if(window.azRicarica)azRicarica();
     salvaTutto();salvaCat();
     statoBk('Backup importato: '+o.voci.length+' voci recuperate',true);
     disegna();
@@ -794,12 +796,105 @@ function corrisponde(v,q){
   return campi.some(c=>String(c).toLowerCase().includes(t));
 }
 
+/* RIEPILOGO E CONFRONTO */
+let rpAttivo='mese';
+let rfPer=JSON.parse(localStorage.getItem('rfPer')||'null')||{n:12,u:'m'};
+const MESI3=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+const RF_OPZ=[[1,'m','1 mese'],[2,'m','2 mesi'],[3,'m','3 mesi'],[6,'m','6 mesi'],[12,'m','1 anno'],[3,'a','3 anni'],[5,'a','5 anni'],[7,'a','7 anni']];
+function rpTab(t){rpAttivo=t;disegna();}
+function aggiornaTabRp(){
+  const M={mese:'rpMese',anno:'rpAnno',conf:'rpConf',fisse:'rpFisse'};
+  Object.keys(M).forEach(t=>{
+    document.getElementById('rpt_'+t).classList.toggle('on',rpAttivo===t);
+    document.getElementById(M[t]).style.display=rpAttivo===t?'block':'none';
+  });
+}
+function rfMesi(){return rfPer.u==='a'?rfPer.n*12:rfPer.n;}
+function rfSet(n,u){rfPer={n:n,u:u};localStorage.setItem('rfPer',JSON.stringify(rfPer));disegna();}
+function rfCustom(){
+  const n=parseInt(document.getElementById('rfN').value,10),u=document.getElementById('rfU').value;
+  if(!(n>=1)||n>(u==='a'?30:360)){alert('Scrivi un numero valido, per esempio 4');return;}
+  rfSet(n,u);
+}
+function fissaMensile(){return fisse.reduce((s,f)=>s+f.imp/(f.ogni||1),0);}
+function disegnaRiepFisse(){
+  const N=rfMesi(),oggiM=new Date();
+  const preset=RF_OPZ.some(o=>o[0]===rfPer.n&&o[1]===rfPer.u);
+  document.getElementById('rfChips').innerHTML=RF_OPZ.map(o=>'<button class="chip'+(o[0]===rfPer.n&&o[1]===rfPer.u?' on':'')+'" onclick="rfSet('+o[0]+',\''+o[1]+'\')">'+o[2]+'</button>').join('')+
+    (preset?'':'<button class="chip on">'+rfPer.n+(rfPer.u==='a'?(rfPer.n===1?' anno':' anni'):(rfPer.n===1?' mese':' mesi'))+'</button>');
+  const keys=[];
+  for(let i=N-1;i>=0;i--){const d=new Date(oggiM.getFullYear(),oggiM.getMonth()-i,1);keys.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));}
+  const set=new Set(keys);
+  const nomeMese=k=>{const p=k.split('-');return MESI3[+p[1]-1]+' '+p[0].slice(2);};
+  const inP=voci.filter(v=>(v.tipo==='u'||v.tipo==='a')&&set.has(v.data.slice(0,7)));
+  const fx=inP.filter(v=>v.chiaveFissa);
+  const totU=inP.reduce((s,v)=>s+v.imp,0),totF=fx.reduce((s,v)=>s+v.imp,0),altre=totU-totF;
+  const stima=fissaMensile()*N;
+  const pct=totU>0?totF/totU*100:0;
+  let lab='<b>'+nomeMese(keys[0])+(N>1?' – '+nomeMese(keys[N-1]):'')+'</b> · '+N+(N===1?' mese':' mesi');
+  const prima=voci.length?voci.reduce((m,v)=>v.data<m?v.data:m,voci[0].data).slice(0,7):null;
+  if(prima&&prima>keys[0])lab+='<br>I tuoi dati partono da '+nomeMese(prima)+': prima di allora vale solo la stima.';
+  document.getElementById('rfLabel').innerHTML=lab;
+  document.getElementById('rfKpi').innerHTML=
+    '<div><small>Speso in fisse</small><b>'+euro(totF)+'</b></div>'+
+    '<div><small>Stima del periodo</small><b>'+euro(stima)+'</b></div>'+
+    '<div><small>Peso sulle spese</small><b>'+(totU>0?Math.round(pct)+'%':'–')+'</b></div>'+
+    '<p class="confr">Speso = spese fisse già inserite dall\'app nel periodo. Stima = '+euro(fissaMensile())+' al mese × '+N+' mesi.</p>';
+  /* ciambella */
+  const cA=colV('--accento')||'#22c55e',cB='#64748b';
+  if(totU>0){
+    const R=52,C=2*Math.PI*R,lf=C*pct/100;
+    document.getElementById('rfTorta').innerHTML='<div class="rfdon"><svg viewBox="0 0 140 140" width="140" height="140"><circle cx="70" cy="70" r="'+R+'" fill="none" stroke="'+cB+'" stroke-width="20"/>'+
+      '<circle cx="70" cy="70" r="'+R+'" fill="none" stroke="'+cA+'" stroke-width="20" stroke-dasharray="'+lf+' '+(C-lf)+'" transform="rotate(-90 70 70)"/>'+
+      '<text x="70" y="76" text-anchor="middle" font-size="22" font-weight="700" fill="currentColor">'+Math.round(pct)+'%</text></svg>'+
+      '<div><div class="leg"><i style="background:'+cA+'"></i><span>Spese fisse</span><span>'+euro(totF)+'</span></div>'+
+      '<div class="leg"><i style="background:'+cB+'"></i><span>Altre spese</span><span>'+euro(altre)+'</span></div>'+
+      '<div class="leg"><span><b>Totale spese</b></span><span><b>'+euro(totU)+'</b></span></div></div></div>';
+  }else document.getElementById('rfTorta').innerHTML='<div class="vuoto">Nessuna spesa in questo periodo</div>';
+  /* barre impilate */
+  const nb=N<=12?N:Math.ceil(N/12),F=new Array(nb).fill(0),O=new Array(nb).fill(0),L=new Array(nb).fill('');
+  keys.forEach((k,i)=>{
+    const b=N<=12?i:nb-1-Math.floor((N-1-i)/12);
+    const vv=inP.filter(v=>v.data.slice(0,7)===k);
+    const f=vv.filter(v=>v.chiaveFissa).reduce((s,v)=>s+v.imp,0),t=vv.reduce((s,v)=>s+v.imp,0);
+    F[b]+=f;O[b]+=t-f;
+    if(N<=12)L[b]=MESI3[+k.slice(5)-1];else L[b]=nomeMese(k);
+  });
+  const mx=Math.max(1,...F.map((x,i)=>x+O[i])),gw=300/nb,bw=Math.max(6,Math.min(34,gw-8));
+  let s='<svg width="100%" viewBox="0 0 320 190">';
+  for(let i=0;i<nb;i++){
+    const x=10+i*gw+(gw-bw)/2,hf=F[i]/mx*140,ho=O[i]/mx*140;
+    s+='<rect x="'+x+'" y="'+(160-hf)+'" width="'+bw+'" height="'+hf+'" rx="3" fill="'+cA+'"/>';
+    s+='<rect x="'+x+'" y="'+(160-hf-ho)+'" width="'+bw+'" height="'+ho+'" rx="3" fill="'+cB+'" opacity=".55"/>';
+    s+='<text x="'+(x+bw/2)+'" y="178" font-size="'+(nb>8?8:10)+'" text-anchor="middle" fill="currentColor">'+L[i]+'</text>';
+  }
+  document.getElementById('rfBarre').innerHTML=s+'<line x1="5" y1="160" x2="315" y2="160" stroke="#888"/></svg>'+
+    '<div class="leg"><i style="background:'+cA+'"></i><span>Spese fisse</span></div><div class="leg"><i style="background:'+cB+'"></i><span>Altre spese</span></div>'+
+    (N>12?'<div class="confr">Ogni barra sono 12 mesi, il nome è l\'ultimo mese.</div>':'');
+  /* classifica */
+  const G={};
+  fx.forEach(v=>{
+    const m=/^fissa-(.+)-(\d{4}-\d{2})$/.exec(v.chiaveFissa),id=m?m[1]:v.chiaveFissa;
+    const f=fisse.find(x=>String(x.id)===id);
+    const nome=f?f.nome:String(v.nota||'Spesa fissa').replace(/ \(fissa\)$/,'');
+    const g=G[id]||(G[id]={nome:nome,cat:f?f.cat:v.cat,tot:0});
+    g.tot+=v.imp;
+  });
+  const R2=Object.values(G).sort((a,b)=>b.tot-a.tot),mx2=R2.length?R2[0].tot:1;
+  document.getElementById('rfLista').innerHTML=R2.length?R2.map(g=>
+    '<div class="rfrow"><div class="rft"><span>'+iconaCat(g.cat)+' '+esc(g.nome)+'</span><b>'+euro(g.tot)+'</b></div><div class="rfbar"><i style="width:'+Math.max(3,g.tot/mx2*100)+'%"></i></div></div>').join(''):
+    '<div class="vuoto">Nessuna spesa fissa registrata in questo periodo</div>';
+}
+
 /* NAVIGAZIONE */
 function vai(p){
+  if(p==='grafMese'){rpAttivo='mese';p='riepilogo';}
+  else if(p==='grafAnno'){rpAttivo='anno';p='riepilogo';}
+  else if(p==='confronto'){rpAttivo='conf';p='riepilogo';}
   pagina=p;
   document.getElementById('menu').classList.remove('on');
   document.querySelectorAll('.pagina').forEach(s=>s.classList.toggle('on',s.id===p));
-  document.getElementById('titolo').textContent={home:'Home',fisse:'Spese fisse',grafMese:'Grafico mensile',grafAnno:'Riepilogo annuale',accumulo:'Investimenti e pensione',perCat:'Per categoria',confronto:'Confronto anni',guida:"Guida all'app",categorie:'Categorie',backup:'Backup'}[p];
+  document.getElementById('titolo').textContent={home:'Home',fisse:'Spese fisse',riepilogo:'Riepilogo e confronto',accumulo:'Investimenti e pensione',perCat:'Per categoria',guida:"Guida all'app",categorie:'Categorie',backup:'Backup'}[p];
   disegna();
 }
 function cambiaMese(d){
@@ -1011,9 +1106,9 @@ function disegna(){
   if(pagina==='categorie') disegnaCat();
   if(pagina==='fisse') disegnaFisse();
   if(pagina==='perCat') disegnaPerCat();
-  if(pagina==='confronto') disegnaConfronto();
-  if(pagina==='grafMese'){torta('tortaMese',perCategoria(del));tortaEU('tortaEU',e,u);}
-  if(pagina==='grafAnno'){
+  if(pagina==='riepilogo'){aggiornaTabRp();if(rpAttivo==='conf')disegnaConfronto();if(rpAttivo==='fisse')disegnaRiepFisse();}
+  if(pagina==='riepilogo'&&rpAttivo==='mese'){torta('tortaMese',perCategoria(del));tortaEU('tortaEU',e,u);}
+  if(pagina==='riepilogo'&&rpAttivo==='anno'){
     document.getElementById('annoNome').textContent=anno;
     const tutto=voci.filter(v=>v.data.startsWith(anno+'-'));
     const ae=somma(tutto,'e'), au=somma(tutto,'u');
