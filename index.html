@@ -9,6 +9,27 @@
 <link rel="apple-touch-icon" href="icona.png">
 <title>Gestionale</title>
 <link rel="stylesheet" href="style.css">
+<style>
+/* stili riepilogo (anche qui, cosi si aggiornano insieme a index.html) */
+.rptabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 12px 14px}
+.rptabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid var(--bordo);border-radius:18px;padding:16px 8px;min-height:84px;background:var(--card);color:var(--testo);font-size:16px;font-weight:700;box-shadow:var(--ombra);backdrop-filter:blur(6px)}
+.rptabs button span{font-size:28px;line-height:1}
+.rptabs button.on{background:linear-gradient(135deg,var(--head2),var(--accento));color:#fff;border-color:transparent;transform:translateY(-1px)}
+.rfcustom{display:flex;gap:6px;margin-top:10px}
+.rfcustom input,.rfcustom select{flex:1;min-width:0;padding:10px;font-size:16px;border:1px solid var(--bordo);border-radius:10px;background:var(--input);color:var(--testo)}
+.rfcustom button{border:0;border-radius:10px;padding:10px 16px;background:var(--accento);color:#fff;font-size:15px}
+.rfk{display:flex;flex-wrap:wrap;gap:8px;margin:0 12px 10px}
+.rfk>div{flex:1;min-width:90px;background:var(--card);backdrop-filter:blur(6px);border:1px solid var(--bordo);border-radius:14px;padding:12px 8px;text-align:center;box-shadow:var(--ombra)}
+.rfk small{display:block;color:var(--sub);font-size:12px}
+.rfk b{display:block;font-size:17px;margin-top:4px}
+.rfk p{flex:0 0 100%;margin:0}
+.rfdon{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
+.rfdon>div{flex:1;min-width:150px}
+.rfrow{margin:10px 0}
+.rft{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.rfbar{height:8px;background:var(--bordo);border-radius:6px;margin-top:5px;overflow:hidden}
+.rfbar i{display:block;height:100%;background:var(--accento);border-radius:6px}
+</style>
 </head>
 <body>
 <div class="blocco" id="blocco">
