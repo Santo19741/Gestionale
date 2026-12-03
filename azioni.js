@@ -1,28 +1,28 @@
-/* AZIONI - portafoglio titoli con inserimento manuale */
+/* AZIONI - investimenti a riquadri (fondi o titoli), tutto in euro e con inserimento manuale */
 (function(){
 'use strict';
-var K_POS='azioniPos',K_Q='azioniPrezzi';
-var pos=[],quo={t:{}};
-var editId=null,quoteMan=false;
+var K_F='azioniFondi',K_V='azioniVisti';
+var fondi=[],visti=[];
+var editF=null,editR=null,nettoMan=false,nqMan=false,idc=0;
 
-function carica(){
-  try{pos=JSON.parse(localStorage.getItem(K_POS)||'[]');}catch(e){pos=[];}
-  if(!Array.isArray(pos))pos=[];
-  try{quo=JSON.parse(localStorage.getItem(K_Q)||'null')||{t:{}};}catch(e){quo={t:{}};}
-  if(!quo.t)quo.t={};
-  quo.t=quo.t||{};
-}
-function salva(){
-  localStorage.setItem(K_POS,JSON.stringify(pos));
-  localStorage.setItem(K_Q,JSON.stringify(quo));
-}
+/* Alla prima apertura nascono due riquadri vuoti coi nomi dei tuoi investimenti */
+var SEED_NOME='Morgan Stanley Investment Funds - Global Opportunity Fund A';
+var SEED2_NOME='BlackRock Global Funds - World Technology Fund E2';
+var SEED=[];
+
+function $(id){return document.getElementById(id);}
+function nid(){idc++;return Date.now()*100+(idc%100);}
 function num(s){
   var n=parseFloat(String(s==null?'':s).replace(/\s/g,'').replace(',','.'));
   return isNaN(n)?NaN:n;
 }
-function fmtN(n,d){return n.toLocaleString('it-IT',{maximumFractionDigits:d==null?4:d});}
-function eu2(n){return n.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';}
+function r2(n){return Math.round(n*100)/100;}
+function r3(n){return Math.round(n*1000)/1000;}
+function fmtN(n,d){return n.toLocaleString('it-IT',{minimumFractionDigits:d||0,maximumFractionDigits:d==null?3:d});}
+function eu(n){return euro(n);}
 function perc(n){return (n>0?'+':'')+n.toLocaleString('it-IT',{maximumFractionDigits:1})+'%';}
+function segno(n){return n>=0?'+':'-';}
+function colG(n){return n==null?'':(n>=0?'var(--verde)':'var(--rosso)');}
 function oggiIso(){
   var d=new Date();
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -31,198 +31,283 @@ function dataBreve(iso){
   var p=String(iso||'').split('-');
   return p.length===3?p[2]+'/'+p[1]+'/'+p[0].slice(2):'';
 }
-function calcQuote(eur,prezzo){
-  if(!(eur>0)||!(prezzo>0))return NaN;
-  return Math.round(eur/prezzo*10000)/10000;
-}
-function $(id){return document.getElementById(id);}
+function inpVal(n){return n==null||isNaN(n)?'':String(n).replace('.',',');}
 
-function aggrega(){
-  var m={},tot={costo:0,valore:0,costoPrezzo:0,mancano:0,titoli:0};
-  pos.forEach(function(p){
-    var g=m[p.sim]||(m[p.sim]={sim:p.sim,nome:'',quote:0,costo:0,acq:[]});
-    g.quote+=p.quote;g.costo+=p.eur;g.acq.push(p);
-    if(p.nome&&!g.nome)g.nome=p.nome;
-  });
-  var arr=Object.keys(m).sort().map(function(s){
-    var g=m[s],q=quo.t[s],ok=!!(q&&q.p>0);
-    g.prezzo=q?q.p:0;g.data=q?q.d:'';
-    g.medio=g.quote>0?g.costo/g.quote:0;
-    g.valore=ok?g.quote*q.p:null;
-    g.guad=ok?g.valore-g.costo:null;
-    g.perc=ok&&g.costo>0?g.guad/g.costo*100:null;
-    g.acq.sort(function(a,b){return a.data>b.data?-1:(a.data<b.data?1:0);});
-    tot.costo+=g.costo;tot.titoli++;
-    if(ok){tot.valore+=g.valore;tot.costoPrezzo+=g.costo;}else tot.mancano++;
-    return g;
-  });
-  tot.guad=tot.costoPrezzo>0?tot.valore-tot.costoPrezzo:null;
-  tot.perc=tot.costoPrezzo>0?tot.guad/tot.costoPrezzo*100:null;
-  return {titoli:arr,tot:tot};
+function carica(){
+  var f=null,v=null;
+  try{f=JSON.parse(localStorage.getItem(K_F));}catch(e){f=null;}
+  try{v=JSON.parse(localStorage.getItem(K_V));}catch(e){v=null;}
+  if(!Array.isArray(f)){
+    f=[{id:nid(),nome:SEED_NOME,vq:null,vqData:'',righe:SEED.map(function(s){
+      return {id:nid(),data:s[0],vers:s[1],comm:s[2],vq:s[3],nq:s[4],netto:s[5]};
+    })},{id:nid(),nome:SEED2_NOME,vq:null,vqData:'',righe:[]}];
+  }
+  fondi=f;
+  fondi.forEach(function(x){if(!Array.isArray(x.righe))x.righe=[];});
+  if(!Array.isArray(v)){
+    v=voci.filter(function(x){return (x.tipo==='u'||x.tipo==='a')&&x.cat===accu.inv.nome;}).map(function(x){return x.id;});
+  }
+  visti=v;
+  salva();
 }
+function salva(){
+  localStorage.setItem(K_F,JSON.stringify(fondi));
+  localStorage.setItem(K_V,JSON.stringify(visti));
+}
+function trova(id){return fondi.find(function(f){return f.id===id;})||null;}
 
-function colGuad(n){return n==null?'':(n>=0?'var(--verde)':'var(--rosso)');}
-function segno(n){return n>=0?'+':'-';}
+function stat(f){
+  var s={vers:0,comm:0,quote:0,incompl:0,vq:0,vqData:'',valore:null,guad:null,perc:null};
+  var ult=null;
+  f.righe.forEach(function(r){
+    s.vers+=r.vers||0;s.comm+=r.comm||0;s.quote+=r.nq||0;
+    if(r.nq==null||r.vq==null)s.incompl++;
+    if(r.vq>0&&(!ult||r.data>=ult.data))ult=r;
+  });
+  s.vers=r2(s.vers);s.comm=r2(s.comm);
+  if(f.vq>0){s.vq=f.vq;s.vqData=f.vqData||'';}
+  else if(ult){s.vq=ult.vq;s.vqData=ult.data;}
+  if(s.vq>0&&s.quote>0){
+    s.valore=r2(s.quote*s.vq);
+    s.guad=r2(s.valore-s.vers);
+    s.perc=s.vers>0?s.guad/s.vers*100:null;
+  }
+  return s;
+}
+function totaliTutti(){
+  var t={vers:0,valore:0,guad:0,conValore:false};
+  fondi.forEach(function(f){
+    var s=stat(f);t.vers+=s.vers;
+    if(s.valore!=null){t.valore+=s.valore;t.guad+=s.guad;t.conValore=true;}
+  });
+  return t;
+}
+function daAssegnare(){
+  return voci.filter(function(v){
+    return (v.tipo==='u'||v.tipo==='a')&&v.cat===accu.inv.nome&&visti.indexOf(v.id)<0&&
+      !fondi.some(function(f){return f.righe.some(function(r){return r.voce===v.id;});});
+  }).sort(function(a,b){return a.data<b.data?1:-1;});
+}
 
 function disegnaAz(){
   if(!$('azioni'))return;
-  var r=aggrega(),t=r.tot,h='';
-  if(!pos.length){
-    h='<div class="azn">Nessun acquisto ancora. Tocca <b>+ Aggiungi acquisto</b>.</div>';
-  }else{
-    h='<div class="tot"><div><small>Investito</small><b>'+euro(t.costo)+'</b></div>'+
-      '<div><small>Valore oggi</small><b>'+(t.costoPrezzo>0?euro(t.valore):'–')+'</b></div>'+
-      '<div><small>Guadagno</small><b style="color:'+colGuad(t.guad)+'">'+(t.guad==null?'–':segno(t.guad)+euro(Math.abs(t.guad)))+'</b></div></div>';
-    if(t.perc!=null)h+='<div class="azn" style="text-align:center">'+perc(t.perc)+' sui titoli con il prezzo di oggi</div>';
-    
-    if(t.mancano>0)h+='<div class="azn">Manca il prezzo di oggi per '+t.mancano+(t.mancano===1?' titolo':' titoli')+': scrivilo in Prezzi di oggi.</div>';
-  }
-  $('azRiep').innerHTML=h;
-
-  
-  
-
-  $('azPrezzi').innerHTML=r.titoli.length?r.titoli.map(function(g){
-    var q=quo.t[g.sim];
-    return '<div class="azp"><b>'+esc(g.sim)+'</b><input type="text" inputmode="decimal" placeholder="€ oggi" value="'+(q?String(q.p).replace('.',','):'')+'">'+
-      '<button data-s="'+esc(g.sim)+'" onclick="azPrezzo(this)">Salva</button></div>'+
-      (q?'<div class="azn" style="margin:-2px 0 6px">aggiornato il '+dataBreve(q.d)+'</div>':'');
-  }).join(''):'<div class="azn">Appena aggiungi un acquisto qui compare il titolo.</div>';
-
-  $('azLista').innerHTML=r.titoli.map(function(g){
-    var k='<b>'+fmtN(g.quote)+'</b> quote · investiti <b>'+euro(g.costo)+'</b><br>prezzo medio d\'acquisto <b>'+eu2(g.medio)+'</b>';
-    if(g.prezzo>0)k+=' · oggi <b>'+eu2(g.prezzo)+'</b>';
-    if(g.valore!=null)k+='<br>valore <b>'+euro(g.valore)+'</b> · guadagno <b style="color:'+colGuad(g.guad)+'">'+segno(g.guad)+euro(Math.abs(g.guad))+(g.perc!=null?' ('+perc(g.perc)+')':'')+'</b>';
-    return '<div class="azt"><div class="azth"><b>'+esc(g.sim)+'</b><span>'+esc(g.nome)+'</span></div><div class="azk">'+k+'</div>'+
-      g.acq.map(function(p){
-        return '<div class="riga u" onclick="azApri('+p.id+')"><span>'+dataBreve(p.data)+'</span><span>'+fmtN(p.quote)+' a '+eu2(p.prezzo)+'</span><span class="imp">'+euro(p.eur)+'</span></div>';
+  var d=daAssegnare(),h='';
+  if(d.length){
+    var opz=fondi.map(function(f){return '<option value="'+f.id+'">'+esc(f.nome)+'</option>';}).join('')+'<option value="new">+ Nuovo investimento...</option>';
+    h='<div class="card"><h4>Nuovi investimenti da assegnare</h4><div class="azn">Scegli a quale investimento appartengono. Poi completi tu gli altri dati.</div>'+
+      d.map(function(v){
+        return '<div class="azs"><div><b>'+dataBreve(v.data)+'</b> · '+eu(v.imp)+(v.nota?'<br><span class="azn">'+esc(v.nota)+'</span>':'')+'</div>'+
+          '<select id="azs'+v.id+'">'+opz+'</select>'+
+          '<div class="azb"><button onclick="azAssegna('+v.id+')">Aggiungi</button><button class="no" onclick="azIgnora('+v.id+')">Ignora</button></div></div>';
       }).join('')+'</div>';
-  }).join('');
+  }
+  $('azDa').innerHTML=h;
+
+  if(!fondi.length){
+    $('azFondi').innerHTML='<div class="azn" style="text-align:center">Nessun investimento. Tocca <b>+ Aggiungi investimento</b> e scrivi il nome.</div>';
+  }else{
+    $('azFondi').innerHTML=fondi.map(function(f){
+      var s=stat(f);
+      var rr=f.righe.slice().sort(function(a,b){return a.data<b.data?1:(a.data>b.data?-1:0);});
+      var t='<div class="tot"><div><small>Versato</small><b>'+eu(s.vers)+'</b></div>'+
+        '<div><small>Valore</small><b>'+(s.valore!=null?eu(s.valore):'–')+'</b></div>'+
+        '<div><small>Guadagno</small><b style="color:'+colG(s.guad)+'">'+(s.guad==null?'–':segno(s.guad)+eu(Math.abs(s.guad)))+'</b></div></div>';
+      var k='<div class="azk"><b>'+fmtN(s.quote,3)+'</b> quote · commissioni <b>'+eu(s.comm)+'</b>'+
+        (s.vq>0?'<br>valore quota <b>'+fmtN(s.vq,2)+' €</b>'+(s.vqData?' del '+dataBreve(s.vqData):''):'')+
+        (s.perc!=null?' · <b style="color:'+colG(s.guad)+'">'+perc(s.perc)+'</b>':'')+
+        (s.incompl?'<br><span style="color:var(--rosso)">'+s.incompl+(s.incompl===1?' movimento da completare':' movimenti da completare')+'</span>':'')+'</div>';
+      var vq='<div class="azp"><span>Valore quota oggi (€)</span><input type="text" inputmode="decimal" id="azq'+f.id+'" value="'+(f.vq>0?inpVal(f.vq):'')+'" placeholder="es. 141,52">'+
+        '<button onclick="azVq('+f.id+')">Salva</button></div>';
+      var righe=rr.map(function(r){
+        var mid=(r.nq!=null&&r.vq!=null)?fmtN(r.nq,3)+' q. a '+fmtN(r.vq,2)+' €':'<span style="color:var(--rosso)">da completare</span>';
+        return '<div class="riga u" onclick="azApriRiga('+f.id+','+r.id+')"><span>'+dataBreve(r.data)+'</span><span>'+mid+
+          (r.comm!=null&&r.comm>0?'<br><small class="azn">comm. '+eu(r.comm)+'</small>':'')+'</span><span class="imp">'+eu(r.vers)+'</span></div>';
+      }).join('');
+      return '<div class="azt"><div class="azth"><b>'+esc(f.nome)+'</b></div>'+t+k+vq+
+        '<button class="btnpieno azmini" onclick="azApriRiga('+f.id+')">+ Aggiungi movimento</button>'+righe+
+        '<div class="azb" style="margin-top:8px"><button class="no" onclick="azRinomina('+f.id+')">Cambia nome</button><button class="no" onclick="azElimFondo('+f.id+')">Elimina investimento</button></div></div>';
+    }).join('');
+  }
 }
 
-function azRicalcola(force){
-  if(force)quoteMan=false;
-  if(quoteMan)return;
-  var q=calcQuote(num($('azEur').value),num($('azPrezzo').value));
-  $('azQuote').value=isNaN(q)?'':String(q).replace('.',',');
-  $('azInfo').textContent=isNaN(q)?'Compila importo e prezzo: le quote si calcolano da sole.':'Quote calcolate da importo e prezzo. Puoi correggerle a mano.';
+function disegnaHome(){
+  var w=$('azHome');
+  if(!w)return;
+  if(!fondi.length){w.style.display='none';return;}
+  var t=totaliTutti(),n=daAssegnare().length;
+  w.style.display='block';
+  w.innerHTML='<div class="accu" onclick="vai(\'azioni\')" style="cursor:pointer">'+
+    '<div class="ac"><small>Fondi versato</small><b>'+eu(t.vers)+'</b></div>'+
+    '<div class="ac"><small>Fondi valore</small><b>'+(t.conValore?eu(t.valore):'–')+'</b></div>'+
+    '<div class="ac"><small>Guadagno</small><b style="color:'+(t.conValore?colG(t.guad):'inherit')+'">'+(t.conValore?segno(t.guad)+eu(Math.abs(t.guad)):'–')+'</b></div></div>'+
+    (n?'<div class="avviso" onclick="vai(\'azioni\')" style="display:block">'+n+(n===1?' investimento da assegnare':' investimenti da assegnare')+' · tocca qui</div>':'');
 }
-function azQuoteMan(){
-  quoteMan=true;
-  $('azInfo').innerHTML='Quote scritte a mano. <a href="#" onclick="azRicalcola(true);return false">Ricalcola</a>';
+
+/* investimenti */
+function chiediNome(vecchio){
+  var n=prompt('Nome dell\'investimento',vecchio||'');
+  if(n==null)return null;
+  n=n.trim();
+  return n?n:null;
 }
-function azApri(id){
-  var p=null;
-  if(typeof id==='number')p=pos.find(function(x){return x.id===id;})||null;
-  editId=p?p.id:null;
-  quoteMan=!!p;
-  $('azTit').textContent=p?'Modifica acquisto':'Nuovo acquisto';
-  $('azSim').value=p?p.sim:'';
-  $('azNome').value=p?(p.nome||''):'';
-  $('azData').value=p?p.data:oggiIso();
-  $('azEur').value=p?String(p.eur).replace('.',','):'';
-  $('azPrezzo').value=p?String(p.prezzo).replace('.',','):'';
-  
-  
-  
-  $('azQuote').value=p?String(p.quote).replace('.',','):'';
-  $('azInfo').textContent=p?'Se cambi importo o prezzo, usa Ricalcola per aggiornare le quote.':'Compila importo e prezzo: le quote si calcolano da sole.';
-  if(p)$('azInfo').innerHTML='Se cambi importo o prezzo, <a href="#" onclick="azRicalcola(true);return false">ricalcola le quote</a>.';
-  $('azDel').style.display=p?'block':'none';
+function azAggiungiFondo(){
+  var n=chiediNome('');
+  if(!n)return;
+  fondi.push({id:nid(),nome:n,vq:null,vqData:'',righe:[]});
+  salva();disegna();
+}
+function azRinomina(id){
+  var f=trova(id);if(!f)return;
+  var n=chiediNome(f.nome);
+  if(!n)return;
+  f.nome=n;salva();disegna();
+}
+function azElimFondo(id){
+  var f=trova(id);if(!f)return;
+  if(!confirm('Eliminare "'+f.nome+'" con tutti i suoi '+f.righe.length+' movimenti? Le spese nel gestionale restano.'))return;
+  fondi=fondi.filter(function(x){return x.id!==id;});
+  salva();disegna();
+}
+function azVq(id){
+  var f=trova(id),el=$('azq'+id);
+  if(!f||!el)return;
+  var v=num(el.value);
+  if(el.value.trim()===''){f.vq=null;f.vqData='';}
+  else if(v>0){f.vq=v;f.vqData=oggiIso();}
+  else{alert('Scrivi un valore quota valido, in euro');return;}
+  salva();disegna();
+}
+
+/* da assegnare */
+function azAssegna(vid){
+  var v=voci.find(function(x){return x.id===vid;}),sel=$('azs'+vid);
+  if(!v||!sel)return;
+  var f;
+  if(sel.value==='new'){
+    var n=chiediNome('');
+    if(!n)return;
+    f={id:nid(),nome:n,vq:null,vqData:'',righe:[]};
+    fondi.push(f);
+  }else f=trova(+sel.value);
+  if(!f)return;
+  f.righe.push({id:nid(),data:v.data,vers:v.imp,comm:null,vq:null,nq:null,netto:null,voce:v.id});
+  visti.push(v.id);
+  salva();disegna();
+}
+function azIgnora(vid){
+  visti.push(vid);
+  salva();disegna();
+}
+
+/* movimento */
+function azApriRiga(fid,rid){
+  var f=trova(fid);if(!f)return;
+  var r=rid!=null?f.righe.find(function(x){return x.id===rid;})||null:null;
+  editF=fid;editR=r?r.id:null;
+  $('azTit').textContent=(r?'Modifica movimento':'Nuovo movimento')+' - '+f.nome;
+  $('azData').value=r?r.data:oggiIso();
+  $('azVers').value=r?inpVal(r.vers):'';
+  $('azComm').value=r?inpVal(r.comm):'';
+  $('azNetto').value=r?inpVal(r.netto):'';
+  $('azVq').value=r?inpVal(r.vq):'';
+  $('azNq').value=r?inpVal(r.nq):'';
+  nettoMan=false;nqMan=false;
+  if(r){
+    var cn=(r.vers>0)?r2(r.vers-(r.comm||0)):null;
+    nettoMan=r.netto!=null&&r.netto!==cn;
+    var nn=(r.netto>0&&r.vq>0)?r3(r.netto/r.vq):null;
+    nqMan=r.nq!=null&&r.nq!==nn;
+  }
+  $('azInfo').textContent='Netto e quote si calcolano da soli, ma puoi correggerli.';
+  $('azDel').style.display=r?'block':'none';
   $('ovAz').classList.add('on');
 }
-function azSalva(){
-  var sim=$('azSim').value.toUpperCase().replace(/\s+/g,'');
-  var nome=$('azNome').value.trim();
-  var data=$('azData').value;
-  var eur=num($('azEur').value),prezzo=num($('azPrezzo').value),quote=num($('azQuote').value);
-  if(!sim){alert('Scrivi il simbolo del titolo, per esempio AAPL');return;}
-  if(!data){alert('Scegli la data di acquisto');return;}
-  if(!(eur>0)){alert('Scrivi quanti euro hai speso');return;}
-  if(!(prezzo>0)){alert('Scrivi il prezzo per azione in euro');return;}
-  
-  if(!(quote>0)){alert('Le quote non sono valide');return;}
-  var nota='Acquisto '+fmtN(quote)+' '+sim;
-  var p=editId!==null?pos.find(function(x){return x.id===editId;}):null;
-  if(p){
-    p.sim=sim;p.nome=nome;p.data=data;p.eur=eur;p.prezzo=prezzo;p.quote=quote;
-  }else{
-    p={id:Date.now(),sim:sim,nome:nome,data:data,eur:eur,prezzo:prezzo,quote:quote};
-    pos.push(p);
+function azCalc(campo){
+  if(campo==='netto')nettoMan=true;
+  if(campo==='nq')nqMan=true;
+  if(!nettoMan){
+    var v=num($('azVers').value),c=num($('azComm').value);
+    if(v>0)$('azNetto').value=inpVal(r2(v-(isNaN(c)?0:c)));
+    else $('azNetto').value='';
   }
-  var v=voci.find(function(x){return x.az===p.id;});
-  if(v){v.data=data;v.imp=eur;v.nota=nota;v.cat=accu.inv.nome;v.tipo='a';}
-  else voci.push({id:Date.now()+1,tipo:'a',data:data,cat:accu.inv.nome,imp:eur,nota:nota,az:p.id});
-  salva();salvaTutto();
-  chiudi('ovAz');
-  disegna();
+  if(!nqMan){
+    var n=num($('azNetto').value),q=num($('azVq').value);
+    $('azNq').value=(n>0&&q>0)?inpVal(r3(n/q)):'';
+  }
+  if(nettoMan||nqMan)$('azInfo').innerHTML='Valori scritti a mano. <a href="#" onclick="azRicalcola();return false">Ricalcola</a>';
 }
-function azElimina(){
-  if(editId===null)return;
-  if(!confirm('Eliminare questo acquisto? Viene tolta anche la spesa collegata nel gestionale.'))return;
-  var id=editId;
-  pos=pos.filter(function(x){return x.id!==id;});
-  var rest=voci.filter(function(x){return x.az!==id;});
-  voci.length=0;rest.forEach(function(x){voci.push(x);});
-  salva();salvaTutto();
-  chiudi('ovAz');
-  disegna();
+function azRicalcola(){
+  nettoMan=false;nqMan=false;
+  $('azInfo').textContent='Netto e quote si calcolano da soli, ma puoi correggerli.';
+  azCalc('');
 }
-function azPrezzo(btn){
-  var sim=btn.getAttribute('data-s');
-  var v=num(btn.previousElementSibling.value);
-  if(!(v>0)){alert('Scrivi un prezzo valido in euro');return;}
-  quo.t[sim]={p:v,d:oggiIso()};
-  salva();disegnaAz();
+function opz(id){
+  var s=$(id).value.trim();
+  if(s==='')return null;
+  var n=num(s);
+  return isNaN(n)?NaN:n;
 }
-function azCercaWeb(){
-  var q=$('azCerca').value.trim();
-  if(!q){alert('Scrivi il nome o il simbolo del titolo');return;}
-  window.open('https://www.google.com/search?q='+encodeURIComponent(q+' prezzo azione euro'),'_blank','noopener');
+function azSalvaRiga(){
+  var f=trova(editF);if(!f)return;
+  var data=$('azData').value,vers=num($('azVers').value);
+  var comm=opz('azComm'),netto=opz('azNetto'),vq=opz('azVq'),nq=opz('azNq');
+  if(!data){alert('Scegli la data');return;}
+  if(!(vers>0)){alert('Scrivi il versamento in euro');return;}
+  if([comm,netto,vq,nq].some(function(x){return x!=null&&isNaN(x);})){alert('Controlla i numeri: uno non è valido');return;}
+  var r=editR!=null?f.righe.find(function(x){return x.id===editR;}):null;
+  if(r){
+    r.data=data;r.vers=vers;r.comm=comm;r.netto=netto;r.vq=vq;r.nq=nq;
+  }else{
+    f.righe.push({id:nid(),data:data,vers:vers,comm:comm,netto:netto,vq:vq,nq:nq});
+  }
+  salva();chiudi('ovAz');disegna();
 }
-function azRicarica(){carica();if(typeof pagina!=='undefined'&&pagina==='azioni')disegnaAz();}
+function azEliminaRiga(){
+  var f=trova(editF);if(!f||editR==null)return;
+  if(!confirm('Eliminare questo movimento?'))return;
+  var id=editR;
+  f.righe=f.righe.filter(function(x){return x.id!==id;});
+  salva();chiudi('ovAz');disegna();
+}
+function azRicarica(){carica();disegnaHome();if(typeof pagina!=='undefined'&&pagina==='azioni')disegnaAz();}
 
-var CSS='#azioni .azr,#azioni .azcerca{display:flex;gap:8px;margin:6px 0;align-items:center}'+
-'#azioni .azr input,#azioni .azcerca input,.azp input{flex:1;min-width:0;padding:10px;font-size:16px;border:1px solid var(--bordo);border-radius:10px;background:var(--input);color:var(--testo)}'+
-'#azioni .azr button,#azioni .azcerca button,.azp button{border:0;border-radius:10px;padding:10px 14px;background:var(--accento);color:#fff;font-size:15px}'+
-'.azl{display:block;color:var(--sub);font-size:13px;margin:4px 0}'+
-'.azn{color:var(--sub);font-size:13px;margin:6px 0;line-height:1.4}'+
-'.azt{background:var(--card);backdrop-filter:blur(6px);border:1px solid var(--bordo);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:var(--ombra)}'+
-'.azth{display:flex;gap:8px;align-items:baseline;font-size:17px}'+
-'.azth span{color:var(--sub);font-size:14px}'+
-'.azk{color:var(--sub);font-size:13px;margin:4px 0 8px;line-height:1.6}'+
+var CSS='.azn{color:var(--sub);font-size:13px;margin:6px 0;line-height:1.4}'+
+'.azt{background:var(--card);backdrop-filter:blur(6px);border:1px solid var(--bordo);border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:var(--ombra)}'+
+'.azth{font-size:17px;margin-bottom:6px;line-height:1.3}'+
+'.azk{color:var(--sub);font-size:13px;margin:6px 0 8px;line-height:1.6;text-align:center}'+
 '.azk b{color:var(--testo)}'+
-'.azp{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}'+
-'.azp b{min-width:56px}'+
-'.azt .riga{grid-template-columns:78px 1fr auto;margin-bottom:6px;box-shadow:none}';
+'.azp{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:var(--sub)}'+
+'.azp span{flex:0 0 auto;max-width:42%}'+
+'.azp input,.azs select{flex:1;min-width:0;padding:10px;font-size:16px;border:1px solid var(--bordo);border-radius:10px;background:var(--input);color:var(--testo)}'+
+'.azp button,.azb button{border:0;border-radius:10px;padding:10px 14px;background:var(--accento);color:#fff;font-size:14px}'+
+'.azb{display:flex;gap:8px}'+
+'.azb button.no{background:var(--bordo);color:var(--testo);flex:1}'+
+'.azs{border-top:1px solid var(--bordo);padding:10px 0;display:flex;flex-direction:column;gap:8px}'+
+'.azmini{margin:6px 0 10px}'+
+'.azt .riga{grid-template-columns:78px 1fr auto;margin-bottom:6px;box-shadow:none}'+
+'#azHome{margin-top:0}';
 
 var HTML='<section class="pagina" id="azioni">'+
-'<div class="card"><h4>Il tuo portafoglio</h4><div id="azRiep"></div></div>'+
-'<button class="btnpieno" onclick="azApri()">+ Aggiungi acquisto</button>'+
-'<div class="card"><h4>Cerca un titolo sul web</h4><div class="azcerca"><input type="text" id="azCerca" placeholder="Es. Apple o AAPL"><button onclick="azCercaWeb()">Cerca</button></div>'+
-'<div class="azn">Si apre una ricerca su Google: guarda il prezzo e poi scrivilo qui sotto.</div></div>'+
-'<div class="card"><h4>Prezzi di oggi (€)</h4>'+
+'<div id="azDa"></div><div id="azFondi"></div>'+
+'<button class="btnpieno" onclick="azAggiungiFondo()">+ Aggiungi investimento</button>'+
+'<div style="height:30px"></div></section>';
 
-'<div id="azPrezzi"></div></div>'+
-'<div class="sottotit">I tuoi titoli</div><div class="lista" id="azLista" style="padding-bottom:30px"></div></section>';
-
-var OV='<div class="overlay" id="ovAz"><div class="modal"><h3 id="azTit">Nuovo acquisto</h3>'+
-'<label>Simbolo del titolo</label><input type="text" id="azSim" placeholder="es. AAPL" autocapitalize="characters">'+
-'<label>Nome (facoltativo)</label><input type="text" id="azNome" placeholder="es. Apple">'+
-'<label>Data acquisto</label><input type="date" id="azData">'+
-'<label>Importo speso (€)</label><input type="text" inputmode="decimal" id="azEur" oninput="azRicalcola(false)">'+
-'<label>Prezzo per azione (€)</label><input type="text" inputmode="decimal" id="azPrezzo" oninput="azRicalcola(false)">'+
-
-'<label>Quote (calcolate, puoi correggerle)</label><input type="text" inputmode="decimal" id="azQuote" oninput="azQuoteMan()">'+
+var OV='<div class="overlay" id="ovAz"><div class="modal"><h3 id="azTit">Nuovo movimento</h3>'+
+'<label>Data</label><input type="date" id="azData">'+
+'<label>Versamento (€)</label><input type="text" inputmode="decimal" id="azVers" oninput="azCalc(\'vers\')">'+
+'<label>Commissioni (€)</label><input type="text" inputmode="decimal" id="azComm" oninput="azCalc(\'comm\')">'+
+'<label>Importo netto operato (€)</label><input type="text" inputmode="decimal" id="azNetto" oninput="azCalc(\'netto\')">'+
+'<label>Valore quota (€)</label><input type="text" inputmode="decimal" id="azVq" oninput="azCalc(\'vq\')">'+
+'<label>Numero quote</label><input type="text" inputmode="decimal" id="azNq" oninput="azCalc(\'nq\')">'+
 '<div class="azn" id="azInfo"></div>'+
-'<div class="azioni"><button class="del" id="azDel" onclick="azElimina()">Elimina</button><button class="no" onclick="chiudi(\'ovAz\')">Annulla</button><button class="ok" onclick="azSalva()">Salva</button></div>'+
+'<div class="azioni"><button class="del" id="azDel" onclick="azEliminaRiga()">Elimina</button><button class="no" onclick="chiudi(\'ovAz\')">Annulla</button><button class="ok" onclick="azSalvaRiga()">Salva</button></div>'+
 '</div></div>';
 
 var GUIDA='<details class="gd"><summary>16. Azioni 📈</summary><div>'+
-'<p>Dal menu <b>Azioni</b> tieni il conto dei titoli che compri. Tocca <b>+ Aggiungi acquisto</b> e scrivi simbolo (per esempio AAPL), data, euro spesi e prezzo per azione in euro. Le quote si calcolano da sole e le puoi correggere.</p>'+
-'<p>Ogni acquisto compare anche nel gestionale come <b>Accumulo</b> in Investimenti: i soldi escono dal conto e il totale investimenti sale.</p>'+
-'<p>I prezzi non si aggiornano da soli: scrivi tu il prezzo di oggi in euro in <b>Prezzi di oggi</b> e l\'app calcola valore e guadagno. Il tasto Cerca apre una ricerca su Google per vedere il prezzo.</p>'+
-'<p>Per cambiare o togliere un acquisto, toccalo nell\'elenco. Eliminandolo si toglie anche la spesa collegata.</p>'+
+'<p>Nel menu <b>Azioni</b> ogni investimento ha il suo riquadro. Tocca <b>+ Aggiungi investimento</b>, scrivi il nome e il riquadro nasce da solo. Puoi averne quanti vuoi.</p>'+
+'<p>In ogni riquadro tocca <b>+ Aggiungi movimento</b> e scrivi data, versamento, commissioni, valore quota e numero quote. Il netto e le quote si calcolano da soli, ma puoi correggerli. Per modificare un movimento, toccalo.</p>'+
+'<p>Quando inserisci una spesa, anche fissa, nella categoria Investimenti, compare in alto in Azioni: scegli a quale investimento appartiene e poi completi i dati mancanti. Non cambia i totali del gestionale.</p>'+
+'<p>Il valore si calcola con il valore quota dell\'ultimo movimento, oppure con quello che scrivi in <b>Valore quota oggi</b>. Nella Home trovi la somma di tutti i riquadri.</p>'+
 '</div></details>';
 
 function init(){
@@ -233,6 +318,9 @@ function init(){
   var it=document.createElement('div');it.textContent='Azioni';it.setAttribute('onclick',"vai('azioni')");
   if(voceMenu)voceMenu.parentNode.insertBefore(it,voceMenu.nextSibling);
   else if($('menu'))$('menu').appendChild(it);
+  var acc=document.querySelector('#home .accu');
+  var hw=document.createElement('div');hw.id='azHome';hw.style.display='none';
+  if(acc)acc.parentNode.insertBefore(hw,acc.nextSibling);
   var gc=document.querySelector('#guida .guida');
   if(gc)gc.insertAdjacentHTML('beforeend',GUIDA);
 
@@ -243,14 +331,15 @@ function init(){
   };
   if(typeof disegna0==='function')window.disegna=function(){
     disegna0();
+    disegnaHome();
     if(typeof pagina!=='undefined'&&pagina==='azioni')disegnaAz();
   };
-  window.azApri=azApri;window.azSalva=azSalva;window.azElimina=azElimina;
-  window.azRicalcola=azRicalcola;window.azQuoteMan=azQuoteMan;
-  window.azPrezzo=azPrezzo;
-  window.azCercaWeb=azCercaWeb;window.azRicarica=azRicarica;
+  window.azAggiungiFondo=azAggiungiFondo;window.azRinomina=azRinomina;window.azElimFondo=azElimFondo;
+  window.azVq=azVq;window.azAssegna=azAssegna;window.azIgnora=azIgnora;
+  window.azApriRiga=azApriRiga;window.azCalc=azCalc;window.azRicalcola=azRicalcola;
+  window.azSalvaRiga=azSalvaRiga;window.azEliminaRiga=azEliminaRiga;window.azRicarica=azRicarica;
+  disegnaHome();
 }
-if(window.__AZTEST)window.__AZ={num:num,calcQuote:calcQuote,aggrega:aggrega,set:function(p,q){pos=p;quo=q;}};
-else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
 else init();
 })();
