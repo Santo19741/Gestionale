@@ -87,6 +87,28 @@ function nomeB(f){return f.breve||breveAuto(f.nome);}
 function azSel(s){sel=String(s);localStorage.setItem('azioniSel',sel);disegna();}
 function trova(id){return fondi.find(function(f){return f.id===id;})||null;}
 
+var K_C='azioniCambio';
+function cambioGet(){try{var c=JSON.parse(localStorage.getItem(K_C));return (c&&c.r>0)?c:null;}catch(e){return null;}}
+function cambioR(){var c=cambioGet();return c?c.r:0;}
+function cambioSalva(r,auto){localStorage.setItem(K_C,JSON.stringify({r:r,data:oggiIso(),auto:!!auto}));}
+function cambioAggiorna(){
+  try{
+    var c=cambioGet();
+    if(c&&c.data===oggiIso())return;
+    fetch('https://api.frankfurter.app/latest?from=EUR&to=USD').then(function(x){return x.json();}).then(function(j){
+      var r=j&&j.rates&&j.rates.USD;
+      if(r>0){cambioSalva(r,true);disegna();}
+    }).catch(function(){});
+  }catch(e){}
+}
+function azCambio(){
+  var c=cambioGet();
+  var n=prompt('Quanti dollari valgono 1 euro? (es. 1,08)',c?String(c.r).replace('.',','):'');
+  if(n==null)return;
+  var v=num(n);
+  if(!(v>0)){alert('Scrivi un numero valido, per esempio 1,08');return;}
+  cambioSalva(v,false);disegna();
+}
 function stat(f){
   var s={vers:0,comm:0,quote:0,incompl:0,vq:0,vqData:'',valore:null,guad:null,perc:null};
   var ult=null;
@@ -96,7 +118,9 @@ function stat(f){
     if(r.vq>0&&(!ult||r.data>=ult.data))ult=r;
   });
   s.vers=r2(s.vers);s.comm=r2(s.comm);
-  if(f.vq>0){s.vq=f.vq;s.vqData=f.vqData||'';}
+  var cb=cambioR();
+  if(f.vqUsd>0&&cb>0){s.vq=f.vqUsd/cb;s.vqData=f.vqData||'';s.usd=f.vqUsd;}
+  else if(f.vq>0){s.vq=f.vq;s.vqData=f.vqData||'';}
   else if(ult){s.vq=ult.vq;s.vqData=ult.data;}
   if(s.vq>0&&s.quote>0){
     s.valore=r2(s.quote*s.vq);
@@ -143,7 +167,7 @@ function disegnaAz(){
   T+='<div class="azti azplus" onclick="azAggiungiFondo()"><b>+</b><small>Aggiungi investimento</small></div></div>';
   $('azTiles').innerHTML=T;
   if(sel==='tot'){
-    var g='<div class="azt"><div class="azth"><b>Tutti gli investimenti</b></div><div class="tot"><div><small>Versato</small><b>'+eu(tt.vers)+'</b></div>'+
+    var g='<div class="azt azsum"><div class="azsl">Totale investimenti</div><div class="tot"><div><small>Versato</small><b>'+eu(tt.vers)+'</b></div>'+
       '<div><small>Valore</small><b>'+(tt.conValore?eu(tt.valore):'–')+'</b></div>'+
       '<div><small>Guadagno</small><b style="color:'+(tt.conValore?colG(tt.guad):'inherit')+'">'+(tt.conValore?segno(tt.guad)+eu(Math.abs(tt.guad)):'–')+'</b></div></div>'+
       '<div class="azk">'+(tt.conValore&&tt.vers>0?'<b style="color:'+colG(tt.guad)+'">'+perc(tt.guad/tt.vers*100)+'</b> sul versato':'Per vedere valore e guadagno inserisci il valore quota')+'</div></div>';
@@ -163,17 +187,21 @@ function disegnaAz(){
       '<div><small>Valore</small><b>'+(s.valore!=null?eu(s.valore):'–')+'</b></div>'+
       '<div><small>Guadagno</small><b style="color:'+colG(s.guad)+'">'+(s.guad==null?'–':segno(s.guad)+eu(Math.abs(s.guad)))+'</b></div></div>';
     var k='<div class="azk"><b>'+fmtN(s.quote,3)+'</b> quote · commissioni <b>'+eu(s.comm)+'</b>'+
-      (s.vq>0?'<br>valore quota <b>'+fmtN(s.vq,2)+' €</b>'+(s.vqData?' del '+dataBreve(s.vqData):''):'')+
+      (s.vq>0?'<br>valore quota <b>'+(s.usd>0?'$ '+fmtN(s.usd,2)+' ≈ ':'')+fmtN(s.vq,2)+' €</b>'+(s.vqData?' del '+dataBreve(s.vqData):''):'')+
       (s.perc!=null?' · <b style="color:'+colG(s.guad)+'">'+perc(s.perc)+'</b>':'')+
       (s.incompl?'<br><span style="color:var(--rosso)">'+s.incompl+(s.incompl===1?' movimento da completare':' movimenti da completare')+'</span>':'')+'</div>';
-    var vq='<div class="azp"><span>Valore quota oggi (€)</span><input type="text" inputmode="decimal" id="azq'+f.id+'" value="'+(f.vq>0?inpVal(f.vq):'')+'" placeholder="es. 141,52">'+
-      '<button onclick="azVq('+f.id+')">Salva</button></div>';
+    var cbI=cambioGet();
+    var vq='<div class="azp"><span>Valore quota oggi ($)</span><input type="text" inputmode="decimal" id="azq'+f.id+'" value="'+(f.vqUsd>0?inpVal(f.vqUsd):'')+'" placeholder="es. 141,52">'+
+      '<button onclick="azVq('+f.id+')">Salva</button></div>'+
+      '<div class="azn" style="text-align:center">'+(f.vq>0&&!(f.vqUsd>0)?'valore quota in euro: <b>'+fmtN(f.vq,2)+' €</b> · ':'')+
+      (cbI?'cambio 1 € = '+fmtN(cbI.r,4)+' $ ('+dataBreve(cbI.data)+(cbI.auto?', automatico':', a mano')+')':'cambio non disponibile')+' · <a href="#" onclick="azCambio();return false">cambia</a></div>';
     var righe=rr.map(function(r){
       var mid=(r.nq!=null&&r.vq!=null)?fmtN(r.nq,3)+' q. a '+fmtN(r.vq,2)+' €':'<span style="color:var(--rosso)">da completare</span>';
       return '<div class="riga u" onclick="azApriRiga('+f.id+','+r.id+')"><span>'+dataBreve(r.data)+'</span><span>'+mid+
         (r.comm!=null&&r.comm>0?'<br><small class="azn">comm. '+eu(r.comm)+'</small>':'')+'</span><span class="imp">'+eu(r.vers)+'</span></div>';
     }).join('');
-    $('azFondi').innerHTML='<div class="azt"><div class="azth"><b>'+esc(nomeB(f))+'</b><br><small class="azn">'+esc(f.nome)+'</small></div>'+t+k+vq+
+    var sm='<div class="azt azsum"><div class="azsl">'+esc(nomeB(f))+'</div>'+t+'<div class="azk">'+(s.perc!=null?'<b style="color:'+colG(s.guad)+'">'+perc(s.perc)+'</b> sul versato':'Per vedere valore e guadagno inserisci il valore quota')+'</div></div>';
+    $('azFondi').innerHTML=sm+'<div class="azt"><div class="azth"><small class="azn" style="font-size:13px">'+esc(f.nome)+'</small></div>'+k+vq+
       '<button class="btnpieno azmini" onclick="azApriRiga('+f.id+')">+ Aggiungi movimento</button>'+
       (righe||'<div class="azn" style="text-align:center">Nessun movimento ancora.</div>')+
       '<div class="azb" style="margin-top:8px"><button class="no" onclick="azRinomina('+f.id+')">Cambia nome</button><button class="no" onclick="azElimFondo('+f.id+')">Elimina investimento</button></div></div>';
@@ -183,14 +211,10 @@ function disegnaAz(){
 function disegnaHome(){
   var w=$('azHome');
   if(!w)return;
-  if(!fondi.length){w.style.display='none';return;}
-  var t=totaliTutti(),n=daAssegnare().length;
+  var n=daAssegnare().length;
+  if(!n){w.style.display='none';w.innerHTML='';return;}
   w.style.display='block';
-  w.innerHTML='<div class="accu" onclick="vai(\'azioni\')" style="cursor:pointer">'+
-    '<div class="ac"><small>Fondi versato</small><b>'+eu(t.vers)+'</b></div>'+
-    '<div class="ac"><small>Fondi valore</small><b>'+(t.conValore?eu(t.valore):'–')+'</b></div>'+
-    '<div class="ac"><small>Guadagno</small><b style="color:'+(t.conValore?colG(t.guad):'inherit')+'">'+(t.conValore?segno(t.guad)+eu(Math.abs(t.guad)):'–')+'</b></div></div>'+
-    (n?'<div class="avviso" onclick="vai(\'azioni\')" style="display:block">'+n+(n===1?' investimento da assegnare':' investimenti da assegnare')+' · tocca qui</div>':'');
+  w.innerHTML='<div class="avviso" onclick="vai(\'azioni\')" style="display:block">'+n+(n===1?' investimento da assegnare':' investimenti da assegnare')+' · tocca qui</div>';
 }
 
 /* investimenti */
@@ -352,6 +376,9 @@ var CSS='.azn{color:var(--sub);font-size:13px;margin:6px 0;line-height:1.4}'+
 '.azti.on small{color:#e6fff3}'+
 '.azplus{border-style:dashed;background:transparent;box-shadow:none}'+
 '.azplus b{font-size:24px}'+
+'.azsum{padding:16px 12px}'+
+'.azsl{text-align:center;color:var(--sub);font-size:14px;font-weight:600;margin-bottom:8px}'+
+'.azsum .tot b{font-size:20px;white-space:nowrap}'+
 '.azr{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--bordo);cursor:pointer}'+
 '.azrv{text-align:right;font-weight:700;white-space:nowrap}'+
 '#azTiles,#azFondi{margin-left:12px;margin-right:12px}#azTiles{margin-top:12px}'+
@@ -402,8 +429,12 @@ function init(){
     sincronizza();
     disegna0();
     disegnaHome();
+    var tv=totaliTutti().vers,e1=$('accInv'),e2=$('pInv');
+    if(fondi.length){if(e1)e1.textContent=euro(tv);if(e2)e2.textContent=euro(tv);}
     if(typeof pagina!=='undefined'&&pagina==='azioni')disegnaAz();
   };
+  window.azCambio=azCambio;cambioAggiorna();
+  if(typeof window.disegna==='function')window.disegna();
   window.azAggiungiFondo=azAggiungiFondo;window.azSel=azSel;window.azRinomina=azRinomina;window.azElimFondo=azElimFondo;
   window.azVq=azVq;window.azAssegna=azAssegna;window.azIgnora=azIgnora;
   window.azApriRiga=azApriRiga;window.azCalc=azCalc;window.azRicalcola=azRicalcola;
