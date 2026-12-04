@@ -91,10 +91,10 @@ function disegnaPe(){
     '<button onclick="peVq()">Salva</button></div>';
   var rr=P.righe.slice().sort(function(a,b){return a.data<b.data?1:(a.data>b.data?-1:0);});
   var righe=rr.map(function(r){
-    var mid=(r.nq!=null&&r.vq!=null)?fmtN(r.nq,3)+' q. a '+fmtN(r.vq,2)+' €':'<span style="color:var(--rosso)">da completare</span>';
+    var mid=(r.nq!=null&&r.vq!=null)?fmtN(r.nq,3)+' q. a '+fmtN(r.vq,2)+' €':(r.tipo==='tfr'?'<span style="color:var(--sub)">non completo</span>':'<span style="color:var(--rosso)">da completare</span>');
     var tag=r.tipo==='tfr'?'TFR':(r.tipo==='fisso'?'spesa fissa':'');
-    return '<div class="riga u" onclick="peApriRiga('+r.id+')"><span>'+dataBreve(r.data)+'</span><span>'+mid+
-      (tag?'<br><small class="azn">'+tag+(r.comm>0?' · comm. '+eu(r.comm):'')+'</small>':(r.comm>0?'<br><small class="azn">comm. '+eu(r.comm)+'</small>':''))+'</span><span class="imp">'+eu(r.vers)+'</span></div>';
+    return '<div class="riga '+(r.tipo==='tfr'?'e':'u')+'" onclick="peApriRiga('+r.id+')"><span>'+dataBreve(r.data)+'</span><span>'+mid+
+      (tag?'<br><small class="azn">'+tag+(r.comm>0?' · comm. '+eu(r.comm):'')+'</small>':(r.comm>0?'<br><small class="azn">comm. '+eu(r.comm)+'</small>':''))+'</span><span class="imp">'+(r.tipo==='tfr'?'+':'')+eu(r.vers)+'</span></div>';
   }).join('');
   $('peBox').innerHTML=sm+'<div class="azt">'+k+vq+
     '<button class="btnpieno azmini" onclick="peApriRiga()">+ Aggiungi movimento</button>'+
@@ -109,6 +109,30 @@ function disegnaHome(){
   w.style.display='block';
   w.innerHTML='<div class="avviso" onclick="vai(\'pensione\')" style="display:block">Fondo pensione: '+n+(n===1?' movimento da completare':' movimenti da completare')+' · tocca qui</div>';
 }
+
+/* il TFR compare nell'elenco della Home come striscia verde, ma non conta in entrate del mese ne' nel saldo */
+function stripsHome(){
+  if(typeof pagina==='undefined'||pagina!=='home')return;
+  var l=$('lista');if(!l)return;
+  if(($('q')&&$('q').value.trim()!=='')||($('qCat')&&$('qCat').value!==''))return;
+  var pref=anno+'-'+String(mese+1).padStart(2,'0');
+  var t=P.righe.filter(function(r){return r.tipo==='tfr'&&String(r.data).indexOf(pref)===0;}).sort(function(a,b){return a.data<b.data?1:-1;});
+  if(!t.length)return;
+  if(l.querySelector('.vuoto'))l.innerHTML='';
+  t.forEach(function(r){
+    var d=document.createElement('div');
+    d.className='riga e';
+    d.setAttribute('onclick','peVaiRiga('+r.id+')');
+    d.innerHTML='<span>'+r.data.slice(8,10)+'/'+r.data.slice(5,7)+'</span><span>TFR (accumulo)</span><span class="imp">+'+eu(r.vers)+'</span>';
+    var rows=l.querySelectorAll('.riga'),ref=null,dd=+r.data.slice(8,10);
+    for(var i=0;i<rows.length;i++){
+      var sp=rows[i].querySelector('span');
+      if(sp&&+String(sp.textContent).slice(0,2)<dd){ref=rows[i];break;}
+    }
+    if(ref)l.insertBefore(d,ref);else l.appendChild(d);
+  });
+}
+function peVaiRiga(id){vai('pensione');peApriRiga(id);}
 
 function peVq(){
   var el=$('peq');if(!el)return;
@@ -238,13 +262,15 @@ function init(){
     sincronizza();
     disegna0();
     disegnaHome();
+    stripsHome();
     var s=stat(),e1=$('accPen'),e2=$('pPen');
     if(P.righe.length){if(e1)e1.textContent=euro(s.vers);if(e2)e2.textContent=euro(s.vers);}
     if(typeof pagina!=='undefined'&&pagina==='pensione')disegnaPe();
   };
   window.pensioneTfr=pensioneTfr;window.peVq=peVq;window.peApriRiga=peApriRiga;window.peCalc=peCalc;
-  window.peRicalcola=peRicalcola;window.peSalvaRiga=peSalvaRiga;window.peEliminaRiga=peEliminaRiga;window.peRicarica=peRicarica;
+  window.peRicalcola=peRicalcola;window.peSalvaRiga=peSalvaRiga;window.peEliminaRiga=peEliminaRiga;window.peRicarica=peRicarica;window.peVaiRiga=peVaiRiga;
   if(typeof window.disegna==='function')window.disegna();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
