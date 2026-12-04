@@ -42,6 +42,7 @@ let categorie=JSON.parse(localStorage.getItem('categorie')||'null')||CAT_DEFAULT
 if(!categorie.u.some(c=>c.nome==='Banca')){categorie.u.push({nome:'Banca',colore:'#2c7a7b'});localStorage.setItem('categorie',JSON.stringify(categorie));}
 if(!categorie.u.some(c=>c.nome==='Investimenti')){categorie.u.push({nome:'Investimenti',colore:'#2e86c1'});localStorage.setItem('categorie',JSON.stringify(categorie));}
 if(!categorie.u.some(c=>c.nome==='Fondo pensione')){categorie.u.push({nome:'Fondo pensione',colore:'#8e6bbf'});localStorage.setItem('categorie',JSON.stringify(categorie));}
+if(!categorie.e.some(c=>c.nome==='TFR')){categorie.e.push({nome:'TFR',colore:'#8e6bbf'});localStorage.setItem('categorie',JSON.stringify(categorie));}
 if(!categorie.u.some(c=>c.nome==='Investimenti assicurativi')){categorie.u.push({nome:'Investimenti assicurativi',colore:'#e0913a'});localStorage.setItem('categorie',JSON.stringify(categorie));}
 let accu=JSON.parse(localStorage.getItem('accu')||'null')||{inv:{nome:'Investimenti',base:0},pen:{nome:'Fondo pensione',base:0}};
 if(!accu.ass)accu.ass={nome:'Investimenti assicurativi',base:0};
@@ -685,7 +686,7 @@ function unb64(s){const r=atob(s),a=new Uint8Array(r.length);for(let i=0;i<r.len
 function statoBk(t,ok){const e=document.getElementById('bkStato');e.textContent=t;e.style.color=ok?'var(--verde)':'var(--rosso)';}
 async function esporta(){
   try{
-    const allegati=await esportaAllegati(),file=JSON.stringify({app:'gestionale',versione:6,voci,categorie,fisse,accu,allegati,iconeUtente,conto,colori,azFondi:JSON.parse(localStorage.getItem('azioniFondi')||'null'),azVisti:JSON.parse(localStorage.getItem('azioniVisti')||'null')});
+    const allegati=await esportaAllegati(),file=JSON.stringify({app:'gestionale',versione:6,voci,categorie,fisse,accu,allegati,iconeUtente,conto,colori,azFondi:JSON.parse(localStorage.getItem('azioniFondi')||'null'),azVisti:JSON.parse(localStorage.getItem('azioniVisti')||'null'),pensione:JSON.parse(localStorage.getItem('pensione')||'null')});
     const d=new Date();
     const nome='backup-gestionale-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
     const blob=new Blob([file],{type:'application/json'});
@@ -714,6 +715,7 @@ async function importa(inp){
     try{await dbOp('readwrite',s=>s.clear());for(const r of (o.allegati||[])){const b=await(await fetch(r.dati)).blob();await salvaFile({id:r.id,nome:r.nome,tipo:r.tipo,blob:b});}}catch(e){}
     if(o.iconeUtente){iconeUtente=o.iconeUtente;localStorage.setItem('iconeUtente',JSON.stringify(iconeUtente));}
     if(o.azFondi){localStorage.setItem('azioniFondi',JSON.stringify(o.azFondi));localStorage.setItem('azioniVisti',JSON.stringify(o.azVisti||[]));}if(window.azRicarica)azRicarica();
+    if(o.pensione){localStorage.setItem('pensione',JSON.stringify(o.pensione));}if(window.peRicarica)peRicarica();
     salvaTutto();salvaCat();
     statoBk('Backup importato: '+o.voci.length+' voci recuperate',true);
     disegna();
@@ -977,6 +979,9 @@ function salva(){
   const cat=document.getElementById('fCat').value;
   const nota=document.getElementById('fNota').value.trim();
   const fondoSel=(document.getElementById('fFondoBox').style.display!=='none'&&cat===accu.inv.nome)?(parseInt(document.getElementById('fFondo').value,10)||null):null;
+  if(modId===null&&tipo==='e'&&cat==='TFR'&&window.pensioneTfr){
+    window.pensioneTfr(data,imp,nota);chiudi('ovNuovo');allRimossi.forEach(id=>eliminaFile(id));allRimossi=[];allNuovi=[];disegna();return;
+  }
   if(modId!==null){
     const v=voci.find(x=>x.id===modId);
     if(v){v.tipo=tipo;v.data=data;v.cat=cat;v.imp=imp;v.nota=nota;v.all=allForm.slice();if(fondoSel)v.fondo=fondoSel;else delete v.fondo;}
