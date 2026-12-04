@@ -393,6 +393,8 @@
     <h3 id="fxTit">Spesa fissa</h3>
     <label>Nome</label>
     <input type="text" id="fxNome" placeholder="es. Affitto">
+    <label>Tipo</label>
+    <select id="fxTipo" onchange="aggFxTipo()"><option value="u">Spesa</option><option value="a">Accumulo</option></select>
     <label>Categoria</label>
     <select id="fxCat" onchange="aggFondoFx()"></select>
     <div id="fxFondoBox" style="display:none"><label>Quale investimento?</label><select id="fxFondo"></select></div>

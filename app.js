@@ -4,7 +4,7 @@ const CAT_DEFAULT={
   u:[['Spesa alimentare',COLORI[0]],['Bar e ristoranti',COLORI[1]],['Trasporti',COLORI[2]],['Viaggi',COLORI[3]],['Bollette',COLORI[4]],['Casa',COLORI[5]],['Salute',COLORI[6]],['Svago',COLORI[7]],['Abbigliamento',COLORI[8]],['Altro',COLORI[9]]].map(c=>({nome:c[0],colore:c[1]})),
   e:[{nome:'Stipendio',colore:'#1e8a4c'},{nome:'Altre entrate',colore:'#16a085'}]
 };
-const ICONE={'Spesa alimentare':'🍔','Bar e ristoranti':'☕','Trasporti':'🚌','Viaggi':'✈️','Bollette':'💡','Casa':'🏠','Salute':'💊','Svago':'🎬','Abbigliamento':'👕','Altro':'📦','Banca':'💶','Investimenti':'📈','Fondo pensione':'🏦','Investimenti assicurativi':'🛡️','Stipendio':'💰','Altre entrate':'💶'};
+const ICONE={'Spesa alimentare':'🍔','Bar e ristoranti':'☕','Trasporti':'🚌','Viaggi':'✈️','Bollette':'💡','Casa':'🏠','Salute':'💊','Svago':'🎬','Abbigliamento':'👕','Altro':'📦','Banca':'💶','Investimenti':'📈','Fondo pensione':'🏦','TFR':'💼','Investimenti assicurativi':'🛡️','Stipendio':'💰','Altre entrate':'💶'};
 let iconeUtente=JSON.parse(localStorage.getItem('iconeUtente')||'{}');
 function iconaCat(nome){return iconeUtente[nome]||ICONE[nome]||'🏷️';}
 const SCELTA_ICONE=['🍔','🍕','🍎','🥖','🥩','🐟','🥗','☕','🍺','🍷','🛒','🚌','🚗','⛽','🚲','✈️','🚆','🏖️','💡','💧','🔥','📱','🌐','🏠','🛋️','🔧','🧹','💊','🩺','🦷','🏋️','🎬','🎮','🎵','📚','🎁','👕','👟','💇','🐶','🐱','👶','🎓','💼','💶','💰','🏦','📈','🧾','📦','🏷️','❤️','⭐'];
@@ -527,15 +527,24 @@ function disegnaFisse(){
   ).join(''):'<div class="vuoto">Nessuna spesa fissa</div>';
   abilitaTrascina(l,'.fissa',riordinaFisse);
 }
+function tipoFissa(f){return f.tipo||([accu.inv.nome,accu.pen.nome,accu.ass.nome].includes(f.cat)?'a':'u');}
+function riempiFxCat(tp,cur){
+  const nomiA=[accu.inv.nome,accu.pen.nome,accu.ass.nome];
+  const lista=tp==='a'?nomiA:categorie.u.map(c=>c.nome).filter(n=>!nomiA.includes(n));
+  const sel=document.getElementById('fxCat');
+  sel.innerHTML=lista.map(n=>`<option value="${esc(n)}">${iconaCat(n)} ${esc(n)}</option>`).join('');
+  if(cur&&lista.includes(cur))sel.value=cur;
+}
+function aggFxTipo(){riempiFxCat(document.getElementById('fxTipo').value);aggFondoFx();}
 function apriFissa(i){
   fissaIdx=(typeof i==='number')?i:-1;
-  document.getElementById('fxCat').innerHTML=categorie.u.map(c=>`<option value="${esc(c.nome)}">${iconaCat(c.nome)} ${esc(c.nome)}</option>`).join('');
   const f=fissaIdx>=0?fisse[fissaIdx]:null;
+  document.getElementById('fxTipo').value=f?tipoFissa(f):'u';
+  riempiFxCat(document.getElementById('fxTipo').value,f?f.cat:'');
   document.getElementById('fxTit').textContent=f?'Modifica spesa fissa':'Nuova spesa fissa';
   document.getElementById('fxNome').value=f?f.nome:'';
   document.getElementById('fxImp').value=f?f.imp:'';
   document.getElementById('fxGiorno').value=f?f.giorno:1;
-  if(f)document.getElementById('fxCat').value=f.cat;
   aggFondoFx(f?(f.fondo||''):'');
   document.getElementById('fxOgni').value=f?String(f.ogni||1):'1';
   document.getElementById('ovFissa').classList.add('on');
@@ -552,7 +561,7 @@ function salvaFissa(){
   const n0=new Date();
   const mCorr=n0.getFullYear()+'-'+String(n0.getMonth()+1).padStart(2,'0');
   const inizio=(prec&&prec.inizio&&(prec.ogni||1)===ogni)?prec.inizio:mCorr;
-  const f={id:fissaIdx>=0?fisse[fissaIdx].id:Date.now(),nome,cat:document.getElementById('fxCat').value,imp,giorno,ogni,inizio};
+  const f={id:fissaIdx>=0?fisse[fissaIdx].id:Date.now(),nome,cat:document.getElementById('fxCat').value,tipo:document.getElementById('fxTipo').value,imp,giorno,ogni,inizio};
   const fx=(document.getElementById('fxFondoBox').style.display!=='none'&&f.cat===accu.inv.nome)?(parseInt(document.getElementById('fxFondo').value,10)||null):null;
   if(fx)f.fondo=fx;
   if(fissaIdx>=0)fisse[fissaIdx]=f;else fisse.push(f);
@@ -579,7 +588,7 @@ function applicaFisse(){
     }
     const chiaveF='fissa-'+f.id+'-'+pref;
     if(voci.some(v=>v.chiaveFissa===chiaveF))return;
-    const nv={id:Date.now()+aggiunte,tipo:'u',data:pref+'-'+String(f.giorno).padStart(2,'0'),cat:f.cat,imp:f.imp,nota:f.nome+' (fissa)',chiaveFissa:chiaveF};
+    const nv={id:Date.now()+aggiunte,tipo:tipoFissa(f),data:pref+'-'+String(f.giorno).padStart(2,'0'),cat:f.cat,imp:f.imp,nota:f.nome+' (fissa)',chiaveFissa:chiaveF};
     if(f.fondo)nv.fondo=f.fondo;
     voci.push(nv);
     aggiunte++;
@@ -918,7 +927,7 @@ function riempiCat(){
     document.getElementById('fCat').innerHTML=[accu.inv.nome,accu.pen.nome,accu.ass.nome,'TFR'].map(n=>`<option value="${esc(n)}">${iconaCat(n)} ${esc(n)}</option>`).join('');
     return;
   }
-  document.getElementById('fCat').innerHTML=categorie[tipo].map(c=>`<option value="${esc(c.nome)}">${iconaCat(c.nome)} ${esc(c.nome)}</option>`).join('');
+  document.getElementById('fCat').innerHTML=categorie[tipo].filter(c=>tipo!=='u'||![accu.inv.nome,accu.pen.nome,accu.ass.nome].includes(c.nome)).map(c=>`<option value="${esc(c.nome)}">${iconaCat(c.nome)} ${esc(c.nome)}</option>`).join('');
 }
 function listaFondi(){try{const a=JSON.parse(localStorage.getItem('azioniFondi')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
 function riempiFondi(selId,boxId,mostra,cur){
@@ -951,7 +960,9 @@ function modificaVoce(){
   chiudi('ovDett');
   modId=v.id;
   setTipo(v.tipo);
-  document.getElementById('fCat').value=v.cat;
+  const fc=document.getElementById('fCat');
+  if(![...fc.options].some(o=>o.value===v.cat))fc.insertAdjacentHTML('beforeend','<option value="'+esc(v.cat)+'">'+iconaCat(v.cat)+' '+esc(v.cat)+'</option>');
+  fc.value=v.cat;
   aggFondoBox(v.fondo||'');
   document.getElementById('fData').value=v.data;
   document.getElementById('fImp').value=v.imp;
