@@ -43,7 +43,8 @@ function carica(){
     })},{id:nid(),nome:SEED2_NOME,vq:null,vqData:'',righe:[]}];
   }
   fondi=f;
-  fondi.forEach(function(x){if(!Array.isArray(x.righe))x.righe=[];if(!x.breve)x.breve=breveAuto(x.nome);});
+  fondi.forEach(function(x){if(!Array.isArray(x.righe))x.righe=[];if(!x.breve)x.breve=breveAuto(x.nome);
+    if(x.vq>0&&!(x.vqUsd>0)){x.vqUsd=x.vq;x.vq=null;}});
   if(!Array.isArray(v)){
     v=voci.filter(function(x){return (x.tipo==='u'||x.tipo==='a')&&x.cat===accu.inv.nome;}).map(function(x){return x.id;});
   }
