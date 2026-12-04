@@ -42,7 +42,7 @@ let categorie=JSON.parse(localStorage.getItem('categorie')||'null')||CAT_DEFAULT
 if(!categorie.u.some(c=>c.nome==='Banca')){categorie.u.push({nome:'Banca',colore:'#2c7a7b'});localStorage.setItem('categorie',JSON.stringify(categorie));}
 if(!categorie.u.some(c=>c.nome==='Investimenti')){categorie.u.push({nome:'Investimenti',colore:'#2e86c1'});localStorage.setItem('categorie',JSON.stringify(categorie));}
 if(!categorie.u.some(c=>c.nome==='Fondo pensione')){categorie.u.push({nome:'Fondo pensione',colore:'#8e6bbf'});localStorage.setItem('categorie',JSON.stringify(categorie));}
-if(!categorie.e.some(c=>c.nome==='TFR')){categorie.e.push({nome:'TFR',colore:'#8e6bbf'});localStorage.setItem('categorie',JSON.stringify(categorie));}
+if(categorie.e.some(c=>c.nome==='TFR')){categorie.e=categorie.e.filter(c=>c.nome!=='TFR');localStorage.setItem('categorie',JSON.stringify(categorie));}
 if(!categorie.u.some(c=>c.nome==='Investimenti assicurativi')){categorie.u.push({nome:'Investimenti assicurativi',colore:'#e0913a'});localStorage.setItem('categorie',JSON.stringify(categorie));}
 let accu=JSON.parse(localStorage.getItem('accu')||'null')||{inv:{nome:'Investimenti',base:0},pen:{nome:'Fondo pensione',base:0}};
 if(!accu.ass)accu.ass={nome:'Investimenti assicurativi',base:0};
@@ -915,7 +915,7 @@ function cambiaAnno(d){anno+=d;disegna();}
 /* NUOVA VOCE */
 function riempiCat(){
   if(tipo==='a'){
-    document.getElementById('fCat').innerHTML=[accu.inv.nome,accu.pen.nome,accu.ass.nome].map(n=>`<option value="${esc(n)}">${iconaCat(n)} ${esc(n)}</option>`).join('');
+    document.getElementById('fCat').innerHTML=[accu.inv.nome,accu.pen.nome,accu.ass.nome,'TFR'].map(n=>`<option value="${esc(n)}">${iconaCat(n)} ${esc(n)}</option>`).join('');
     return;
   }
   document.getElementById('fCat').innerHTML=categorie[tipo].map(c=>`<option value="${esc(c.nome)}">${iconaCat(c.nome)} ${esc(c.nome)}</option>`).join('');
@@ -979,7 +979,7 @@ function salva(){
   const cat=document.getElementById('fCat').value;
   const nota=document.getElementById('fNota').value.trim();
   const fondoSel=(document.getElementById('fFondoBox').style.display!=='none'&&cat===accu.inv.nome)?(parseInt(document.getElementById('fFondo').value,10)||null):null;
-  if(modId===null&&tipo==='e'&&cat==='TFR'&&window.pensioneTfr){
+  if(modId===null&&tipo==='a'&&cat==='TFR'&&window.pensioneTfr){
     window.pensioneTfr(data,imp,nota);chiudi('ovNuovo');allRimossi.forEach(id=>eliminaFile(id));allRimossi=[];allNuovi=[];disegna();return;
   }
   if(modId!==null){

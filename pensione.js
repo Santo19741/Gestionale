@@ -123,6 +123,8 @@ function peApriRiga(rid){
   var r=rid!=null?P.righe.find(function(x){return x.id===rid;})||null:null;
   editR=r?r.id:null;
   $('peTit').textContent=(r?'Modifica movimento':'Nuovo movimento')+' - Fondo pensione';
+  $('peTipo').value=r?(r.tipo==='tfr'?'tfr':'conto'):'conto';
+  $('peTipo').disabled=!!(r&&r.voce);
   $('peData').value=r?r.data:oggiIso();
   $('peVers').value=r?inpVal(r.vers):'';
   $('peComm').value=r?inpVal(r.comm):'';
@@ -165,8 +167,20 @@ function peSalvaRiga(){
   if(!(vers>0)){alert('Scrivi il versamento in euro');return;}
   if([comm,netto,vq,nq].some(function(x){return x!=null&&isNaN(x);})){alert('Controlla i numeri: uno non è valido');return;}
   var r=editR!=null?P.righe.find(function(x){return x.id===editR;}):null;
-  if(r){r.data=data;r.vers=vers;r.comm=comm;r.netto=netto;r.vq=vq;r.nq=nq;}
-  else P.righe.push({id:nid(),data:data,vers:vers,comm:comm,netto:netto,vq:vq,nq:nq,tipo:'vers'});
+  var tp=$('peTipo').value;
+  if(r){
+    r.data=data;r.vers=vers;r.comm=comm;r.netto=netto;r.vq=vq;r.nq=nq;
+    if(!r.voce)r.tipo=tp==='tfr'?'tfr':'vers';
+    var vv=r.voce?voci.find(function(x){return x.id===r.voce;}):null;
+    if(vv){vv.imp=vers;vv.data=data;salvaTutto();}
+  }else{
+    var nr={id:nid(),data:data,vers:vers,comm:comm,netto:netto,vq:vq,nq:nq,tipo:tp==='tfr'?'tfr':'vers'};
+    if(tp!=='tfr'){
+      var nv={id:Date.now(),tipo:'u',data:data,cat:accu.pen.nome,imp:vers,nota:'',all:[]};
+      voci.push(nv);salvaTutto();nr.voce=nv.id;
+    }
+    P.righe.push(nr);
+  }
   salva();chiudi('ovPe');disegna();
 }
 function peEliminaRiga(){
@@ -181,6 +195,7 @@ function peRicarica(){carica();disegnaHome();if(typeof pagina!=='undefined'&&pag
 
 var HTML='<section class="pagina" id="pensione"><div id="peBox" style="margin:12px"></div><div style="height:30px"></div></section>';
 var OV='<div class="overlay" id="ovPe"><div class="modal"><h3 id="peTit">Nuovo movimento</h3>'+
+'<label>Che movimento è?</label><select id="peTipo"><option value="conto">Uscita dal conto (spesa)</option><option value="tfr">TFR (non esce dal conto)</option></select>'+
 '<label>Data</label><input type="date" id="peData">'+
 '<label>Versamento (€)</label><input type="text" inputmode="decimal" id="peVers" oninput="peCalc(\'vers\')">'+
 '<label>Commissioni (€)</label><input type="text" inputmode="decimal" id="peComm" oninput="peCalc(\'comm\')">'+
@@ -193,7 +208,7 @@ var OV='<div class="overlay" id="ovPe"><div class="modal"><h3 id="peTit">Nuovo m
 var GUIDA='<details class="gd"><summary>17. Fondo pensione 🏦</summary><div>'+
 '<p>Il menu <b>Fondo pensione</b> funziona come Azioni, ma con un solo fondo. In alto vedi versato, valore e guadagno; sotto, il valore quota di oggi (in euro) e tutti i movimenti. Tocca <b>+ Aggiungi movimento</b> per inserirne uno, tocca un movimento per modificarlo.</p>'+
 '<p>Ogni spesa o spesa fissa nella categoria <b>Fondo pensione</b> diventa da sola un movimento: tu completi solo valore quota e quote.</p>'+
-'<p>Per il <b>TFR</b> fai una nuova <b>entrata</b> nella categoria TFR: non conta nelle entrate del mese e non cambia il saldo del conto, ma compare come movimento nel Fondo pensione, da completare. Nella Home, la voce Fondo pensione mostra il totale versato.</p>'+
+'<p>Per il <b>TFR</b> fai una nuova voce di tipo <b>Accumulo</b> nella categoria TFR: non conta nelle entrate del mese e non cambia il saldo del conto, ma compare come movimento nel Fondo pensione, da completare. Nella Home, la voce Fondo pensione mostra il totale versato.</p>'+
 '</div></details>';
 
 function init(){
