@@ -1,6 +1,6 @@
 /* IMPOSTAZIONI: tema (chiaro, orario, scuro), vibrazione, ricerca avanzata, previsione di fine mese */
 (function(){
-var LS=localStorage;
+var LS=localStorage,ZW=String.fromCharCode(8203);
 var st=document.createElement('style');
 st.textContent='.seg3{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(120,160,140,.18);margin-top:8px}'+
 '.seg3 button{flex:1;border:0;border-radius:11px;padding:10px 0;background:transparent;color:var(--testo);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:3px}'+
@@ -11,6 +11,9 @@ st.textContent='.seg3{display:flex;gap:4px;padding:4px;border-radius:14px;backgr
 '.tgl.on{background:#22c55e}.tgl.on::after{left:25px}'+
 '.qEx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.qEx label{font-size:11px;color:var(--sub);display:block}'+
 '.qEx input{width:100%;box-sizing:border-box;min-width:0;padding:8px!important;font-size:14px!important}'+
+'.pfFoto{flex:none;width:72px;height:72px;border-radius:50%;background:rgba(120,160,140,.25) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700}'+
+'.pfBtn{padding:8px 12px;border-radius:10px;border:1px solid var(--bordo);background:transparent;color:var(--testo);font-size:13px}'+
+'#hero{position:relative}#hrAv{position:absolute;top:14px;right:14px;width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.3)}'+
 '#hrPrev{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.15)}'+
 '#hrPrev .pl{font-size:12px;color:#7aa898}#hrPrev .pv{font-size:24px;font-weight:700;margin:2px 0}'+
 '#hrPrev .ps{font-size:12px;color:#9fd8c3}#hrPrev .pm{font-size:13px;margin-top:6px}';
@@ -40,9 +43,19 @@ if(oSalva)window.salva=function(){var n=voci.length;var r=oSalva.apply(this,argu
 var oApri=window.apriConEffetto;
 if(oApri)window.apriConEffetto=function(){vib(30);return oApri.apply(this,arguments);};
 
+/* profilo (solo su questo telefono) */
+function prof(){try{return JSON.parse(LS.getItem('profilo')||'{}')||{};}catch(_){return {};}}
+function nomeU(){return (prof().nome||'').trim()||'Andrea';}
+function salvaProf(p){try{LS.setItem('profilo',JSON.stringify(p));}catch(_){alert('Foto troppo grande per la memoria del telefono');}}
+function aggSaluti(){
+  var b=document.getElementById('bkSub');
+  if(b)b.textContent=b.textContent.replace(/ \S+$/,' '+nomeU());
+}
+
 /* pagina impostazioni */
 var sec=document.createElement('section');sec.className='pagina';sec.id='impostazioni';
-sec.innerHTML='<div class="card"><h4>Tema</h4><div class="seg3" id="imTema">'+
+sec.innerHTML='<div class="card"><h4>Profilo</h4><div class="imRiga" style="justify-content:flex-start;gap:14px"><div class="pfFoto" id="pfFoto"></div><div style="flex:1;min-width:0"><input type="text" id="pfNome" maxlength="24" placeholder="Il tuo nome" style="width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1px solid var(--bordo);border-radius:10px;background:var(--input);color:var(--testo)"><div style="display:flex;gap:8px;margin-top:8px"><button class="pfBtn" id="pfScegli">Scegli foto</button><button class="pfBtn" id="pfTogli">Rimuovi foto</button></div></div></div><input type="file" accept="image/*" id="pfFile" hidden><div class="imSub">Nome e foto restano solo su questo telefono.</div></div>'+
+ '<div class="card"><h4>Tema</h4><div class="seg3" id="imTema">'+
  '<button data-m="l"><b>☀️</b>Chiaro</button><button data-m="a"><b>🕐</b>Orario</button><button data-m="d"><b>🌙</b>Scuro</button></div>'+
  '<div class="imSub" id="imTemaDesc"></div></div>'+
  '<div class="card"><div class="imRiga"><div><h4 style="margin:0">Vibrazione</h4><div class="imSub">Un tocco leggero quando salvi una voce o sblocchi l\'app</div></div><button class="tgl" id="imVib" aria-label="Vibrazione"></button></div></div>';
@@ -59,6 +72,11 @@ function disegnaImp(){
   [].forEach.call(document.querySelectorAll('#imTema button'),function(b){b.classList.toggle('on',b.getAttribute('data-m')===m);});
   document.getElementById('imTemaDesc').textContent=m==='l'?'Sempre chiaro':(m==='d'?'Sempre scuro':'Automatico: chiaro di giorno, scuro dalle 19 alle 7');
   document.getElementById('imVib').classList.toggle('on',vibOn());
+  var p=prof(),n=document.getElementById('pfNome');
+  if(document.activeElement!==n)n.value=p.nome||'';
+  var f=document.getElementById('pfFoto');
+  f.style.backgroundImage=p.foto?'url('+p.foto+')':'';
+  f.textContent=p.foto?'':nomeU().charAt(0).toUpperCase();
 }
 document.getElementById('imTema').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
@@ -68,6 +86,27 @@ document.getElementById('imTema').addEventListener('click',function(e){
 });
 document.getElementById('imVib').addEventListener('click',function(){
   LS.setItem('vib',vibOn()?'0':'1');disegnaImp();vib(30);
+});
+document.getElementById('pfNome').addEventListener('input',function(){
+  var p=prof();p.nome=this.value;salvaProf(p);aggSaluti();disegna();
+});
+document.getElementById('pfScegli').addEventListener('click',function(){document.getElementById('pfFile').click();});
+document.getElementById('pfTogli').addEventListener('click',function(){var p=prof();delete p.foto;salvaProf(p);disegnaImp();disegna();});
+document.getElementById('pfFile').addEventListener('change',function(){
+  var fl=this.files&&this.files[0];if(!fl)return;
+  var r=new FileReader();
+  r.onload=function(){
+    var im=new Image();
+    im.onload=function(){
+      var c=document.createElement('canvas'),S=256;c.width=S;c.height=S;
+      var m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2;
+      c.getContext('2d').drawImage(im,sx,sy,m,m,0,0,S,S);
+      var p=prof();p.foto=c.toDataURL('image/jpeg',0.82);salvaProf(p);disegnaImp();disegna();
+    };
+    im.src=r.result;
+  };
+  r.readAsDataURL(fl);
+  this.value='';
 });
 var oVai=window.vai;
 window.vai=function(p){
@@ -90,13 +129,13 @@ function filtri(){
 function attivi(){var f=filtri();return !isNaN(f.min)||!isNaN(f.max)||!!f.da||!!f.a;}
 function sync(){
   var q=document.getElementById('q');
-  if(attivi()&&q.value.trim()===''&&q.value.indexOf('​')<0)q.value='​';
-  if(!attivi()&&q.value==='​')q.value='';
+  if(attivi()&&q.value.trim()===''&&q.value.indexOf(ZW)<0)q.value=ZW;
+  if(!attivi()&&q.value===ZW)q.value='';
   disegna();
 }
 var oCor=window.corrisponde;
 window.corrisponde=function(v,q){
-  q=String(q).replace(/​/g,'');
+  q=String(q).split(ZW).join('');
   if(!oCor.call(this,v,q))return false;
   var c=document.getElementById('cerca');
   if(!c||!c.classList.contains('on'))return true;
@@ -144,8 +183,16 @@ var oHero=window.disegnaHero;
 window.disegnaHero=function(del,e,u){
   if(oHero)oHero(del,e,u);
   prev(del,e,u);
+  var h=document.getElementById('hrHi'),n=nomeU();
+  if(h&&n!=='Andrea')h.textContent=h.textContent.replace(/ Andrea$/,' '+n);
+  var hero=document.getElementById('hero'),p=prof(),av=document.getElementById('hrAv');
+  if(hero){
+    if(p.foto){if(!av){av=document.createElement('img');av.id='hrAv';av.alt='';hero.appendChild(av);}if(av.getAttribute('src')!==p.foto)av.src=p.foto;}
+    else if(av)av.remove();
+  }
 };
 
+aggSaluti();
 ricalcolaTema();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)ricalcolaTema();});
 setInterval(ricalcolaTema,60000);
