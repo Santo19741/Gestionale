@@ -208,6 +208,7 @@ function disegnaAz(){
     $('azFondi').innerHTML=sm+'<div class="azt"><div class="azth"><small class="azn" style="font-size:13px">'+esc(f.nome)+'</small></div>'+k+vq+
       '<button class="btnpieno azmini" onclick="azApriRiga('+f.id+')">+ Aggiungi movimento</button>'+
       (righe||'<div class="azn" style="text-align:center">Nessun movimento ancora.</div>')+
+      (f.righe.some(function(r){return !r.voce;})?'<div class="azn" style="text-align:center"><a href="#" onclick="azPortaHome('+f.id+');return false">Mostra in Home i '+f.righe.filter(function(r){return !r.voce;}).length+' movimenti non ancora collegati</a></div>':'')+
       '<div class="azb" style="margin-top:8px"><button class="no" onclick="azRinomina('+f.id+')">Cambia nome</button><button class="no" onclick="azElimFondo('+f.id+')">Elimina investimento</button></div></div>';
   }
 }
@@ -356,15 +357,33 @@ function azSalvaRiga(){
   if(r){
     r.data=data;r.vers=vers;r.comm=comm;r.netto=netto;r.vq=vq;r.nq=nq;
   }else{
-    f.righe.push({id:nid(),data:data,vers:vers,comm:comm,netto:netto,vq:vq,nq:nq});
+    var nr={id:nid(),data:data,vers:vers,comm:comm,netto:netto,vq:vq,nq:nq};
+    var nv=creaVoce(f,data,vers);nr.voce=nv.id;
+    f.righe.push(nr);
   }
+  if(r&&r.voce){var vv=voci.find(function(x){return x.id===r.voce;});if(vv){vv.imp=vers;vv.data=data;salvaTutto();}}
   salva();chiudi('ovAz');disegna();
+}
+function creaVoce(f,data,vers){
+  var nv={id:Date.now()+Math.floor(Math.random()*1000),tipo:'a',data:data,cat:accu.inv.nome,imp:vers,nota:nomeB(f),fondo:f.id,all:[]};
+  voci.push(nv);visti.push(nv.id);salvaTutto();
+  return nv;
+}
+function azPortaHome(id){
+  var f=trova(id);if(!f)return;
+  var m=f.righe.filter(function(r){return !r.voce;});
+  if(!m.length){return;}
+  if(!confirm('Metto in Home '+m.length+(m.length===1?' movimento':' movimenti')+' di '+nomeB(f)+' come uscite di Investimenti. Il saldo del conto scende di '+eu(m.reduce(function(a,r){return a+r.vers;},0))+'. Vuoi procedere?'))return;
+  m.forEach(function(r){r.voce=creaVoce(f,r.data,r.vers).id;});
+  salva();disegna();
 }
 function azEliminaRiga(){
   var f=trova(editF);if(!f||editR==null)return;
   if(!confirm('Eliminare questo movimento?'))return;
   var id=editR;
+  var rr=f.righe.find(function(x){return x.id===id;});
   f.righe=f.righe.filter(function(x){return x.id!==id;});
+  if(rr&&rr.voce&&!rr.auto&&confirm('Tolgo anche la voce in Home?')){voci=voci.filter(function(v){return v.id!==rr.voce;});salvaTutto();}
   salva();chiudi('ovAz');disegna();
 }
 function azRicarica(){carica();disegnaHome();if(typeof pagina!=='undefined'&&pagina==='azioni')disegnaAz();}
@@ -451,7 +470,7 @@ function init(){
   window.azCambio=azCambio;cambioAggiorna();
   if(typeof window.disegna==='function')window.disegna();
   window.azAggiungiFondo=azAggiungiFondo;window.azSel=azSel;window.azRinomina=azRinomina;window.azElimFondo=azElimFondo;
-  window.azVq=azVq;window.azValuta=azValuta;window.azAssegna=azAssegna;window.azIgnora=azIgnora;
+  window.azVq=azVq;window.azValuta=azValuta;window.azPortaHome=azPortaHome;window.azAssegna=azAssegna;window.azIgnora=azIgnora;
   window.azApriRiga=azApriRiga;window.azCalc=azCalc;window.azRicalcola=azRicalcola;
   window.azSalvaRiga=azSalvaRiga;window.azEliminaRiga=azEliminaRiga;window.azRicarica=azRicarica;
   disegnaHome();
