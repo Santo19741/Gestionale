@@ -192,6 +192,53 @@ window.disegnaHero=function(del,e,u){
   }
 };
 
+/* backup: include profilo, tema e vibrazione */
+function impAttuali(){return{profilo:prof(),temaModo:LS.getItem('temaModo'),tema:LS.getItem('tema'),vib:LS.getItem('vib')};}
+var oEsp=window.esporta;
+if(oEsp)window.esporta=function(){
+  var js=JSON.stringify;
+  JSON.stringify=function(o){
+    if(o&&o.app==='gestionale'&&o.versione&&!o.impostazioni)o.impostazioni=impAttuali();
+    return js.apply(JSON,arguments);
+  };
+  var r;
+  try{r=oEsp.apply(this,arguments);}catch(e){JSON.stringify=js;throw e;}
+  return Promise.resolve(r).then(function(x){JSON.stringify=js;return x;},function(e){JSON.stringify=js;throw e;});
+};
+var oImp=window.importa;
+if(oImp)window.importa=function(inp){
+  var f=inp&&inp.files&&inp.files[0],tx=f?f.text():null;
+  return Promise.resolve(oImp.apply(this,arguments)).then(function(){
+    if(!tx)return;
+    return tx.then(function(t){
+      var j=JSON.parse(t),i=j&&j.impostazioni;
+      var st=document.getElementById('bkStato');
+      if(!i||!st||st.textContent.indexOf('Backup importato')!==0)return;
+      if(i.profilo)salvaProf(i.profilo);
+      ['temaModo','tema','vib'].forEach(function(k){if(i[k]!=null)LS.setItem(k,i[k]);});
+      aggSaluti();ricalcolaTema();disegna();
+    });
+  }).catch(function(){});
+};
+
+/* guida: nuove sezioni e note */
+(function(){
+  var g=document.querySelector('#guida .guida');if(!g)return;
+  function nota(inizio,html){
+    var d=[].slice.call(g.querySelectorAll('details.gd')).filter(function(x){return x.querySelector('summary').textContent.indexOf(inizio)===0;})[0];
+    if(d)d.querySelector('div').insertAdjacentHTML('beforeend',html);
+  }
+  function sez(t,html){g.insertAdjacentHTML('beforeend','<details class="gd"><summary>'+t+'</summary><div>'+html+'</div></details>');}
+  nota('6.','<p><b>Ricerca avanzata</b>: sotto la barra di ricerca ci sono anche <b>Importo da / fino a</b> e <b>Dal giorno / Al giorno</b>. Puoi usarli da soli o insieme alla parola e alla categoria.</p>');
+  nota('9.','<p><b>Periodo a scelta</b>: sotto la categoria scegli <b>Dal giorno</b> e <b>Al giorno</b>. Con la sola prima data vedi un giorno solo; per un mese intero metti primo e ultimo giorno. Fino a 31 giorni il grafico mostra una barra per giorno, oltre per mese. <b>Tutto l\'anno</b> torna alla vista normale.</p>');
+  nota('11.','<p>Il backup comprende anche <b>nome, foto, tema e vibrazione</b> del profilo, oltre a voci, categorie, spese fisse, azioni e fondo pensione.</p>');
+  nota('12.','<p>Alla schermata di sblocco vedi il saluto con il tuo nome. Dopo l\'impronta compare il tuo \"Ti rimane\" con un\'animazione e poi si apre la Home. Se sul telefono hai attivato \"Rimuovi animazioni\", l\'effetto è ridotto.</p>');
+  sez('16. Home: riquadro verde, previsione e grafico 7 giorni','<p>In alto trovi il riquadro con il saluto, <b>Ti rimane questo mese</b>, la barra di quanto hai speso rispetto a quanto hai incassato (verde, arancione sopra l\'80%, rossa sopra il 100%) e i totali di entrate, spese e accumulo.</p><p>In fondo c\'è la <b>Previsione a fine mese</b>: spesa media al giorno per i giorni che restano, più le spese fisse ancora da pagare. È una stima, non una cifra certa, e compare solo nel mese in corso.</p><p>Il grafico <b>Spese ultimi 7 giorni</b> si trascina con il dito: verso destra vai indietro, verso sinistra torni avanti. Il titolo diventa \"Dal ... al ...\". Tocca una barra per vedere quanto hai speso quel giorno. La data di oggi è gialla.</p>');
+  sez('17. Impostazioni e profilo','<p>Dal menu apri <b>Impostazioni</b>. Nel <b>Profilo</b> scrivi il tuo nome e scegli una foto: il saluto e il riquadro della Home li usano. Nome e foto restano solo sul telefono ma sono inclusi nel backup.</p><p><b>Tema</b>: ☀️ sempre chiaro, 🕐 orario (chiaro di giorno, scuro dalle 19 alle 7), 🌙 sempre scuro. <b>Vibrazione</b>: accende o spegne il tocco leggero quando salvi una voce o sblocchi l\'app.</p>');
+  sez('18. Azioni e valuta','<p>Nella pagina <b>Investimenti e pensione</b> ogni investimento (per esempio Morgan Stanley o BlackRock) ha i suoi movimenti. Dentro ognuno scegli con i pulsanti <b>€ Euro</b> o <b>$ Dollari</b> in che valuta scrivi il <b>valore quota di oggi</b>: in dollari viene convertito con il cambio del giorno, in euro non c\'è conversione. I prezzi dentro le righe dei movimenti restano in euro.</p><p>Ogni movimento che aggiungi crea anche la voce in Home (categoria Investimenti). Per i movimenti vecchi compare il link <b>Mostra in Home i movimenti non ancora collegati</b>: attenzione, il saldo del conto scende della loro somma.</p>');
+  sez('19. Fondo pensione, TFR ed Extra','<p>La pagina del fondo pensione ha tre tipi di movimento: <b>Uscita dal conto</b> (i soldi escono dal conto e contano nelle spese del mese), <b>Extra</b> (funziona come l\'uscita dal conto ma è una voce a parte) e <b>TFR</b> (arriva dall\'azienda, non esce dal conto e non conta nelle entrate del mese né nel saldo: aumenta solo il fondo pensione).</p>');
+})();
+
 aggSaluti();
 ricalcolaTema();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)ricalcolaTema();});
