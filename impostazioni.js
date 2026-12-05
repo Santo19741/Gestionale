@@ -11,7 +11,7 @@ st.textContent='.seg3{display:flex;gap:4px;padding:4px;border-radius:14px;backgr
 '.tgl.on{background:#22c55e}.tgl.on::after{left:25px}'+
 '.qEx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.qEx label{font-size:11px;color:var(--sub);display:block}'+
 '.qEx input{width:100%;box-sizing:border-box;min-width:0;padding:8px!important;font-size:14px!important}'+
-'.pfFoto{flex:none;width:72px;height:72px;border-radius:50%;background:rgba(120,160,140,.25) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700}'+
+'.pfFoto{cursor:pointer;flex:none;width:72px;height:72px;border-radius:50%;background:rgba(120,160,140,.25) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700}'+
 '.pfBtn{padding:8px 12px;border-radius:10px;border:1px solid var(--bordo);background:transparent;color:var(--testo);font-size:13px}'+
 '#hero{position:relative}#hrAv{position:absolute;top:14px;right:14px;width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.3)}'+
 '#hrPrev{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.15)}'+
@@ -54,7 +54,7 @@ function aggSaluti(){
 
 /* pagina impostazioni */
 var sec=document.createElement('section');sec.className='pagina';sec.id='impostazioni';
-sec.innerHTML='<div class="card"><h4>Profilo</h4><div class="imRiga" style="justify-content:flex-start;gap:14px"><div class="pfFoto" id="pfFoto"></div><div style="flex:1;min-width:0"><input type="text" id="pfNome" maxlength="24" placeholder="Il tuo nome" style="width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1px solid var(--bordo);border-radius:10px;background:var(--input);color:var(--testo)"><div style="display:flex;gap:8px;margin-top:8px"><button class="pfBtn" id="pfScegli">Scegli foto</button><button class="pfBtn" id="pfTogli">Rimuovi foto</button></div></div></div><input type="file" accept="image/*" id="pfFile" hidden><div class="imSub">Nome e foto restano solo su questo telefono.</div></div>'+
+sec.innerHTML='<div class="card"><h4>Profilo</h4><div class="imRiga" style="justify-content:flex-start;gap:14px"><div class="pfFoto" id="pfFoto"></div><div style="flex:1;min-width:0"><input type="text" id="pfNome" maxlength="24" placeholder="Il tuo nome" style="width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1px solid var(--bordo);border-radius:10px;background:var(--input);color:var(--testo)"><div class="imSub" id="pfHint" style="margin-top:6px"></div><div id="pfMenu" style="display:none;gap:8px;margin-top:8px"><button class="pfBtn" id="pfMod">Modifica</button><button class="pfBtn" id="pfDel" style="color:#ff8a7a">Elimina</button><button class="pfBtn" id="pfAnn">Annulla</button></div></div></div><input type="file" accept="image/*" id="pfFile" hidden><div class="imSub">Nome e foto restano solo su questo telefono.</div></div>'+
  '<div class="card"><h4>Tema</h4><div class="seg3" id="imTema">'+
  '<button data-m="l"><b>☀️</b>Chiaro</button><button data-m="a"><b>🕐</b>Orario</button><button data-m="d"><b>🌙</b>Scuro</button></div>'+
  '<div class="imSub" id="imTemaDesc"></div></div>'+
@@ -76,7 +76,7 @@ function disegnaImp(){
   if(document.activeElement!==n)n.value=p.nome||'';
   var f=document.getElementById('pfFoto');
   f.style.backgroundImage=p.foto?'url('+p.foto+')':'';
-  f.textContent=p.foto?'':nomeU().charAt(0).toUpperCase();
+  f.textContent=p.foto?'':'📷';document.getElementById('pfHint').textContent=p.foto?'Tocca la foto per modificarla o eliminarla':'Tocca il cerchio per aggiungere una foto';if(!p.foto)pfMenu(false);
 }
 document.getElementById('imTema').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
@@ -90,8 +90,13 @@ document.getElementById('imVib').addEventListener('click',function(){
 document.getElementById('pfNome').addEventListener('input',function(){
   var p=prof();p.nome=this.value;salvaProf(p);aggSaluti();disegna();
 });
-document.getElementById('pfScegli').addEventListener('click',function(){document.getElementById('pfFile').click();});
-document.getElementById('pfTogli').addEventListener('click',function(){var p=prof();delete p.foto;salvaProf(p);disegnaImp();disegna();});
+function pfMenu(on){document.getElementById('pfMenu').style.display=on?'flex':'none';}
+document.getElementById('pfFoto').addEventListener('click',function(){
+  if(prof().foto){pfMenu(true);}else{document.getElementById('pfFile').click();}
+});
+document.getElementById('pfMod').addEventListener('click',function(){pfMenu(false);document.getElementById('pfFile').click();});
+document.getElementById('pfAnn').addEventListener('click',function(){pfMenu(false);});
+document.getElementById('pfDel').addEventListener('click',function(){var p=prof();delete p.foto;salvaProf(p);pfMenu(false);disegnaImp();disegna();});
 document.getElementById('pfFile').addEventListener('change',function(){
   var fl=this.files&&this.files[0];if(!fl)return;
   var r=new FileReader();
@@ -234,7 +239,7 @@ if(oImp)window.importa=function(inp){
   nota('11.','<p>Il backup comprende anche <b>nome, foto, tema e vibrazione</b> del profilo, oltre a voci, categorie, spese fisse, azioni e fondo pensione.</p>');
   nota('12.','<p>Alla schermata di sblocco vedi il saluto con il tuo nome. Dopo l\'impronta compare il tuo \"Ti rimane\" con un\'animazione e poi si apre la Home. Se sul telefono hai attivato \"Rimuovi animazioni\", l\'effetto è ridotto.</p>');
   sez('16. Home: riquadro verde, previsione e grafico 7 giorni','<p>In alto trovi il riquadro con il saluto, <b>Ti rimane questo mese</b>, la barra di quanto hai speso rispetto a quanto hai incassato (verde, arancione sopra l\'80%, rossa sopra il 100%) e i totali di entrate, spese e accumulo.</p><p>In fondo c\'è la <b>Previsione a fine mese</b>: spesa media al giorno per i giorni che restano, più le spese fisse ancora da pagare. È una stima, non una cifra certa, e compare solo nel mese in corso.</p><p>Il grafico <b>Spese ultimi 7 giorni</b> si trascina con il dito: verso destra vai indietro, verso sinistra torni avanti. Il titolo diventa \"Dal ... al ...\". Tocca una barra per vedere quanto hai speso quel giorno. La data di oggi è gialla.</p>');
-  sez('17. Impostazioni e profilo','<p>Dal menu apri <b>Impostazioni</b>. Nel <b>Profilo</b> scrivi il tuo nome e scegli una foto: il saluto e il riquadro della Home li usano. Nome e foto restano solo sul telefono ma sono inclusi nel backup.</p><p><b>Tema</b>: ☀️ sempre chiaro, 🕐 orario (chiaro di giorno, scuro dalle 19 alle 7), 🌙 sempre scuro. <b>Vibrazione</b>: accende o spegne il tocco leggero quando salvi una voce o sblocchi l\'app.</p>');
+  sez('17. Impostazioni e profilo','<p>Dal menu apri <b>Impostazioni</b>. Nel <b>Profilo</b> scrivi il tuo nome e scegli una foto: il saluto e il riquadro della Home li usano. Nome e foto restano solo sul telefono ma sono inclusi nel backup.</p><p>Per la foto <b>tocca il cerchio</b>: se non c\'è ancora si apre la galleria; se c\'è già puoi scegliere <b>Modifica</b> o <b>Elimina</b>.</p><p><b>Tema</b>: ☀️ sempre chiaro, 🕐 orario (chiaro di giorno, scuro dalle 19 alle 7), 🌙 sempre scuro. <b>Vibrazione</b>: accende o spegne il tocco leggero quando salvi una voce o sblocchi l\'app.</p>');
   sez('18. Azioni e valuta','<p>Nella pagina <b>Investimenti e pensione</b> ogni investimento (per esempio Morgan Stanley o BlackRock) ha i suoi movimenti. Dentro ognuno scegli con i pulsanti <b>€ Euro</b> o <b>$ Dollari</b> in che valuta scrivi il <b>valore quota di oggi</b>: in dollari viene convertito con il cambio del giorno, in euro non c\'è conversione. I prezzi dentro le righe dei movimenti restano in euro.</p><p>Ogni movimento che aggiungi crea anche la voce in Home (categoria Investimenti). Per i movimenti vecchi compare il link <b>Mostra in Home i movimenti non ancora collegati</b>: attenzione, il saldo del conto scende della loro somma.</p>');
   sez('19. Fondo pensione, TFR ed Extra','<p>La pagina del fondo pensione ha tre tipi di movimento: <b>Uscita dal conto</b> (i soldi escono dal conto e contano nelle spese del mese), <b>Extra</b> (funziona come l\'uscita dal conto ma è una voce a parte) e <b>TFR</b> (arriva dall\'azienda, non esce dal conto e non conta nelle entrate del mese né nel saldo: aumenta solo il fondo pensione).</p>');
 })();
