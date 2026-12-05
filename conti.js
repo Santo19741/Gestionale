@@ -296,6 +296,27 @@ generaGF();
 var oDis2=window.disegna;
 window.disegna=function(){var r=oDis2.apply(this,arguments);disegnaGF();return r;};
 
+/* saldo del conto come numero grande (Home e apertura) */
+function etSaldo(){return multi()?(att()==='t'?'Saldo di tutti i conti':'Saldo '+nomeC(att())):'Saldo del conto';}
+var oHr2=window.disegnaHero;
+window.disegnaHero=function(del,e,u){
+  var r=oHr2?oHr2.apply(this,arguments):undefined;
+  var big=document.getElementById('hrBig'),cs=document.getElementById('contoSaldo'),lb=document.querySelector('#hero .hr-lbl'),sub=document.getElementById('hrSub');
+  if(big&&cs){
+    big.textContent=cs.textContent;big.style.color=cs.classList.contains('neg')?'#ff8a7a':'#e8f1ed';
+    if(lb)lb.textContent=etSaldo();
+    if(sub){var o=new Date(),mm=o.getFullYear()===anno&&o.getMonth()===mese;sub.textContent='Ti rimane questo mese: '+euro(e-u)+(mm?' · oggi è il '+o.getDate():'');}
+  }
+  return r;
+};
+var oApriE=window.apriConEffetto;
+if(oApriE)window.apriConEffetto=function(){
+  var r=oApriE.apply(this,arguments);
+  var b=document.getElementById('bkSaldo'),cs=document.getElementById('contoSaldo');
+  if(b&&cs){b.textContent=cs.textContent;b.insertAdjacentHTML('beforeend','<div style="font-size:13px;font-weight:400;opacity:.7;margin-top:2px">'+esc(etSaldo())+'</div>');}
+  return r;
+};
+
 /* impostazioni: card Conti */
 var imp=document.getElementById('impostazioni');
 var cc=document.createElement('div');cc.className='card';cc.id='cnCard';
@@ -374,6 +395,12 @@ if(oImp)window.importa=function(inp){
   var d=[].slice.call(g.querySelectorAll('details.gd')).filter(function(x){return x.querySelector('summary').textContent.indexOf('11.')===0;})[0];
   if(d)d.querySelector('div').insertAdjacentHTML('beforeend','<p>Il backup salva anche i <b>conti</b> (nomi, saldi iniziali) e a quale conto appartiene ogni voce.</p>');
   g.insertAdjacentHTML('beforeend','<details class="gd"><summary>20. Più conti e giroconto</summary><div><p>In <b>Impostazioni</b> trovi la scheda <b>Conti</b>: premi <b>Aggiungi conto</b>, scegli il nome e il saldo iniziale. Finché hai un solo conto non cambia niente.</p><p>Con più conti, in Home compare una riga con <b>Tutti</b> e i nomi dei conti. Toccandone uno, Home, grafici, ricerca e Per categoria mostrano solo quel conto. Con <b>Tutti</b> vedi il totale e, accanto a ogni voce, il nome del suo conto.</p><p>Quando aggiungi una voce c\'è il campo <b>Conto</b>. Le voci che avevi prima appartengono al Principale.</p><p>Anche nelle <b>spese fisse</b> scegli il conto: la spesa si addebita sempre su quello.</p><p>Nella pagina <b>Spese fisse</b>, sotto l\'elenco, c\'è <b>Giroconti fissi</b>: per esempio ogni mese una cifra dal Principale al cointestato. Ogni volta che apri l\'app, quello del mese corrente mancante viene inserito da solo, come per le spese fisse.</p><p>Il <b>Giroconto</b> sposta soldi da un conto all\'altro: in <b>Tutti</b> non conta come entrata né come spesa. Dentro un singolo conto compare come uscita o entrata con categoria Giroconto.</p><p>Per correggere il saldo di un conto scegli il conto e tocca il riquadro del saldo: scrivi quanto c\'è davvero adesso. Un conto si elimina solo se non ha voci.</p></div></details>');
+})();
+
+(function(){
+  var g=document.querySelector('#guida .guida');if(!g)return;
+  var d=[].slice.call(g.querySelectorAll('details.gd')).filter(function(x){return x.querySelector('summary').textContent.indexOf('16.')===0;})[0];
+  if(d)d.querySelector('div').insertAdjacentHTML('beforeend','<p><b>Aggiornamento</b>: il numero grande in alto, e quello che vedi dopo lo sblocco, è il <b>saldo del conto</b> scelto (o di tutti i conti). Il \"Ti rimane questo mese\" è scritto sotto in piccolo.</p>');
 })();
 
 disegnaSel();
