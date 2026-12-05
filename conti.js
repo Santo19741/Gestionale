@@ -65,8 +65,14 @@ var oDis=window.disegna;
 window.disegna=function(){
   if(!multi()){var r=oDis.apply(this,arguments);decora();disegnaSel();return r;}
   var all=voci,b=conto.base,a=att();
-  var f=a==='t'?all.filter(function(v){return !v.giro;}):all.filter(function(v){return cid(v)===a;});
-  sw=all;voci=f;conto.base=baseDi(a,b);
+  var extra=0;
+  var f=a==='t'?all.filter(function(v){
+    if(!v.giro)return true;
+    var gf=v.chiaveFissa&&v.chiaveFissa.indexOf('gf-')===0;
+    if(gf&&v.tipo==='e'){extra+=(+v.imp||0);return false;}
+    return gf;
+  }):all.filter(function(v){return cid(v)===a;});
+  sw=all;voci=f;conto.base=baseDi(a,b)+extra;
   try{oDis.apply(this,arguments);}
   finally{voci=all;conto.base=b;sw=null;}
   decora();disegnaSel();
@@ -394,7 +400,7 @@ if(oImp)window.importa=function(inp){
   var g=document.querySelector('#guida .guida');if(!g)return;
   var d=[].slice.call(g.querySelectorAll('details.gd')).filter(function(x){return x.querySelector('summary').textContent.indexOf('11.')===0;})[0];
   if(d)d.querySelector('div').insertAdjacentHTML('beforeend','<p>Il backup salva anche i <b>conti</b> (nomi, saldi iniziali) e a quale conto appartiene ogni voce.</p>');
-  g.insertAdjacentHTML('beforeend','<details class="gd"><summary>20. Più conti e giroconto</summary><div><p>In <b>Impostazioni</b> trovi la scheda <b>Conti</b>: premi <b>Aggiungi conto</b>, scegli il nome e il saldo iniziale. Finché hai un solo conto non cambia niente.</p><p>Con più conti, in Home compare una riga con <b>Tutti</b> e i nomi dei conti. Toccandone uno, Home, grafici, ricerca e Per categoria mostrano solo quel conto. Con <b>Tutti</b> vedi il totale e, accanto a ogni voce, il nome del suo conto.</p><p>Quando aggiungi una voce c\'è il campo <b>Conto</b>. Le voci che avevi prima appartengono al Principale.</p><p>Anche nelle <b>spese fisse</b> scegli il conto: la spesa si addebita sempre su quello.</p><p>Nella pagina <b>Spese fisse</b>, sotto l\'elenco, c\'è <b>Giroconti fissi</b>: per esempio ogni mese una cifra dal Principale al cointestato. Ogni volta che apri l\'app, quello del mese corrente mancante viene inserito da solo, come per le spese fisse.</p><p>Il <b>Giroconto</b> sposta soldi da un conto all\'altro: in <b>Tutti</b> non conta come entrata né come spesa. Dentro un singolo conto compare come uscita o entrata con categoria Giroconto.</p><p>Per correggere il saldo di un conto scegli il conto e tocca il riquadro del saldo: scrivi quanto c\'è davvero adesso. Un conto si elimina solo se non ha voci.</p></div></details>');
+  g.insertAdjacentHTML('beforeend','<details class="gd"><summary>20. Più conti e giroconto</summary><div><p>In <b>Impostazioni</b> trovi la scheda <b>Conti</b>: premi <b>Aggiungi conto</b>, scegli il nome e il saldo iniziale. Finché hai un solo conto non cambia niente.</p><p>Con più conti, in Home compare una riga con <b>Tutti</b> e i nomi dei conti. Toccandone uno, Home, grafici, ricerca e Per categoria mostrano solo quel conto. Con <b>Tutti</b> vedi il totale e, accanto a ogni voce, il nome del suo conto.</p><p>Quando aggiungi una voce c\'è il campo <b>Conto</b>. Le voci che avevi prima appartengono al Principale.</p><p>Anche nelle <b>spese fisse</b> scegli il conto: la spesa si addebita sempre su quello.</p><p>Nella pagina <b>Spese fisse</b>, sotto l\'elenco, c\'è <b>Giroconti fissi</b>: per esempio ogni mese una cifra dal Principale al cointestato. Ogni volta che apri l\'app, quello del mese corrente mancante viene inserito da solo, come per le spese fisse.</p><p>Il <b>Giroconto fisso</b> si vede come <b>spesa del conto di partenza</b> (anche in Tutti), mentre il saldo totale non cambia perché i soldi restano tuoi.</p><p>Il <b>Giroconto</b> normale sposta soldi da un conto all\'altro: in <b>Tutti</b> non conta come entrata né come spesa. Dentro un singolo conto compare come uscita o entrata con categoria Giroconto.</p><p>Per correggere il saldo di un conto scegli il conto e tocca il riquadro del saldo: scrivi quanto c\'è davvero adesso. Un conto si elimina solo se non ha voci.</p></div></details>');
 })();
 
 (function(){
