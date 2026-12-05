@@ -302,19 +302,8 @@ generaGF();
 var oDis2=window.disegna;
 window.disegna=function(){var r=oDis2.apply(this,arguments);disegnaGF();return r;};
 
-/* saldo del conto come numero grande (Home e apertura) */
+/* saldo del conto nell'animazione di apertura */
 function etSaldo(){return multi()?(att()==='t'?'Saldo di tutti i conti':'Saldo '+nomeC(att())):'Saldo del conto';}
-var oHr2=window.disegnaHero;
-window.disegnaHero=function(del,e,u){
-  var r=oHr2?oHr2.apply(this,arguments):undefined;
-  var big=document.getElementById('hrBig'),cs=document.getElementById('contoSaldo'),lb=document.querySelector('#hero .hr-lbl'),sub=document.getElementById('hrSub');
-  if(big&&cs){
-    big.textContent=cs.textContent;big.style.color=cs.classList.contains('neg')?'#ff8a7a':'#e8f1ed';
-    if(lb)lb.textContent=etSaldo();
-    if(sub){var o=new Date(),mm=o.getFullYear()===anno&&o.getMonth()===mese;sub.textContent='Ti rimane questo mese: '+euro(e-u)+(mm?' · oggi è il '+o.getDate():'');}
-  }
-  return r;
-};
 var oApriE=window.apriConEffetto;
 if(oApriE)window.apriConEffetto=function(){
   var r=oApriE.apply(this,arguments);
@@ -406,7 +395,7 @@ if(oImp)window.importa=function(inp){
 (function(){
   var g=document.querySelector('#guida .guida');if(!g)return;
   var d=[].slice.call(g.querySelectorAll('details.gd')).filter(function(x){return x.querySelector('summary').textContent.indexOf('16.')===0;})[0];
-  if(d)d.querySelector('div').insertAdjacentHTML('beforeend','<p><b>Aggiornamento</b>: il numero grande in alto, e quello che vedi dopo lo sblocco, è il <b>saldo del conto</b> scelto (o di tutti i conti). Il \"Ti rimane questo mese\" è scritto sotto in piccolo.</p>');
+  if(d)d.querySelector('div').insertAdjacentHTML('beforeend','<p><b>Aggiornamento</b>: nell\'animazione dopo lo sblocco vedi il <b>saldo del conto</b> scelto (o di tutti i conti). Nella Home il numero grande resta \"Ti rimane questo mese\".</p>');
 })();
 
 disegnaSel();
