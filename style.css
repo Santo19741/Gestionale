@@ -165,3 +165,14 @@ svg text{fill:var(--sub)}
 .rft{display:flex;justify-content:space-between;gap:8px;font-size:14px}
 .rfbar{height:8px;background:var(--bordo);border-radius:6px;margin-top:5px;overflow:hidden}
 .rfbar i{display:block;height:100%;background:var(--accento);border-radius:6px}
+
+/* apertura dopo lo sblocco */
+.blocco .lk{transition:filter .3s}
+.blocco.apre{pointer-events:none;animation:bloccoVia .55s cubic-bezier(.65,0,.35,1) .45s forwards}
+.blocco.apre .lk{animation:lkSblocca .5s ease forwards;filter:drop-shadow(0 0 22px #22c55e)}
+.blocco.apre>:not(.lk){opacity:0;transition:opacity .25s}
+@keyframes lkSblocca{0%{transform:scale(1) rotate(0)}35%{transform:scale(1.35) rotate(-12deg)}100%{transform:scale(1.15) rotate(0)}}
+@keyframes bloccoVia{from{clip-path:circle(150% at 50% 45%);opacity:1}to{clip-path:circle(0% at 50% 45%);opacity:.9}}
+.entra{animation:cardEntra .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes cardEntra{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.blocco.apre,.blocco.apre .lk,.entra{animation:none}}

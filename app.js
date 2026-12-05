@@ -604,12 +604,28 @@ async function sbloccaWebAuthn(){
   const cred=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(id),transports:['internal']}],userVerification:'required',timeout:60000}});
   return !!cred;
 }
+function cascata(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  let i=0;
+  document.querySelectorAll('.pagina.on > *').forEach(c=>{
+    if(!c.offsetParent||i>11)return;
+    c.style.setProperty('--i',i++);
+    c.classList.remove('entra');void c.offsetWidth;c.classList.add('entra');
+    setTimeout(()=>c.classList.remove('entra'),1800);
+  });
+}
+function apriConEffetto(){
+  const b=document.getElementById('blocco'),lk=b.querySelector('.lk');
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches){b.classList.remove('on');return;}
+  lk.textContent='🔓';b.classList.add('apre');
+  setTimeout(()=>{b.classList.remove('on','apre');lk.textContent='🔒';cascata();},1050);
+}
 async function sblocca(){
   const err=document.getElementById('bloccoErr');
   err.textContent='';
   try{
     const ok=await sbloccaWebAuthn();
-    if(ok){document.getElementById('blocco').classList.remove('on');}
+    if(ok)apriConEffetto();
   }catch(e){err.textContent='Sblocco non riuscito, riprova';}
 }
 function aggiornaBloccoUI(){
@@ -1166,7 +1182,7 @@ function disegna(){
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
 applicaFisse();
 aggiornaBloccoUI();
-if(localStorage.getItem('credBlocco')){document.getElementById('blocco').classList.add('on');sblocca();}
+if(localStorage.getItem('credBlocco')){document.getElementById('blocco').classList.add('on');sblocca();}else{setTimeout(cascata,50);}
 document.addEventListener('click',ev=>{
   if(!ev.target.closest('.menu')&&!ev.target.closest('.burger'))document.getElementById('menu').classList.remove('on');
 });
