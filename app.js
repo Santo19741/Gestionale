@@ -1120,6 +1120,35 @@ function barre(){
   box.innerHTML=s;
 }
 
+/* RIQUADRO PRINCIPALE HOME */
+function disegnaHero(del,e,u){
+  const g=document.getElementById('hero');if(!g)return;
+  const h=new Date().getHours();
+  document.getElementById('hrHi').textContent=(h<5?'Buonanotte':h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera')+' Andrea';
+  const r=e-u;
+  const big=document.getElementById('hrBig');big.textContent=euro(r);big.style.color=r<0?'#ff8a7a':'#e8f1ed';
+  const acc=del.filter(v=>v.tipo==='a').reduce((s,v)=>s+(+v.imp||0),0);
+  document.getElementById('hrE').textContent=euro(e);
+  document.getElementById('hrU').textContent=euro(u);
+  document.getElementById('hrA').textContent=euro(acc);
+  const p=e>0?Math.round(u/e*100):(u>0?100:0);
+  const b=document.getElementById('hrBarra');
+  b.className=p>100?'over':(p>=80?'alto':'');
+  requestAnimationFrame(()=>{b.style.width=Math.min(p,100)+'%';});
+  document.getElementById('hrBarl').textContent=e>0?'Hai speso il '+p+'% di quello che hai incassato':(u>0?'Spese senza entrate in questo mese':'Nessun movimento in questo mese');
+  const oggi=new Date(),mm=oggi.getFullYear()===anno&&oggi.getMonth()===mese;
+  document.getElementById('hrSub').textContent=mm?('Oggi è il '+oggi.getDate()+' del mese'):'';
+  const giorni=[],tot=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    giorni.push(k);
+    tot.push(voci.filter(v=>v.data===k&&(v.tipo==='u'||v.tipo==='a')).reduce((s,v)=>s+(+v.imp||0),0));
+  }
+  const mx=Math.max(1,...tot);
+  document.getElementById('hrSp').innerHTML=tot.map((t,i)=>'<i class="'+(i===6?'oggi':'')+'" style="height:'+Math.max(6,Math.round(t/mx*100))+'%;animation-delay:'+(i*60)+'ms" title="'+euro(t)+'"></i>').join('');
+}
+
 /* DISEGNO PAGINA */
 function disegna(){
   disegnaConto();
@@ -1146,6 +1175,7 @@ function disegna(){
     document.getElementById('totE').textContent=euro(e);
     document.getElementById('totU').textContent='-'+euro(u);
     document.getElementById('saldo').textContent=euro(e-u);
+    disegnaHero(del,e,u);
     disegnaAvvisoBk();
     disegnaConto();
     disegnaAccu();
