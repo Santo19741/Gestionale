@@ -72,6 +72,10 @@ window.disegna=function(){
   decora();disegnaSel();
 };
 function decora(){
+  if(multi())[].forEach.call(document.querySelectorAll('.fissa[data-i]'),function(r){
+    var fs=r.querySelector('.fs');if(!fs||fs.querySelector('.cnTag'))return;
+    var f=fisse[+r.getAttribute('data-i')];if(f)fs.insertAdjacentHTML('beforeend','<span class="cnTag">'+esc(nomeC(f.conto||'c1'))+'</span>');
+  });
   if(!multi()||att()!=='t')return;
   [].forEach.call(document.querySelectorAll('.riga[onclick^="mostra("]'),function(r){
     if(r.querySelector('.cnTag'))return;
@@ -124,6 +128,56 @@ window.salva=function(){
   }
   return r;
 };
+
+/* spese fisse: scelta del conto */
+var fxi=document.getElementById('fxImp');
+var fbox=document.createElement('div');fbox.id='fxContoBox';fbox.style.display='none';
+fbox.innerHTML='<label>Conto</label><select id="fxConto"></select>';
+if(fxi){var fl=fxi.previousElementSibling;fxi.parentNode.insertBefore(fbox,fl&&fl.tagName==='LABEL'?fl:fxi);}
+var oApF=window.apriFissa;
+if(oApF)window.apriFissa=function(i){
+  var r=oApF.apply(this,arguments);
+  fbox.style.display=multi()?'block':'none';
+  var s=document.getElementById('fxConto');riempiConti(s);
+  var f=(typeof i==='number')?fisse[i]:null;
+  s.value=f?(f.conto||'c1'):(att()==='t'?'c1':att());
+  return r;
+};
+var pendC=null;
+var oSalvaF=window.salvaFissa;
+if(oSalvaF)window.salvaFissa=function(){
+  var s=document.getElementById('fxConto');
+  pendC=(s&&multi()&&s.value)?s.value:null;
+  try{return oSalvaF.apply(this,arguments);}finally{pendC=null;}
+};
+var oSalvaFi=window.salvaFisse;
+if(oSalvaFi)window.salvaFisse=function(){
+  if(pendC){
+    var f=(typeof fissaIdx!=='undefined'&&fissaIdx>=0)?fisse[fissaIdx]:fisse[fisse.length-1];
+    if(f)f.conto=pendC;
+  }
+  return oSalvaFi.apply(this,arguments);
+};
+function assegnaFisse(){
+  var n=new Date(),pref=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'),mod=false;
+  voci.forEach(function(v){
+    if(!v.chiaveFissa||v.conto||v.data.slice(0,7)!==pref)return;
+    var id=v.chiaveFissa.split('-')[1];
+    var f=fisse.filter(function(x){return String(x.id)===id;})[0];
+    if(f&&f.conto&&f.conto!=='c1'){v.conto=f.conto;mod=true;}
+  });
+  if(mod)oSalvaTutto();
+}
+var oApplF=window.applicaFisse;
+if(oApplF)window.applicaFisse=function(){var r=oApplF.apply(this,arguments);assegnaFisse();return r;};
+var oHr=window.disegnaHero;
+if(oHr)window.disegnaHero=function(){
+  var a=att();
+  if(!multi()||a==='t')return oHr.apply(this,arguments);
+  var all=fisse;fisse=all.filter(function(f){return (f.conto||'c1')===a;});
+  try{return oHr.apply(this,arguments);}finally{fisse=all;}
+};
+assegnaFisse();
 
 /* giroconto */
 var og=document.createElement('div');og.className='overlay';og.id='ovGiro';
@@ -235,7 +289,7 @@ if(oImp)window.importa=function(inp){
   var g=document.querySelector('#guida .guida');if(!g)return;
   var d=[].slice.call(g.querySelectorAll('details.gd')).filter(function(x){return x.querySelector('summary').textContent.indexOf('11.')===0;})[0];
   if(d)d.querySelector('div').insertAdjacentHTML('beforeend','<p>Il backup salva anche i <b>conti</b> (nomi, saldi iniziali) e a quale conto appartiene ogni voce.</p>');
-  g.insertAdjacentHTML('beforeend','<details class="gd"><summary>20. Più conti e giroconto</summary><div><p>In <b>Impostazioni</b> trovi la scheda <b>Conti</b>: premi <b>Aggiungi conto</b>, scegli il nome e il saldo iniziale. Finché hai un solo conto non cambia niente.</p><p>Con più conti, in Home compare una riga con <b>Tutti</b> e i nomi dei conti. Toccandone uno, Home, grafici, ricerca e Per categoria mostrano solo quel conto. Con <b>Tutti</b> vedi il totale e, accanto a ogni voce, il nome del suo conto.</p><p>Quando aggiungi una voce c\'è il campo <b>Conto</b>. Le voci che avevi prima appartengono al Principale.</p><p>Il <b>Giroconto</b> sposta soldi da un conto all\'altro: in <b>Tutti</b> non conta come entrata né come spesa. Dentro un singolo conto compare come uscita o entrata con categoria Giroconto.</p><p>Per cambiare il saldo iniziale scegli il conto e tocca il riquadro del saldo. Un conto si elimina solo se non ha voci.</p></div></details>');
+  g.insertAdjacentHTML('beforeend','<details class="gd"><summary>20. Più conti e giroconto</summary><div><p>In <b>Impostazioni</b> trovi la scheda <b>Conti</b>: premi <b>Aggiungi conto</b>, scegli il nome e il saldo iniziale. Finché hai un solo conto non cambia niente.</p><p>Con più conti, in Home compare una riga con <b>Tutti</b> e i nomi dei conti. Toccandone uno, Home, grafici, ricerca e Per categoria mostrano solo quel conto. Con <b>Tutti</b> vedi il totale e, accanto a ogni voce, il nome del suo conto.</p><p>Quando aggiungi una voce c\'è il campo <b>Conto</b>. Le voci che avevi prima appartengono al Principale.</p><p>Anche nelle <b>spese fisse</b> scegli il conto: la spesa si addebita sempre su quello.</p><p>Il <b>Giroconto</b> sposta soldi da un conto all\'altro: in <b>Tutti</b> non conta come entrata né come spesa. Dentro un singolo conto compare come uscita o entrata con categoria Giroconto.</p><p>Per cambiare il saldo iniziale scegli il conto e tocca il riquadro del saldo. Un conto si elimina solo se non ha voci.</p></div></details>');
 })();
 
 disegnaSel();
