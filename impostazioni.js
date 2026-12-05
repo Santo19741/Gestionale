@@ -244,6 +244,7 @@ if(oImp)window.importa=function(inp){
   sez('19. Fondo pensione, TFR ed Extra','<p>La pagina del fondo pensione ha tre tipi di movimento: <b>Uscita dal conto</b> (i soldi escono dal conto e contano nelle spese del mese), <b>Extra</b> (funziona come l\'uscita dal conto ma è una voce a parte) e <b>TFR</b> (arriva dall\'azienda, non esce dal conto e non conta nelle entrate del mese né nel saldo: aumenta solo il fondo pensione).</p>');
 })();
 
+var sc=document.createElement('script');sc.src='conti.js?v=1';document.body.appendChild(sc);
 aggSaluti();
 ricalcolaTema();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)ricalcolaTema();});
