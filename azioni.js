@@ -44,7 +44,7 @@ function carica(){
   }
   fondi=f;
   fondi.forEach(function(x){if(!Array.isArray(x.righe))x.righe=[];if(!x.breve)x.breve=breveAuto(x.nome);
-    if(x.vq>0&&!(x.vqUsd>0)){x.vqUsd=x.vq;x.vq=null;}});
+    if(!x.valuta)x.valuta=(x.vqUsd>0)?'USD':'EUR';});
   if(!Array.isArray(v)){
     v=voci.filter(function(x){return (x.tipo==='u'||x.tipo==='a')&&x.cat===accu.inv.nome;}).map(function(x){return x.id;});
   }
@@ -120,7 +120,7 @@ function stat(f){
   });
   s.vers=r2(s.vers);s.versC=r2(s.versC);s.comm=r2(s.comm);
   var cb=cambioR();
-  if(f.vqUsd>0&&cb>0){s.vq=f.vqUsd/cb;s.vqData=f.vqData||'';s.usd=f.vqUsd;}
+  if(f.valuta==='USD'&&f.vqUsd>0&&cb>0){s.vq=f.vqUsd/cb;s.vqData=f.vqData||'';s.usd=f.vqUsd;}
   else if(f.vq>0){s.vq=f.vq;s.vqData=f.vqData||'';}
   else if(ult){s.vq=ult.vq;s.vqData=ult.data;}
   if(s.vq>0&&s.quote>0){
@@ -191,11 +191,14 @@ function disegnaAz(){
       (s.vq>0?'<br>valore quota <b>'+(s.usd>0?'$ '+fmtN(s.usd,2)+' ≈ ':'')+fmtN(s.vq,2)+' €</b>'+(s.vqData?' del '+dataBreve(s.vqData):''):'')+
       (s.perc!=null?' · <b style="color:'+colG(s.guad)+'">'+perc(s.perc)+'</b>':'')+
       (s.incompl?'<br><span style="color:var(--rosso)">'+s.incompl+(s.incompl===1?' movimento da completare':' movimenti da completare')+'</span>':'')+'</div>';
-    var cbI=cambioGet();
-    var vq='<div class="azp"><span>Valore quota oggi ($)</span><input type="text" inputmode="decimal" id="azq'+f.id+'" value="'+(f.vqUsd>0?inpVal(f.vqUsd):'')+'" placeholder="es. 141,52">'+
+    var usd=f.valuta==='USD',cbI=cambioGet();
+    var chipV='<div class="azp"><span>Valuta del valore quota</span></div><div class="azb" style="margin:0 0 6px"><button class="'+(usd?'no':'')+'" onclick="azValuta('+f.id+',\'EUR\')">\u20ac Euro</button><button class="'+(usd?'':'no')+'" onclick="azValuta('+f.id+',\'USD\')">$ Dollari</button></div>';
+    var vq=chipV+'<div class="azp"><span>Valore quota oggi ('+(usd?'$':'\u20ac')+')</span><input type="text" inputmode="decimal" id="azq'+f.id+'" value="'+(usd?(f.vqUsd>0?inpVal(f.vqUsd):''):(f.vq>0?inpVal(f.vq):''))+'" placeholder="es. 141,52">'+
       '<button onclick="azVq('+f.id+')">Salva</button></div>'+
-      '<div class="azn" style="text-align:center">'+(f.vq>0&&!(f.vqUsd>0)?'valore quota in euro: <b>'+fmtN(f.vq,2)+' €</b> · ':'')+
-      (cbI?'cambio 1 € = '+fmtN(cbI.r,4)+' $ ('+dataBreve(cbI.data)+(cbI.auto?', automatico':', a mano')+')':'cambio non disponibile')+' · <a href="#" onclick="azCambio();return false">cambia</a></div>';
+      '<div class="azn" style="text-align:center">'+
+      (usd&&!(f.vqUsd>0)&&s.vq>0?'uso il valore dell\'ultimo movimento ('+fmtN(s.vq,2)+' \u20ac): scrivi sopra quello di oggi in $ \u00b7 ':'')+
+      (!usd&&!(f.vq>0)&&s.vq>0?'uso il valore dell\'ultimo movimento ('+fmtN(s.vq,2)+' \u20ac): scrivi sopra quello di oggi \u00b7 ':'')+
+      (usd?(cbI?'cambio 1 \u20ac = '+fmtN(cbI.r,4)+' $ ('+dataBreve(cbI.data)+(cbI.auto?', automatico':', a mano')+')':'cambio non disponibile')+' \u00b7 <a href="#" onclick="azCambio();return false">cambia</a>':'')+'</div>';
     var righe=rr.map(function(r){
       var mid=(r.nq!=null&&r.vq!=null)?fmtN(r.nq,3)+' q. a '+fmtN(r.vq,2)+' €':'<span style="color:var(--rosso)">da completare</span>';
       return '<div class="riga u" onclick="azApriRiga('+f.id+','+r.id+')"><span>'+dataBreve(r.data)+'</span><span>'+mid+
@@ -215,7 +218,7 @@ function disegnaHome(){
   var n=daAssegnare().length;
   if(!n){w.style.display='none';w.innerHTML='';return;}
   w.style.display='block';
-  w.innerHTML='<div class="avviso" onclick="vai(\'azioni\')" style="display:block">'+n+(n===1?' investimento da assegnare':' investimenti da assegnare')+' · tocca qui</div>';
+  w.innerHTML='<div class="avviso" onclick="vai(\'azioni\')" style="display:block">'+n+(n===1?' investimento da assegnare':' investimenti da assegnare')+' \u00b7 tocca qui</div>';
 }
 
 /* investimenti */
@@ -234,7 +237,7 @@ function chiediBreve(def){
 function azAggiungiFondo(){
   var n=chiediNome('');
   if(!n)return;
-  var f={id:nid(),nome:n,breve:chiediBreve(breveAuto(n)),vq:null,vqData:'',righe:[]};
+  var f={id:nid(),nome:n,breve:chiediBreve(breveAuto(n)),valuta:'EUR',vq:null,vqData:'',righe:[]};
   fondi.push(f);
   sel=String(f.id);localStorage.setItem('azioniSel',sel);
   salva();disegna();
@@ -255,10 +258,21 @@ function azElimFondo(id){
 function azVq(id){
   var f=trova(id),el=$('azq'+id);
   if(!f||!el)return;
-  var v=num(el.value);
-  if(el.value.trim()===''){f.vq=null;f.vqData='';}
-  else if(v>0){f.vq=v;f.vqData=oggiIso();}
-  else{alert('Scrivi un valore quota valido, in euro');return;}
+  var v=num(el.value),usd=f.valuta==='USD';
+  if(el.value.trim()===''){f.vq=null;f.vqUsd=null;f.vqData='';}
+  else if(v>0){
+    if(usd){
+      if(!(cambioR()>0)){alert('Il cambio non \u00e8 disponibile. Tocca "cambia" sotto e scrivi quanti dollari valgono 1 euro.');return;}
+      f.vqUsd=v;
+    }else f.vq=v;
+    f.vqData=oggiIso();
+  }
+  else{alert('Scrivi un valore quota valido, in '+(usd?'dollari':'euro'));return;}
+  salva();disegna();
+}
+function azValuta(id,v){
+  var f=trova(id);if(!f)return;
+  f.valuta=v==='USD'?'USD':'EUR';
   salva();disegna();
 }
 
@@ -270,7 +284,7 @@ function azAssegna(vid){
   if(sel.value==='new'){
     var n=chiediNome('');
     if(!n)return;
-    f={id:nid(),nome:n,breve:chiediBreve(breveAuto(n)),vq:null,vqData:'',righe:[]};
+    f={id:nid(),nome:n,breve:chiediBreve(breveAuto(n)),valuta:'EUR',vq:null,vqData:'',righe:[]};
     fondi.push(f);
   }else f=trova(+sel.value);
   if(!f)return;
@@ -404,7 +418,7 @@ var GUIDA='<details class="gd"><summary>16. Azioni 📈</summary><div>'+
 '<p>Nel menu <b>Azioni</b> in alto trovi i riquadri: <b>Totale</b> (tutto insieme) e uno per ogni investimento, con un nome breve. Tocca un riquadro per vedere solo quell\'investimento. Con il riquadro <b>+</b> ne crei altri: scrivi il nome intero e poi un nome breve. Puoi averne quanti vuoi.</p>'+
 '<p>Dentro un investimento tocca <b>+ Aggiungi movimento</b> e scrivi data, versamento, commissioni, valore quota e numero quote. Il netto e le quote si calcolano da soli, ma puoi correggerli. Per modificare un movimento, toccalo.</p>'+
 '<p>Quando inserisci una spesa, anche fissa, nella categoria Investimenti, compare in alto in Azioni: scegli a quale investimento appartiene e poi completi i dati mancanti. Non cambia i totali del gestionale.</p>'+
-'<p>Il valore si calcola con il valore quota dell\'ultimo movimento, oppure con quello che scrivi in <b>Valore quota oggi</b>. Nella Home trovi la somma di tutti i riquadri.</p>'+
+'<p>Il valore si calcola con il valore quota dell\'ultimo movimento, oppure con quello che scrivi in <b>Valore quota oggi</b>, in dollari: l\'app lo converte in euro col cambio del giorno (si aggiorna da solo quando sei online, oppure lo scrivi tu con <b>cambia</b>). La somma di tutti gli investimenti sta in alto nella pagina Azioni.</p>'+
 '</div></details>';
 
 function init(){
@@ -437,7 +451,7 @@ function init(){
   window.azCambio=azCambio;cambioAggiorna();
   if(typeof window.disegna==='function')window.disegna();
   window.azAggiungiFondo=azAggiungiFondo;window.azSel=azSel;window.azRinomina=azRinomina;window.azElimFondo=azElimFondo;
-  window.azVq=azVq;window.azAssegna=azAssegna;window.azIgnora=azIgnora;
+  window.azVq=azVq;window.azValuta=azValuta;window.azAssegna=azAssegna;window.azIgnora=azIgnora;
   window.azApriRiga=azApriRiga;window.azCalc=azCalc;window.azRicalcola=azRicalcola;
   window.azSalvaRiga=azSalvaRiga;window.azEliminaRiga=azEliminaRiga;window.azRicarica=azRicarica;
   disegnaHome();
