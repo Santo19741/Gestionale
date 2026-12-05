@@ -1,8 +1,8 @@
-const CACHE = 'gestionale-v6';
-const FILE = ['./', './index.html', './style.css', './app.js', './azioni.js', './riepilogo.js', './pensione.js', './manifest.json', './icona.png'];
+const CACHE = 'gestionale-v7';
+const FILE = ['./', './index.html', './style.css?v=7', './app.js?v=7', './azioni.js?v=7', './riepilogo.js?v=7', './pensione.js?v=7', './manifest.json', './icona.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILE)));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILE.map(u => new Request(u, {cache: 'reload'})))));
   self.skipWaiting();
 });
 
@@ -17,6 +17,6 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   e.respondWith(
-    fetch(e.request).catch(() => caches.match(e.request))
+    fetch(new Request(e.request, {cache: 'reload'})).catch(() => caches.match(e.request))
   );
 });
