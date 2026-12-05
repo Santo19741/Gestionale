@@ -109,11 +109,21 @@ svg text{fill:var(--sub)}
 .fissa button{border:0;border-radius:8px;padding:6px 10px;font-size:13px}
 .fissa .ren{background:var(--bordo);color:var(--testo)}.fissa .rm{background:var(--rosso);color:#fff}
 .btnpieno{display:block;width:calc(100% - 24px);margin:6px 12px 16px;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2))}
-.blocco{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;text-align:center;background:linear-gradient(160deg,#060d0b,#0f2a22);color:#e8f1ed}
+.blocco{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center;background:radial-gradient(circle at 50% 38%,#14463a 0,#0c211b 45%,#060d0b 100%);color:#e8f1ed}
 .blocco.on{display:flex}
-.blocco .lk{font-size:64px}
-.blocco button{border:0;border-radius:12px;padding:14px 26px;font-size:17px;font-weight:600;color:#fff;background:linear-gradient(135deg,#22c55e,#14634f)}
+.bk-box{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:26px}
+.bk-ic{position:relative;width:112px;height:112px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.35);margin-bottom:14px;animation:bkResp 3s ease-in-out infinite}
+.bk-r{position:absolute;inset:0;border-radius:50%;border:2px solid #22c55e;opacity:0;pointer-events:none}
+.bk-r1{animation:bkOnda 3s ease-out infinite}.bk-r2{animation:bkOnda 3s ease-out 1s infinite}.bk-r3{animation:bkOnda 3s ease-out 2s infinite}
+@keyframes bkOnda{0%{opacity:.55;transform:scale(1)}100%{opacity:0;transform:scale(2.1)}}
+@keyframes bkResp{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.bk-nome{font-size:30px;font-weight:700;letter-spacing:.5px}
+.bk-sub{font-size:16px;color:#9fd8c3}
+.bk-saldo{font-size:34px;font-weight:700;min-height:42px;opacity:0}
 .blocco .err{color:#ff5a4a;min-height:20px;font-size:14px}
+.bk-btn{border:0;border-radius:16px;padding:16px 34px;font-size:17px;font-weight:600;color:#fff;background:linear-gradient(135deg,#22c55e,#14634f);box-shadow:0 8px 24px rgba(34,197,94,.25)}
+.bk-btn:active{transform:scale(.97)}
+.bk-nota{font-size:12px;color:#7aa898}
 .interr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
 .bk{padding:6px 12px 40px}
 .bkbtn{display:block;width:100%;border:0;border-radius:14px;padding:18px;font-size:18px;font-weight:600;margin:10px 0;color:#fff;box-shadow:var(--ombra)}
@@ -167,12 +177,14 @@ svg text{fill:var(--sub)}
 .rfbar i{display:block;height:100%;background:var(--accento);border-radius:6px}
 
 /* apertura dopo lo sblocco */
-.blocco .lk{transition:filter .3s}
-.blocco.apre{pointer-events:none;animation:bloccoVia .55s cubic-bezier(.65,0,.35,1) .45s forwards}
-.blocco.apre .lk{animation:lkSblocca .5s ease forwards;filter:drop-shadow(0 0 22px #22c55e)}
-.blocco.apre>:not(.lk){opacity:0;transition:opacity .25s}
-@keyframes lkSblocca{0%{transform:scale(1) rotate(0)}35%{transform:scale(1.35) rotate(-12deg)}100%{transform:scale(1.15) rotate(0)}}
-@keyframes bloccoVia{from{clip-path:circle(150% at 50% 45%);opacity:1}to{clip-path:circle(0% at 50% 45%);opacity:.9}}
+.blocco.apre{pointer-events:none;animation:bloccoVia .6s cubic-bezier(.65,0,.35,1) 1.5s forwards}
+.blocco.apre .bk-ic{animation:bkSb .7s ease forwards}
+.blocco.apre .bk-r{animation:bkOnda .9s ease-out forwards}.blocco.apre .bk-r2{animation-delay:.2s}.blocco.apre .bk-r3{animation-delay:.4s}
+.blocco.apre .bk-btn,.blocco.apre .bk-nota,.blocco.apre .err{opacity:0;transition:opacity .25s}
+.blocco.apre .bk-saldo{animation:bkIn .6s ease .5s forwards}
+@keyframes bkSb{0%{transform:scale(1)}40%{transform:scale(1.2);background:rgba(34,197,94,.35)}100%{transform:scale(1);background:rgba(34,197,94,.2)}}
+@keyframes bkIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes bloccoVia{from{clip-path:circle(150% at 50% 40%)}to{clip-path:circle(0% at 50% 40%)}}
 .entra{animation:cardEntra .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
 @keyframes cardEntra{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.blocco.apre,.blocco.apre .lk,.entra{animation:none}}
+@media (prefers-reduced-motion:reduce){.blocco.apre,.blocco.apre .bk-ic,.blocco.apre .bk-saldo,.bk-ic,.bk-r,.entra{animation:none}}

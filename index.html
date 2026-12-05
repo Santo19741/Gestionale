@@ -41,11 +41,18 @@
 </head>
 <body>
 <div class="blocco" id="blocco">
-  <div class="lk">🔒</div>
-  <div style="font-size:20px;font-weight:700">Gestionale bloccato</div>
+  <div class="bk-box">
+    <div class="bk-ic" id="bkIc"><span class="bk-r bk-r1"></span><span class="bk-r bk-r2"></span><span class="bk-r bk-r3"></span>
+      <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"><path d="M14 26a18 18 0 0 1 36 0"/><path d="M20 32a12 12 0 0 1 24 0c0 8 1 14 4 20"/><path d="M26 34a6 6 0 0 1 12 0c0 8 2 15 5 21"/><path d="M32 36c0 8 1 14 3 20"/><path d="M20 42c0 5-1 9-3 12"/></svg></div>
+    <div class="bk-nome">Gestionale</div>
+    <div class="bk-sub" id="bkSub">Bentornato Andrea</div>
+    <div class="bk-saldo" id="bkSaldo"></div>
+  </div>
   <div class="err" id="bloccoErr"></div>
-  <button onclick="sblocca()">Sblocca con impronta o PIN</button>
+  <button class="bk-btn" onclick="sblocca()">Tocca per sbloccare</button>
+  <div class="bk-nota">Impronta o PIN del telefono</div>
 </div>
+
 <header>
   <button class="burger" onclick="toggleMenu()">☰</button>
   <div id="titolo">Home</div>

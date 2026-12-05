@@ -604,6 +604,10 @@ async function sbloccaWebAuthn(){
   const cred=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(id),transports:['internal']}],userVerification:'required',timeout:60000}});
   return !!cred;
 }
+function bkSaluto(){
+  const h=new Date().getHours(),e=document.getElementById('bkSub');
+  if(e)e.textContent=(h<5?'Buonanotte':h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera')+' Andrea';
+}
 function cascata(){
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   let i=0;
@@ -615,10 +619,12 @@ function cascata(){
   });
 }
 function apriConEffetto(){
-  const b=document.getElementById('blocco'),lk=b.querySelector('.lk');
+  const b=document.getElementById('blocco');
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches){b.classList.remove('on');return;}
-  lk.textContent='🔓';b.classList.add('apre');
-  setTimeout(()=>{b.classList.remove('on','apre');lk.textContent='🔒';cascata();},1050);
+  const s=document.getElementById('saldo');
+  document.getElementById('bkSaldo').textContent=s?s.textContent:'';
+  b.classList.add('apre');
+  setTimeout(()=>{b.classList.remove('on','apre');cascata();},2150);
 }
 async function sblocca(){
   const err=document.getElementById('bloccoErr');
@@ -1182,6 +1188,7 @@ function disegna(){
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
 applicaFisse();
 aggiornaBloccoUI();
+bkSaluto();
 if(localStorage.getItem('credBlocco')){document.getElementById('blocco').classList.add('on');sblocca();}else{setTimeout(cascata,50);}
 document.addEventListener('click',ev=>{
   if(!ev.target.closest('.menu')&&!ev.target.closest('.burger'))document.getElementById('menu').classList.remove('on');
