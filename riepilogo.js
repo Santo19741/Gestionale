@@ -200,3 +200,6 @@ window.disegnaPerCat=function(){
   }).join(''):'<div class="vuoto">Nessuna voce in questo periodo</div>';
 };
 })();
+
+/* carica impostazioni.js (tema, vibrazione, ricerca avanzata, previsione di fine mese) */
+(function(){var s=document.createElement('script');s.src='impostazioni.js?v=9';document.body.appendChild(s);})();
