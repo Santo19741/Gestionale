@@ -129,3 +129,65 @@ window.disegnaHero=function(del,e,u){
   disegnaSette(true);
 };
 })();
+
+/* PER CATEGORIA: scelta del periodo (mese inizio, mese fine, anche un solo mese) */
+(function(){
+function ctrl(){
+  if(document.getElementById('pcDa'))return;
+  var sel=document.getElementById('pcSel');if(!sel)return;
+  var card=sel.parentNode,d=document.createElement('div');
+  d.className='card';d.id='pcRange';
+  d.innerHTML='<div style="font-size:13px;margin-bottom:6px">Periodo da confrontare (lascia vuoto per tutto l\'anno)</div>'+
+   '<div style="display:flex;gap:8px;align-items:center"><div style="flex:1;min-width:0"><small>Da mese</small><input type="month" id="pcDa" onchange="disegna()" style="width:100%;min-width:0;box-sizing:border-box;padding:8px;font-size:15px;border:1px solid var(--bordo);border-radius:10px;background:var(--input);color:var(--testo)"></div>'+
+   '<div style="flex:1;min-width:0"><small>A mese</small><input type="month" id="pcA" onchange="disegna()" style="width:100%;min-width:0;box-sizing:border-box;padding:8px;font-size:15px;border:1px solid var(--bordo);border-radius:10px;background:var(--input);color:var(--testo)"></div></div>'+
+   '<button id="pcReset" onclick="document.getElementById(\'pcDa\').value=\'\';document.getElementById(\'pcA\').value=\'\';disegna()" style="margin-top:8px;padding:8px 12px;border-radius:10px;border:1px solid var(--bordo);background:transparent;color:var(--testo)">Tutto l\'anno</button>';
+  card.insertAdjacentElement('afterend',d);
+}
+window.disegnaPerCat=function(){
+  ctrl();
+  var sel=document.getElementById('pcSel'),att=sel.value,nomi=nomiCat();
+  sel.innerHTML=nomi.map(function(n){return opzCat(n,1);}).join('');
+  if(nomi.includes(att))sel.value=att;
+  var cat=sel.value;
+  var da=document.getElementById('pcDa').value,a=document.getElementById('pcA').value;
+  if(da&&!a)a=da;if(!da&&a)da=a;
+  if(da&&a&&da>a){var t=da;da=a;a=t;}
+  var on=!!da,mesi=[],y,m;
+  if(on){
+    y=+da.slice(0,4);m=+da.slice(5,7);
+    var ye=+a.slice(0,4),me=+a.slice(5,7);
+    while((y<ye||(y===ye&&m<=me))&&mesi.length<60){mesi.push(y+'-'+String(m).padStart(2,'0'));m++;if(m>12){m=1;y++;}}
+  }else{
+    for(m=1;m<=12;m++)mesi.push(anno+'-'+String(m).padStart(2,'0'));
+  }
+  var nm=function(k){return new Date(+k.slice(0,4),+k.slice(5,7)-1,1);};
+  var lab=function(k){return nm(k).toLocaleDateString('it-IT',{month:'short',year:'2-digit'});};
+  document.getElementById('pcAnno').textContent=on?(mesi.length===1?lab(mesi[0]):lab(mesi[0])+' – '+lab(mesi[mesi.length-1])):anno;
+  var isE=categorie.e.some(function(c){return c.nome===cat;})&&!categorie.u.some(function(c){return c.nome===cat;});
+  var dell=voci.filter(function(v){return v.cat===cat&&(isE?v.tipo==='e':v.tipo!=='e')&&mesi.indexOf(v.data.slice(0,7))>=0;});
+  var T=mesi.map(function(k){return dell.filter(function(v){return v.data.startsWith(k);}).reduce(function(s,v){return s+v.imp;},0);});
+  var tot=T.reduce(function(p,q){return p+q;},0),ora=new Date(),mc;
+  if(on)mc=mesi.length;else mc=anno===ora.getFullYear()?ora.getMonth()+1:(anno<ora.getFullYear()?12:1);
+  var iM=T.indexOf(Math.max.apply(null,T));
+  var tt=document.querySelector('#perCat .tot div small');
+  if(tt)tt.textContent=on?'Totale periodo':'Totale anno';
+  document.getElementById('pcTot').textContent=euro(tot);
+  document.getElementById('pcMed').textContent=euro(tot/mc);
+  document.getElementById('pcMax').textContent=tot>0?(on?lab(mesi[iM]):nm(mesi[iM]).toLocaleDateString('it-IT',{month:'long'})):'-';
+  var n=mesi.length,max=Math.max.apply(null,[1].concat(T)),col=coloreCat(cat),ini='GFMAMGLASOND';
+  var step=300/n,bw=Math.min(n===1?60:16,step*0.65);
+  var s='<svg width="100%" viewBox="0 0 320 190">';
+  for(var i=0;i<n;i++){
+    var x=10+i*step+(step-bw)/2,h=T[i]/max*140,mm=+mesi[i].slice(5,7);
+    var et=n<=12?ini[mm-1]:(n<=24?String(mm):((i%3===0)?String(mm):''));
+    s+='<rect x="'+x+'" y="'+(160-h)+'" width="'+bw+'" height="'+h+'" rx="2" fill="'+col+'"/><text x="'+(x+bw/2)+'" y="178" font-size="'+(n>12?8:10)+'" text-anchor="middle">'+et+'</text>';
+  }
+  document.getElementById('pcBarre').innerHTML=s+'<line x1="5" y1="160" x2="315" y2="160" stroke="#888"/></svg>';
+  var st=document.querySelector('#perCat .sottotit');if(st)st.textContent=on?'Voci del periodo':"Voci dell'anno";
+  var ord=dell.slice().sort(function(p,q){return q.data.localeCompare(p.data);});
+  document.getElementById('pcLista').innerHTML=ord.length?ord.map(function(v){
+    var p=v.data.split('-');
+    return '<div class="riga '+(v.tipo==='e'?'e':'u')+'" onclick="mostra('+v.id+')"><span>'+p[2]+'/'+p[1]+'/'+p[0].slice(2)+'</span><span>'+esc(v.nota||v.cat)+(v.tipo==='a'?' (accumulo)':'')+'</span><span class="imp">'+(v.tipo==='e'?'+':'-')+euro(v.imp)+'</span></div>';
+  }).join(''):'<div class="vuoto">Nessuna voce in questo periodo</div>';
+};
+})();
