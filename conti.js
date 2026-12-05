@@ -216,6 +216,86 @@ document.getElementById('gOk').addEventListener('click',function(){
   disegna();
 });
 
+/* giroconti fissi (ogni mese da un conto a un altro) */
+if(!cn.gf)cn.gf=[];
+var gfSec=document.getElementById('fisse');
+var gfCard=document.createElement('div');gfCard.className='card';gfCard.id='gfCard';gfCard.style.marginTop='14px';
+if(gfSec)gfSec.appendChild(gfCard);
+function descGF(g){return esc(nomeC(g.da))+' → '+esc(nomeC(g.a))+' · '+euro(g.imp)+' · il '+g.giorno+' '+((g.ogni||1)>1?'ogni '+g.ogni+' mesi':'di ogni mese');}
+function disegnaGF(){
+  if(!multi()){gfCard.style.display='none';return;}
+  gfCard.style.display='block';
+  var h='<h4>Giroconti fissi</h4><div class="imSub">Soldi che ogni mese passano da un conto a un altro, per esempio dal Principale al cointestato.</div>';
+  cn.gf.forEach(function(g,i){
+    h+='<div class="cnRiga" style="justify-content:space-between"><div style="font-size:14px">'+descGF(g)+'</div><div style="display:flex;gap:6px;flex:none"><button class="cnBtn" data-gm="'+i+'">Modifica</button><button class="cnBtn" data-gx="'+i+'">Rimuovi</button></div></div>';
+  });
+  h+='<div style="margin-top:10px"><button class="cnBtn" id="gfAdd">+ Aggiungi giroconto fisso</button></div>';
+  gfCard.innerHTML=h;
+}
+var gfOv=document.createElement('div');gfOv.className='overlay';gfOv.id='ovGF';
+gfOv.innerHTML='<div class="modal"><h3 id="gfTit">Giroconto fisso</h3><label>Da</label><select id="gfDa"></select><label>A</label><select id="gfA"></select><label>Importo (€)</label><input type="number" id="gfImp" inputmode="decimal" step="0.01"><label>Giorno del mese (1-28)</label><input type="number" id="gfGiorno" inputmode="numeric" min="1" max="28" value="1"><label>Si ripete</label><select id="gfOgni"><option value="1">Ogni mese</option><option value="2">Ogni 2 mesi</option><option value="3">Ogni 3 mesi</option><option value="6">Ogni 6 mesi</option><option value="12">Ogni anno</option></select><div class="azioni"><button class="no" onclick="chiudi(\'ovGF\')">Annulla</button><button class="ok" id="gfOk">Salva</button></div></div>';
+document.body.appendChild(gfOv);
+var gfIdx=-1;
+function apriGF(i){
+  gfIdx=i;var g=i>=0?cn.gf[i]:null;
+  riempiConti(document.getElementById('gfDa'));riempiConti(document.getElementById('gfA'));
+  document.getElementById('gfTit').textContent=g?'Modifica giroconto fisso':'Nuovo giroconto fisso';
+  document.getElementById('gfDa').value=g?g.da:'c1';
+  var altro=cn.lista.filter(function(c){return c.id!==document.getElementById('gfDa').value;})[0];
+  document.getElementById('gfA').value=g?g.a:(altro?altro.id:'c1');
+  document.getElementById('gfImp').value=g?g.imp:'';
+  document.getElementById('gfGiorno').value=g?g.giorno:1;
+  document.getElementById('gfOgni').value=g?String(g.ogni||1):'1';
+  gfOv.classList.add('on');
+}
+document.getElementById('gfDa').addEventListener('change',function(){
+  var A=document.getElementById('gfA');
+  if(A.value===this.value){var o=cn.lista.filter(function(c){return c.id!==A.value;})[0];if(o)A.value=o.id;}
+});
+document.getElementById('gfOk').addEventListener('click',function(){
+  var da=document.getElementById('gfDa').value,a=document.getElementById('gfA').value;
+  var imp=parseFloat(document.getElementById('gfImp').value),gi=parseInt(document.getElementById('gfGiorno').value,10);
+  if(da===a){alert('Scegli due conti diversi');return;}
+  if(isNaN(imp)||imp<=0){alert('Inserisci un importo valido');return;}
+  if(isNaN(gi)||gi<1)gi=1;if(gi>28)gi=28;
+  var og=parseInt(document.getElementById('gfOgni').value,10)||1,n=new Date();
+  var ini=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0');
+  var g={id:gfIdx>=0?cn.gf[gfIdx].id:Date.now(),da:da,a:a,imp:imp,giorno:gi,ogni:og,inizio:(gfIdx>=0&&cn.gf[gfIdx].ogni===og)?cn.gf[gfIdx].inizio:ini};
+  if(gfIdx>=0)cn.gf[gfIdx]=g;else cn.gf.push(g);
+  salvaCn();chiudi('ovGF');generaGF();disegna();
+});
+gfCard.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.id==='gfAdd'){apriGF(-1);return;}
+  if(b.hasAttribute('data-gm')){apriGF(+b.getAttribute('data-gm'));return;}
+  if(b.hasAttribute('data-gx')){
+    if(!confirm('Rimuovere questo giroconto fisso? I giroconti già fatti restano.'))return;
+    cn.gf.splice(+b.getAttribute('data-gx'),1);salvaCn();disegna();
+  }
+});
+function generaGF(){
+  var n=new Date(),pref=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'),add=0;
+  cn.gf.forEach(function(g){
+    if(g.giorno>n.getDate())return;
+    var og=g.ogni||1;
+    if(og>1&&g.inizio){var p=g.inizio.split('-').map(Number);var d=(n.getFullYear()-p[0])*12+(n.getMonth()+1-p[1]);if(d<0||d%og!==0)return;}
+    var k='gf-'+g.id+'-'+pref;
+    if(voci.some(function(v){return v.chiaveFissa===k||v.chiaveFissa===k+'-e';}))return;
+    ['u','e'].forEach(function(t){
+      if(!categorie[t].some(function(c){return c.nome==='Giroconto';}))categorie[t].push({nome:'Giroconto',colore:'#8899aa'});
+    });
+    LS.setItem('categorie',JSON.stringify(categorie));
+    var data=pref+'-'+String(g.giorno).padStart(2,'0');
+    voci.push({id:Date.now()+add,tipo:'u',data:data,cat:'Giroconto',imp:g.imp,nota:'Giroconto verso '+nomeC(g.a)+' (fisso)',all:[],conto:g.da,giro:true,chiaveFissa:k});
+    voci.push({id:Date.now()+add+1,tipo:'e',data:data,cat:'Giroconto',imp:g.imp,nota:'Giroconto da '+nomeC(g.da)+' (fisso)',all:[],conto:g.a,giro:true,chiaveFissa:k+'-e'});
+    add+=2;
+  });
+  if(add)oSalvaTutto();
+}
+generaGF();
+var oDis2=window.disegna;
+window.disegna=function(){var r=oDis2.apply(this,arguments);disegnaGF();return r;};
+
 /* impostazioni: card Conti */
 var imp=document.getElementById('impostazioni');
 var cc=document.createElement('div');cc.className='card';cc.id='cnCard';
@@ -282,6 +362,7 @@ if(oImp)window.importa=function(inp){
       if(!s||s.textContent.indexOf('Backup importato')!==0)return;
       cn=(k&&k.lista&&k.lista.length)?k:{lista:[{id:'c1',nome:'Principale'}],base:{},att:'t'};
       if(!cn.base)cn.base={};
+      if(!cn.gf)cn.gf=[];
       salvaCn();disegna();
     });
   }).catch(function(){});
@@ -292,7 +373,7 @@ if(oImp)window.importa=function(inp){
   var g=document.querySelector('#guida .guida');if(!g)return;
   var d=[].slice.call(g.querySelectorAll('details.gd')).filter(function(x){return x.querySelector('summary').textContent.indexOf('11.')===0;})[0];
   if(d)d.querySelector('div').insertAdjacentHTML('beforeend','<p>Il backup salva anche i <b>conti</b> (nomi, saldi iniziali) e a quale conto appartiene ogni voce.</p>');
-  g.insertAdjacentHTML('beforeend','<details class="gd"><summary>20. Più conti e giroconto</summary><div><p>In <b>Impostazioni</b> trovi la scheda <b>Conti</b>: premi <b>Aggiungi conto</b>, scegli il nome e il saldo iniziale. Finché hai un solo conto non cambia niente.</p><p>Con più conti, in Home compare una riga con <b>Tutti</b> e i nomi dei conti. Toccandone uno, Home, grafici, ricerca e Per categoria mostrano solo quel conto. Con <b>Tutti</b> vedi il totale e, accanto a ogni voce, il nome del suo conto.</p><p>Quando aggiungi una voce c\'è il campo <b>Conto</b>. Le voci che avevi prima appartengono al Principale.</p><p>Anche nelle <b>spese fisse</b> scegli il conto: la spesa si addebita sempre su quello.</p><p>Il <b>Giroconto</b> sposta soldi da un conto all\'altro: in <b>Tutti</b> non conta come entrata né come spesa. Dentro un singolo conto compare come uscita o entrata con categoria Giroconto.</p><p>Per correggere il saldo di un conto scegli il conto e tocca il riquadro del saldo: scrivi quanto c\'è davvero adesso.</p><p>Un conto si elimina solo se non ha voci.</p></div></details>');
+  g.insertAdjacentHTML('beforeend','<details class="gd"><summary>20. Più conti e giroconto</summary><div><p>In <b>Impostazioni</b> trovi la scheda <b>Conti</b>: premi <b>Aggiungi conto</b>, scegli il nome e il saldo iniziale. Finché hai un solo conto non cambia niente.</p><p>Con più conti, in Home compare una riga con <b>Tutti</b> e i nomi dei conti. Toccandone uno, Home, grafici, ricerca e Per categoria mostrano solo quel conto. Con <b>Tutti</b> vedi il totale e, accanto a ogni voce, il nome del suo conto.</p><p>Quando aggiungi una voce c\'è il campo <b>Conto</b>. Le voci che avevi prima appartengono al Principale.</p><p>Anche nelle <b>spese fisse</b> scegli il conto: la spesa si addebita sempre su quello.</p><p>Nella pagina <b>Spese fisse</b>, sotto l\'elenco, c\'è <b>Giroconti fissi</b>: per esempio ogni mese una cifra dal Principale al cointestato. Ogni volta che apri l\'app, quello del mese corrente mancante viene inserito da solo, come per le spese fisse.</p><p>Il <b>Giroconto</b> sposta soldi da un conto all\'altro: in <b>Tutti</b> non conta come entrata né come spesa. Dentro un singolo conto compare come uscita o entrata con categoria Giroconto.</p><p>Per correggere il saldo di un conto scegli il conto e tocca il riquadro del saldo: scrivi quanto c\'è davvero adesso. Un conto si elimina solo se non ha voci.</p></div></details>');
 })();
 
 disegnaSel();
