@@ -69,3 +69,63 @@ window.disegnaRiepFisse=function(){
   if(rfModo==='anni')disegnaRfAnni();else orig();
 };
 })();
+
+/* HOME: grafico spese 7 giorni, scorrevole e con la spesa del giorno al tocco */
+(function(){
+var st=document.createElement('style');
+st.textContent='.hr-sp{height:64px!important;gap:6px!important;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}'+
+'.hr-sp i{transition:height .25s ease,background .2s}.hr-sp i.sel{background:#bbf7d0!important}.hr-sp:not(.anim) i{animation:none!important}'+
+'.hr-dt{display:flex;gap:6px;margin-top:5px}.hr-dt span{flex:1;text-align:center;font-size:10px;color:#7aa898}'+
+'.hr-dt span.oggi{color:#fde047;font-weight:700}.hr-dt span.sel{color:#bbf7d0}'+
+'.hr-inf{font-size:13px;min-height:18px;text-align:center;color:#bbf7d0;margin-top:6px}';
+document.head.appendChild(st);
+var shift=0,sel=-1;
+function dm(d){return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');}
+function crea(){
+  var box=document.getElementById('hrSp');if(!box)return false;
+  if(!document.getElementById('hrDt')){
+    var a=document.createElement('div');a.className='hr-dt';a.id='hrDt';
+    var b=document.createElement('div');b.className='hr-inf';b.id='hrInf';
+    box.insertAdjacentElement('afterend',b);box.insertAdjacentElement('afterend',a);
+    var sx=0,mosso=false,giu=false;
+    box.addEventListener('pointerdown',function(e){giu=true;mosso=false;sx=e.clientX;try{box.setPointerCapture(e.pointerId);}catch(_){}});
+    box.addEventListener('pointermove',function(e){
+      if(!giu)return;var dx=e.clientX-sx;
+      if(Math.abs(dx)>6)mosso=true;
+      var s=Math.trunc(dx/34);
+      if(s!==0){var ns=Math.max(0,shift+s);if(ns!==shift){shift=ns;sel=-1;sx=e.clientX;disegnaSette(false);}}
+    });
+    box.addEventListener('pointerup',function(e){
+      giu=false;
+      if(!mosso){
+        var r=box.getBoundingClientRect(),i=Math.min(6,Math.max(0,Math.floor((e.clientX-r.left)/r.width*7)));
+        sel=sel===i?-1:i;disegnaSette(false);
+      }
+    });
+    box.addEventListener('pointercancel',function(){giu=false;});
+  }
+  return true;
+}
+function disegnaSette(anim){
+  if(!crea())return;
+  var box=document.getElementById('hrSp'),gs=['dom','lun','mar','mer','gio','ven','sab'],gg=[],tot=[],i;
+  for(i=6;i>=0;i--){
+    var d=new Date();d.setDate(d.getDate()-shift-i);
+    var k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    gg.push(d);
+    tot.push(voci.filter(function(v){return v.data===k&&(v.tipo==='u'||v.tipo==='a');}).reduce(function(s,v){return s+(+v.imp||0);},0));
+  }
+  var mx=Math.max.apply(null,[1].concat(tot));
+  box.className='hr-sp'+(anim?' anim':'');
+  box.innerHTML=tot.map(function(t,i){return '<i class="'+(i===sel?'sel':'')+'" style="height:'+Math.max(6,Math.round(t/mx*100))+'%;animation-delay:'+(i*60)+'ms"></i>';}).join('');
+  document.getElementById('hrDt').innerHTML=gg.map(function(d,i){return '<span class="'+(shift===0&&i===6?'oggi':(i===sel?'sel':''))+'">'+dm(d)+'</span>';}).join('');
+  var spl=document.querySelector('.hr-spl');
+  if(spl)spl.textContent=shift===0?'Spese ultimi 7 giorni':'Dal '+dm(gg[0])+' al '+dm(gg[6]);
+  document.getElementById('hrInf').textContent=sel>=0?gs[gg[sel].getDay()]+' '+dm(gg[sel])+': spesi '+euro(tot[sel]):'';
+}
+var orig=window.disegnaHero;
+window.disegnaHero=function(del,e,u){
+  if(orig)orig(del,e,u);
+  disegnaSette(true);
+};
+})();
