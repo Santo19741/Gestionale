@@ -86,17 +86,20 @@ function decora(){
   });
 }
 
-/* saldo iniziale dal riquadro conto */
+/* correzione saldo dal riquadro conto */
 var oMod=window.modificaConto;
-if(oMod)window.modificaConto=function(){
+window.modificaConto=function(){
+  if(!multi()&&oMod)return oMod.apply(this,arguments);
   var a=att();
-  if(a==='t'){alert('Scegli un conto in alto per modificare il suo saldo iniziale');return;}
-  if(a==='c1')return oMod.apply(this,arguments);
-  var s=prompt('Saldo iniziale di '+nomeC(a)+' (€)',String(+cn.base[a]||0));
-  if(s===null)return;
-  var n=parseFloat(String(s).replace(',','.'));
-  if(isNaN(n)){alert('Importo non valido');return;}
-  cn.base[a]=n;salvaCn();disegna();
+  if(a==='t'){alert('Scegli un conto in alto per correggere il suo saldo');return;}
+  var mov=voci.filter(function(v){return cid(v)===a;}).reduce(function(s,v){return v.tipo==='e'?s+v.imp:s-v.imp;},0);
+  var b=a==='c1'?conto.base:(+cn.base[a]||0),ora=b+mov;
+  var r=prompt('Saldo di '+nomeC(a)+' (adesso '+euro(ora)+'). Scrivi il saldo giusto. Entrate e spese future si sommano da qui.',String(Math.round(ora*100)/100).replace('.',','));
+  if(r===null)return;
+  var n=parseFloat(String(r).replace(',','.'));
+  if(isNaN(n)){alert('Inserisci un importo valido');return;}
+  if(a==='c1'){conto.base=n-mov;salvaConto();}else{cn.base[a]=n-mov;salvaCn();}
+  disegna();
 };
 
 /* campo Conto nel modulo nuova voce */
@@ -224,7 +227,7 @@ function disegnaCard(){
     if(c.id!=='c1')h+='<input type="number" inputmode="decimal" step="0.01" data-b="'+c.id+'" value="'+(+cn.base[c.id]||0)+'" style="width:92px" title="Saldo iniziale"><button class="cnBtn" data-x="'+c.id+'">Elimina</button>';
     h+='</div>';
   });
-  if(multi())h+='<div class="imSub">Il numero a destra è il saldo iniziale del conto. Quello del Principale si cambia dal riquadro del saldo in Home.</div>';
+  if(multi())h+='<div class="imSub">Il numero a destra è il saldo di partenza del conto, prima delle voci. Per correggere il saldo di oggi scegli il conto in Home e tocca il riquadro del saldo.</div>';
   if(cn.lista.length<4)h+='<div style="margin-top:10px"><button class="cnBtn" id="cnAdd">Aggiungi conto</button></div>';
   cc.innerHTML=h;
 }
@@ -289,7 +292,7 @@ if(oImp)window.importa=function(inp){
   var g=document.querySelector('#guida .guida');if(!g)return;
   var d=[].slice.call(g.querySelectorAll('details.gd')).filter(function(x){return x.querySelector('summary').textContent.indexOf('11.')===0;})[0];
   if(d)d.querySelector('div').insertAdjacentHTML('beforeend','<p>Il backup salva anche i <b>conti</b> (nomi, saldi iniziali) e a quale conto appartiene ogni voce.</p>');
-  g.insertAdjacentHTML('beforeend','<details class="gd"><summary>20. Più conti e giroconto</summary><div><p>In <b>Impostazioni</b> trovi la scheda <b>Conti</b>: premi <b>Aggiungi conto</b>, scegli il nome e il saldo iniziale. Finché hai un solo conto non cambia niente.</p><p>Con più conti, in Home compare una riga con <b>Tutti</b> e i nomi dei conti. Toccandone uno, Home, grafici, ricerca e Per categoria mostrano solo quel conto. Con <b>Tutti</b> vedi il totale e, accanto a ogni voce, il nome del suo conto.</p><p>Quando aggiungi una voce c\'è il campo <b>Conto</b>. Le voci che avevi prima appartengono al Principale.</p><p>Anche nelle <b>spese fisse</b> scegli il conto: la spesa si addebita sempre su quello.</p><p>Il <b>Giroconto</b> sposta soldi da un conto all\'altro: in <b>Tutti</b> non conta come entrata né come spesa. Dentro un singolo conto compare come uscita o entrata con categoria Giroconto.</p><p>Per cambiare il saldo iniziale scegli il conto e tocca il riquadro del saldo. Un conto si elimina solo se non ha voci.</p></div></details>');
+  g.insertAdjacentHTML('beforeend','<details class="gd"><summary>20. Più conti e giroconto</summary><div><p>In <b>Impostazioni</b> trovi la scheda <b>Conti</b>: premi <b>Aggiungi conto</b>, scegli il nome e il saldo iniziale. Finché hai un solo conto non cambia niente.</p><p>Con più conti, in Home compare una riga con <b>Tutti</b> e i nomi dei conti. Toccandone uno, Home, grafici, ricerca e Per categoria mostrano solo quel conto. Con <b>Tutti</b> vedi il totale e, accanto a ogni voce, il nome del suo conto.</p><p>Quando aggiungi una voce c\'è il campo <b>Conto</b>. Le voci che avevi prima appartengono al Principale.</p><p>Anche nelle <b>spese fisse</b> scegli il conto: la spesa si addebita sempre su quello.</p><p>Il <b>Giroconto</b> sposta soldi da un conto all\'altro: in <b>Tutti</b> non conta come entrata né come spesa. Dentro un singolo conto compare come uscita o entrata con categoria Giroconto.</p><p>Per correggere il saldo di un conto scegli il conto e tocca il riquadro del saldo: scrivi quanto c\'è davvero adesso.</p><p>Un conto si elimina solo se non ha voci.</p></div></details>');
 })();
 
 disegnaSel();
