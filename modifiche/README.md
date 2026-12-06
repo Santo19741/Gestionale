@@ -141,6 +141,8 @@ Le voci fino al 5 dicembre sono ricostruite dalla cronologia di GitHub e dalle n
 - **− Titoli "Nuova voce", "Nuova spesa fissa", "Nuovo movimento"** nei riquadri di creazione. In modifica resta solo "Modifica", nella copia "Copia"; nei movimenti di investimenti e fondo pensione resta solo il nome del fondo.
 - **− Etichette "Nota" e "Allegati"** nel riquadro della voce: bastano "Aggiungi nota" e il bottone "Aggiungi allegato".
   *Perché:* scritte inutili, si capisce già cosa si sta facendo.
+- **− Graffetta doppia**: negli allegati resta una sola graffetta, quella del bottone (anche nel dettaglio della voce).
+  *Perché:* l'etichetta "Allegati" e il bottone avevano la stessa icona ripetuta.
 
 ---
 
