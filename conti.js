@@ -72,6 +72,7 @@ window.disegna=function(){
     if(gf&&v.tipo==='e'){extra+=(+v.imp||0);return false;}
     return gf;
   }):all.filter(function(v){return cid(v)===a;});
+  f.some=function(fn,t){return Array.prototype.some.call(all,fn,t);};
   sw=all;voci=f;conto.base=baseDi(a,b)+extra;
   try{oDis.apply(this,arguments);}
   finally{voci=all;conto.base=b;sw=null;}
@@ -187,9 +188,10 @@ var oApplF=window.applicaFisse;
 if(oApplF)window.applicaFisse=function(){var r=oApplF.apply(this,arguments);assegnaFisse();return r;};
 var oHr=window.disegnaHero;
 if(oHr)window.disegnaHero=function(){
-  var a=att();
-  if(!multi()||a==='t')return oHr.apply(this,arguments);
-  var all=fisse;fisse=all.filter(function(f){return (f.conto||'c1')===a;});
+  if(!multi())return oHr.apply(this,arguments);
+  var a=att(),all=fisse;
+  var extraF=(cn.gf||[]).filter(function(g){return a==='t'||g.da===a;}).map(function(g){return {giorno:g.giorno,imp:g.imp,ogni:g.ogni,inizio:g.inizio};});
+  fisse=(a==='t'?all:all.filter(function(f){return (f.conto||'c1')===a;})).concat(extraF);
   try{return oHr.apply(this,arguments);}finally{fisse=all;}
 };
 assegnaFisse();
