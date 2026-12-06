@@ -43,7 +43,10 @@ function api(path,o){
   if(o.auth!==false&&S&&S.at)h.Authorization='Bearer '+S.at;
   return fetch(URLS+path,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined}).catch(function(){throw new Error('Nessuna connessione: riprovo appena torna internet.');}).then(function(r){
     return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}
-      if(!r.ok){var e=new Error(traduci((j&&(j.msg||j.message||j.error_description||j.error))||('errore '+r.status),j&&(j.error_code||j.code)));e.status=r.status;e.code=j&&(j.error_code||j.code);throw e;}
+      if(!r.ok){var cod=j&&(j.error_code||j.code);
+        /* sessione chiusa dal server (password cambiata, uscita da un altro dispositivo...): la dimentico e si rientra */
+        if(o.auth!==false&&S&&(cod==='session_not_found'||cod==='bad_jwt'||r.status===401)){S=null;LS.removeItem('syncSessione');CK=null;st.serveCodice=st.serveFrase=false;j={error_code:'refresh_token_not_found'};}
+        var e=new Error(traduci((j&&(j.msg||j.message||j.error_description||j.error))||('errore '+r.status),j&&(j.error_code||j.code)));e.status=r.status;e.code=j&&(j.error_code||j.code);throw e;}
       return j;});});
 }
 function traduci(m,c){
@@ -134,7 +137,7 @@ function avviso(){
   var h=document.getElementById('home');if(!h)return;
   var a=document.getElementById('syAvv');
   if(!a){a=document.createElement('div');a.id='syAvv';a.className='avviso';a.style.display='none';a.onclick=function(){if(typeof vai==='function')vai('impostazioni');setTimeout(function(){var c=document.getElementById('syCard');if(c)c.scrollIntoView({behavior:'smooth'});},200);};h.insertBefore(a,h.firstChild);}
-  var t=S&&st.serveCodice?'Online: inserisci il codice a 6 cifre':S&&st.serveFrase?'Online: inserisci la frase segreta':S&&st.err?'Online: '+st.err:'';
+  var t=S&&st.serveCodice?'Online: inserisci il codice a 6 cifre':S&&st.serveFrase?'Online: inserisci la frase segreta':st.err?'Online: '+st.err:'';
   a.textContent=t;a.style.display=t?'':'none';
 }
 
