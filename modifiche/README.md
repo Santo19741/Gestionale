@@ -160,6 +160,24 @@ Le voci fino al 5 dicembre sono ricostruite dalla cronologia di GitHub e dalle n
 - **~ Anime.js con impronta di controllo**: ora arriva dalla copia ufficiale dell'autore (v4.5.0) e il telefono la usa solo se l'impronta corrisponde. Una versione alterata viene rifiutata e l'app resta senza animazioni ma sicura.
   *Perché:* primo passo prima di portare i dati online; il codice preso da altri siti non deve poter leggere i tuoi dati.
 
+## 6 dicembre (sera) — Dati online cifrati (Supabase)
+
+- **+ Progetto Supabase "gestionale"** (piano gratuito, server a Francoforte) con la tabella `dati`: una riga per ogni pacchetto (voci, categorie, conti…), contenuto **cifrato dal telefono**.
+  *Perché:* usare i dati su più dispositivi e averne una copia fuori dal telefono, senza che nessuno possa leggerli.
+- **+ Regole di sicurezza sul database**: ognuno legge e scrive solo le proprie righe; chi non ha fatto l'accesso non vede nulla; limiti di dimensione; data di modifica messa dal server.
+  *Perché:* anche con la chiave pubblica nel codice, senza il tuo accesso i dati restano chiusi.
+- **+ Accesso con email e password**, con **email di conferma** obbligatoria (arriva solo agli indirizzi del tuo account Supabase).
+  *Perché:* dimostrare che l'email è davvero tua e impedire account falsi.
+- **+ Codice a 6 cifre (Google Authenticator)** facoltativo: se attivo, il database rifiuta chi ha solo la password.
+  *Perché:* chi ruba email e password non entra senza il tuo telefono.
+- **+ Frase segreta e cifratura AES-256** (sync.js): la frase diventa una chiave sul telefono (600.000 passaggi, lenti apposta contro chi prova a indovinare); sul server arriva solo testo illeggibile. La chiave resta salvata sul dispositivo, la frase no.
+  *Perché:* nemmeno Supabase o chi rubasse il database può leggere i tuoi conti. Se perdi la frase, i dati online non si recuperano: resta il backup sul telefono.
+- **+ Sincronizzazione automatica**: ogni modifica parte da sola dopo circa 5 secondi; senza rete riprova quando torna internet; all'apertura scarica le novità degli altri dispositivi. Prima della prima sincronizzazione salva una copia di sicurezza sul telefono.
+  *Perché:* non doverci pensare.
+- **+ Scheda "Online e sincronizzazione"** in Impostazioni, con avvisi nella campanella (codice o frase da inserire, nessuna connessione, sessione scaduta).
+- **Test eseguiti** (con due account di prova poi cancellati): accesso, frase giusta e sbagliata, dati illeggibili sul server, nuovo dispositivo che riceve tutto, invio automatico, assenza di rete, sessione chiusa dal server, codice a 6 cifre (giusto, sbagliato, obbligatorio), intruso con un altro account (non legge, non scrive, non modifica, non cancella), nessun account (tutto rifiutato), dato manomesso (scoperto), unione dei dati di due dispositivi, codice QR. **5 errori trovati e corretti** prima di consegnarla (campi letti vuoti, regola del codice che bloccava tutti, stato "pronto" falso, sessione chiusa senza via d'uscita, QR non visibile). Controllo di sicurezza di Supabase (Security Advisor): 0 errori, 0 avvisi, dopo aver chiuso una funzione creata da Supabase che era chiamabile da internet.
+- **Limiti noti**: gli allegati (foto e PDF) restano solo sul telefono; se due dispositivi modificano la stessa cosa senza rete, gli elenchi si uniscono (una voce cancellata su uno può ricomparire), per il resto vince la modifica più recente.
+
 ---
 
 ## Come tornare indietro
@@ -168,3 +186,4 @@ Le voci fino al 5 dicembre sono ricostruite dalla cronologia di GitHub e dalle n
 - Ogni versione precedente resta nella cronologia di GitHub (Commits).
 - Pulizia scritte: togliendo la riga di aspetto.js che carica pulizia.js tornano i titoli di prima.
 - Animazioni: togliendo la riga di aspetto.js che carica animazioni.js l'app torna ferma come prima.
+- Dati online: togliendo la riga di aspetto.js che carica sync.js la scheda sparisce e l'app torna solo sul telefono (i dati sul telefono restano).

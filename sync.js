@@ -209,7 +209,7 @@ function collega(){
   click('syMfa',function(){
     var vecchi=st.fattori.filter(function(f){return f.status!=='verified';});
     return Promise.all(vecchi.map(function(f){return api('/auth/v1/factors/'+f.id,{method:'DELETE'}).catch(function(){});})).then(function(){
-      return api('/auth/v1/factors',{method:'POST',body:{factor_type:'totp',friendly_name:'Telefono '+Date.now()}});}).then(function(f){st.mfa={id:f.id,qr:f.totp.qr_code,segreto:f.totp.secret};});});
+      return api('/auth/v1/factors',{method:'POST',body:{factor_type:'totp',friendly_name:'Telefono '+Date.now()}});}).then(function(f){var q=f.totp.qr_code||'';/* Supabase manda il disegno SVG grezzo: lo trasformo in un'immagine */st.mfa={id:f.id,qr:q.indexOf('data:')===0?q:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(q),segreto:f.totp.secret};});});
   click('syMfaNo',function(){var id=st.mfa&&st.mfa.id;st.mfa=null;if(id)return api('/auth/v1/factors/'+id,{method:'DELETE'}).catch(function(){});});
   click('syMfaOk',function(){var c=val('syCod');if(!/^\d{6}$/.test(c))throw new Error('Il codice ha 6 cifre.');
     var id=st.mfa.id;return api('/auth/v1/factors/'+id+'/challenge',{method:'POST',body:{}}).then(function(ch){return api('/auth/v1/factors/'+id+'/verify',{method:'POST',body:{challenge_id:ch.id,code:c}});}).then(function(j){salvaSess(j);st.mfa=null;st.msg='Codice a 6 cifre attivato. Da ora serve per accedere.';return utente();});});
