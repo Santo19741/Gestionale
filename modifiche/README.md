@@ -136,9 +136,16 @@ Le voci fino al 5 dicembre sono ricostruite dalla cronologia di GitHub e dalle n
 - **~ "Ti rimane questo mese" in rosso quando è negativo**.
   *Perché:* sul Pixel restava bianco anche sotto zero (errore della nuova grafica).
 
+## 6 dicembre — Pulizia scritte
+
+- **− Titoli "Nuova voce", "Nuova spesa fissa", "Nuovo movimento"** nei riquadri di creazione. In modifica resta solo "Modifica", nella copia "Copia"; nei movimenti di investimenti e fondo pensione resta solo il nome del fondo.
+- **− Etichette "Nota" e "Allegati"** nel riquadro della voce: bastano "Aggiungi nota" e il bottone "Aggiungi allegato".
+  *Perché:* scritte inutili, si capisce già cosa si sta facendo.
+
 ---
 
 ## Come tornare indietro
 
 - Grafica: togliendo la riga che carica aspetto.js in riepilogo.js si torna alla grafica di prima del 6 dicembre.
 - Ogni versione precedente resta nella cronologia di GitHub (Commits).
+- Pulizia scritte: togliendo l'ultima riga di aspetto.js (quella che carica pulizia.js) tornano i titoli di prima.
