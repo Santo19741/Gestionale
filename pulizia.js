@@ -1,7 +1,7 @@
 /* Pulizia scritte: toglie titoli e etichette inutili nei riquadri */
 (function(){
 var st=document.createElement('style');
-st.textContent='.modal h3:empty{display:none}#ovNuovo .lbInutile{display:none}#fNota{margin-top:14px}';
+st.textContent='.modal h3:empty{display:none}#ovNuovo .lbInutile,#ovNuovo label:has(+#allLista),#ovNuovo label:has(+#fNota){display:none}#fNota{margin-top:14px}#dAll label .ic{display:none}';
 document.head.appendChild(st);
 
 function nuovoTesto(t){
