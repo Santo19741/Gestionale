@@ -20,6 +20,8 @@ scudo:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 1
 portafoglio:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
 scambio:'<path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/>',
 campana:'<path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/>',
+allerta:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
+ok:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
 sx:'<path d="m15 18-6-6 6-6"/>',dx:'<path d="m9 18 6-6-6-6"/>'
 };
 function ic(n){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+Q[n]+'</svg>';}
@@ -29,9 +31,9 @@ var ETI={'Entrate':'entra','Spese':'esce','Accumulo':'salvadanaio','Investimenti
 /* testi: [da, a]; a=null nasconde */
 var T=[
 [/^Hai speso il (\d+)% di quello che hai incassato$/,'Speso il $1% delle entrate'],
-[/^Spesa media di (.+?) al giorno per altri (\d+) giorn[oi]( \+ spese fisse ancora da pagare \((.+)\))?$/,function(m,a,b,c,d){return 'Media '+a+' al giorno · '+b+(b==='1'?' giorno':' giorni')+' alla fine'+(c?' · fisse da pagare '+d:'');}],
-['Sei in linea: finirai il mese in positivo','Chiudi il mese in positivo'],
-['Attenzione: di questo passo finirai il mese in negativo','Di questo passo chiudi in negativo'],
+[/^Spesa media di (.+?) al giorno per altri (\d+) giorn[oi]( \+ spese fisse ancora da pagare \((.+)\))?$/,function(m,a,b,c,d){return 'Media '+a+'/giorno · mancano '+b+(b==='1'?' giorno':' giorni')+(c?' · fisse '+d:'');}],
+['Sei in linea: finirai il mese in positivo','In positivo'],
+['Attenzione: di questo passo finirai il mese in negativo','In negativo'],
 ['Tra qualche giorno avrò abbastanza dati per una stima affidabile','Stima disponibile tra qualche giorno'],
 ['Non hai ancora fatto un backup. Tocca qui per salvarlo.','Nessun backup salvato · tocca per farlo'],
 [/^Ultimo backup (\d+) giorni fa\. Tocca qui per rifarlo\.$/,'Ultimo backup $1 giorni fa · tocca per rifarlo'],
@@ -73,6 +75,8 @@ function icone(){
   document.querySelectorAll('.hr-chips small,.accu .ac small').forEach(function(s){var t=s.textContent.trim();if(ETI[t])metti(s,ETI[t]);});
   metti(document.querySelector('.conto small'),'portafoglio');
   var g=document.querySelector('#cnSel .gr');if(g)metti(g,'scambio');
+  var pm=document.querySelector('#hrPrev .pm');
+  if(pm&&!pm.querySelector('svg')){var ng=/negativo/.test(pm.textContent);pm.classList.add('pill',ng?'neg':'pos');metti(pm,ng?'allerta':'ok');}
   document.querySelectorAll('button').forEach(function(b){if(b.children.length)return;var t=b.textContent.trim();if(t==='‹'||t==='<'){b.innerHTML=ic('sx');b.setAttribute('aria-label','Precedente');}else if(t==='›'||t==='>'){b.innerHTML=ic('dx');b.setAttribute('aria-label','Successivo');}});
 }
 /* avvisi: una campanella in alto al posto dei riquadri arancioni */
@@ -87,14 +91,16 @@ function avvisi(){
     document.addEventListener('click',function(e){if(pA.classList.contains('on')&&!pA.contains(e.target))pA.classList.remove('on');});
   }
   var l=[].filter.call(document.querySelectorAll('#home .avviso'),function(a){var p=a.parentElement;return a.textContent.trim()&&a.style.display!=='none'&&!(p&&p.style.display==='none');});
+  var pm=document.querySelector('#hrPrev .pm.neg'),pv=document.querySelector('#hrPrev .pv'),hp=document.getElementById('hrPrev');
+  if(pm&&hp&&hp.style.display!=='none'){var x={textContent:'Chiuderai il mese in negativo'+(pv?' ('+pv.textContent.replace(/\s+/g,' ').trim()+')':''),style:{},parentElement:null,click:function(){if(typeof vai==='function')vai('home');var h2=document.getElementById('hero');if(h2)h2.scrollIntoView({behavior:'smooth',block:'start'});},neg:true};l.unshift(x);}
   var k=l.map(function(a){return a.textContent.trim();}).join('|');
   if(bA.dataset.k===k)return;bA.dataset.k=k;
   bA.style.display=l.length?'':'none';bA.querySelector('.avN').textContent=l.length;
   if(!l.length)pA.classList.remove('on');
   pA.innerHTML='';
   l.forEach(function(a){
-    var d=document.createElement('div');d.className='avR';
-    d.textContent=a.textContent.trim().replace(/\s*·\s*tocca[^·]*$/i,'').replace(/\.\s*Tocca qui.*$/,'');
+    var d=document.createElement('div');d.className='avR'+(a.neg?' neg':'');if(a.neg)d.innerHTML=ic('allerta');
+    d.appendChild(document.createTextNode(a.textContent.trim().replace(/\s*·\s*tocca[^·]*$/i,'').replace(/\.\s*Tocca qui.*$/,'')));
     d.addEventListener('click',function(){pA.classList.remove('on');a.click();});
     pA.appendChild(d);
   });

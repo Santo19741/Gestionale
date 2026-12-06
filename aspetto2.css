@@ -75,3 +75,13 @@ header{padding:6px 8px!important}
 #avvPan.on{display:block}
 #avvPan .avR{padding:12px 16px;font-size:14px;border-bottom:1px solid var(--bordo);border-left:3px solid #d9922e}
 #avvPan .avR:last-child{border-bottom:0}
+/* previsione: esito come etichetta con icona */
+#hrBig[style*="255, 138, 122"]{color:var(--rosso)!important}
+#hrPrev{position:relative}
+#hrPrev .ps{font-size:12px!important;margin-top:2px}
+#hrPrev .pm.pill{position:absolute;top:8px;right:0;margin:0!important;display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:999px;font-size:12px!important;font-weight:500}
+#hrPrev .pm.pill .ic{width:14px;height:14px}
+#hrPrev .pm.neg{color:var(--rosso)!important;background:color-mix(in srgb,var(--rosso) 14%,transparent)}
+#hrPrev .pm.pos{color:var(--verde)!important;background:color-mix(in srgb,var(--verde) 14%,transparent)}
+#avvPan .avR.neg{border-left-color:var(--rosso);display:flex;gap:10px;align-items:flex-start}
+#avvPan .avR.neg .ic{width:18px;height:18px;color:var(--rosso);flex:none;margin-top:1px}

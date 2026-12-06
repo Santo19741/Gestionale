@@ -129,6 +129,13 @@ Le voci fino al 5 dicembre sono ricostruite dalla cronologia di GitHub e dalle n
 - **~ Avvisi in una campanella**: i riquadri arancioni in Home (backup, fondo pensione, investimenti da assegnare) ora stanno dietro una campanella in alto, con un numerino. Tocchi la campanella per leggerli; tocchi un avviso per andare alla pagina giusta.
   *Perché:* lasciare la Home più pulita.
 
+- **~ Previsione di fine mese con etichetta**: al posto della frase rossa c'è un'etichetta con icona, "In negativo" (rossa, con triangolo) o "In positivo" (verde, con spunta). La frase della media è più corta.
+  *Perché:* capire l'esito a colpo d'occhio, con la scheda più pulita.
+- **+ Avviso in campanella** quando la previsione è negativa: "Chiuderai il mese in negativo (≈ cifra)". Toccandolo torni alla scheda.
+  *Perché:* l'hai chiesto tu, volevi un vero avviso.
+- **~ "Ti rimane questo mese" in rosso quando è negativo**.
+  *Perché:* sul Pixel restava bianco anche sotto zero (errore della nuova grafica).
+
 ---
 
 ## Come tornare indietro
