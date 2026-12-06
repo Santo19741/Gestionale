@@ -1,0 +1,112 @@
+/* Aspetto: superfici neutre, un solo accento, niente bagliori. Ispirato a unslop di Damir Sokolovsky (@heydamir), CC BY 4.0 */
+:root{
+  --bg1:#f5f6f5;--sup:#ffffff;--sup2:#eef1ef;--testo:#18201c;--sub:#5b6660;--muto:#848d88;
+  --bordo:rgba(24,32,28,.09);--input:#ffffff;--verde:#13804a;--rosso:#c8392b;--accento:#13804a;--suAcc:#ffffff;
+  --overlay:rgba(10,14,12,.45);--ombra:none;--card:var(--sup);--head:var(--bg1);--head2:var(--bg1);
+}
+[data-tema=scuro]{
+  --bg1:#0e1110;--sup:#161a18;--sup2:#1e2321;--testo:#e9ecea;--sub:#9aa39e;--muto:#6f7873;
+  --bordo:rgba(233,236,234,.08);--input:#121614;--verde:#3ccf7e;--rosso:#f0675b;--accento:#3ccf7e;--suAcc:#06140c;
+  --overlay:rgba(0,0,0,.65);--ombra:none;--card:var(--sup);--head:var(--bg1);--head2:var(--bg1);
+}
+body{background:var(--bg1)!important;font-variant-numeric:tabular-nums}
+
+/* testata */
+header{background:var(--bg1)!important;color:var(--testo)!important;box-shadow:none!important;border-bottom:1px solid var(--bordo);padding:8px 8px}
+header button{color:var(--sub)!important;width:40px;height:40px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:10px!important;transition:background-color .15s ease}
+header button:active{background:var(--sup2)!important}
+header .burger{color:var(--testo)!important}
+#titolo{font-weight:500!important;padding-left:4px!important}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;display:inline-block;vertical-align:middle;margin:0}
+.ic.s{width:16px;height:16px}
+
+/* superfici: piene, bordo sottile, niente vetro né ombre */
+.card,.conto,.riga,.accu .ac,.catriga,.fissa,.rfk>div,.gd,.cerca,.menu,.hero,.rptabs button,.mese button{
+  background:var(--sup)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border:1px solid var(--bordo)!important}
+.menu{border-radius:12px!important;box-shadow:0 8px 24px rgba(0,0,0,.18)!important}
+.menu div{padding:12px 16px!important;font-size:15px!important}
+.modal,[data-tema=scuro] .modal{background:var(--sup)!important}
+.conto{border-radius:16px!important;padding:12px 16px!important}
+.conto b{font-weight:600!important;color:var(--testo)!important}
+.conto b.neg{color:var(--rosso)!important}
+.conto small,.accu .ac small,.rfk small{color:var(--sub)!important}
+
+/* scheda principale (il momento della Home) */
+.hero{border-radius:16px!important;padding:16px!important;color:var(--testo)!important}
+.hr-hi,.hr-sub,.hr-barl{color:var(--sub)!important}
+.hr-lbl,.hr-spl{color:var(--muto)!important}
+.hr-big{font-weight:600!important;letter-spacing:-.5px}
+.hr-bar{background:var(--sup2)!important}
+.hr-bar i{background:var(--accento)!important}
+.hr-bar i.alto{background:#d9922e!important}.hr-bar i.over{background:var(--rosso)!important}
+.hr-chips div{background:var(--sup2)!important}
+.hr-chips small{color:var(--sub)!important}
+.hr-chips b{font-weight:600}
+.hr-sp i{background:var(--muto)!important;opacity:.45}
+.hr-sp i.oggi{background:var(--accento)!important;opacity:1}
+
+/* pesi: 400–600, niente 700 */
+.saldo .grande,.riga .imp,.sottotit,.confr b,.fissa .fi,.tot b,.bk-nome,.bk-saldo,.rfk b{font-weight:600!important}
+.riga .imp{font-weight:500!important}
+.rptabs button{font-weight:500!important}
+.data,.mese span{font-weight:500!important}
+
+/* liste */
+.riga,.fissa,.catriga,.gd{border-radius:12px!important}
+.accu{gap:8px!important}
+.accu .ac{border-radius:12px!important;padding:12px 8px!important}
+.accu .ac small{font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.accu .ac b{color:var(--testo)!important;font-weight:600!important;font-size:18px!important}
+.accu .ac button,.catriga .ren,.fissa .ren,.no,.allBtn{background:var(--sup2)!important;color:var(--testo)!important}
+
+/* azioni: un accento, pieno, testo leggibile */
+.ok,.catnuova button,.rfcustom button,.allBtn.sc,.btnpieno,.bkbtn.esp{background:var(--accento)!important;color:var(--suAcc)!important}
+.bkbtn{box-shadow:none!important;font-weight:500!important;display:flex!important;align-items:center;justify-content:center;gap:8px}
+.bkbtn.imp{background:var(--sup)!important;color:var(--testo)!important;border:1px solid var(--bordo)!important}
+.btnpieno{display:flex!important;align-items:center;justify-content:center;gap:8px;font-weight:500!important}
+.fab{background:var(--accento)!important;color:var(--suAcc)!important;box-shadow:0 4px 12px rgba(0,0,0,.25)!important;font-size:0!important;display:flex;align-items:center;justify-content:center;width:56px!important;height:56px!important;border-radius:16px!important}
+.fab .ic{width:24px;height:24px;stroke-width:2}
+.fab:active{transform:scale(.96)}
+.chip.on,.tipo button.on,#cnSel button.on,.seg3 button.on{background:var(--accento)!important;color:var(--suAcc)!important;border-color:var(--accento)!important}
+.seg3{background:var(--sup2)!important}
+.seg3 button b{display:flex;height:22px;align-items:center}
+.rptabs button{border-radius:14px!important;min-height:76px!important;color:var(--sub)!important;transform:none!important}
+.rptabs button span{font-size:0!important;line-height:1;color:currentColor}
+.rptabs button.on{background:var(--sup2)!important;color:var(--testo)!important;border-color:var(--accento)!important}
+
+/* avvisi: arancio tenue, testo pieno */
+.avviso{background:rgba(217,146,46,.10)!important;border:1px solid rgba(217,146,46,.40)!important;color:var(--testo)!important}
+
+/* allegato in lista */
+.riga .ic.s{color:var(--muto);margin-left:4px;vertical-align:-2px}
+
+/* schermata di sblocco: sfondo pieno, il saluto resta */
+.blocco{background:#0e1110!important}
+.bk-nome{letter-spacing:0!important}
+.bk-sub{color:#9aa39e!important}.bk-nota{color:#6f7873!important}
+.bk-btn{background:#3ccf7e!important;color:#06140c!important;box-shadow:none!important;font-weight:500!important}
+.bk-ic{background:rgba(60,207,126,.08)!important;border-color:rgba(60,207,126,.30)!important}
+.bk-r{border-color:#3ccf7e!important;border-width:1px!important}
+
+/* movimento: solo colore e trasformazioni brevi */
+.entra{animation-duration:.35s!important}
+@keyframes cardEntra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* colori scritti dal codice della scheda: riportati alla scala neutra */
+#hrBig,#hrPrev .pv{color:var(--testo)!important;font-weight:600!important}
+#hrBig[style*="ff8a7a"],#hrPrev .pv[style*="ff8a7a"],#hrPrev .pm[style*="ff8a7a"]{color:var(--rosso)!important}
+#hrPrev .pm[style*="7fe0a8"]{color:var(--verde)!important}
+#hrPrev{border-top:1px solid var(--bordo)!important}
+#hrPrev .pl{color:var(--muto)!important}#hrPrev .ps{color:var(--sub)!important}
+.hr-dt span{color:var(--muto)!important;font-weight:400!important}
+.hr-dt span.oggi{color:var(--accento)!important;font-weight:600!important}
+.hr-dt span.sel,.hr-inf{color:var(--testo)!important}
+.hr-sp i.sel{background:var(--testo)!important;opacity:.85}
+.hero:has(.hr-dt span.oggi) .hr-sp i:last-child{background:var(--accento)!important;opacity:1}
+.tgl.on{background:var(--accento)!important}
+#hrAv{border-color:var(--bordo)!important}
+.allBtn .ic,.bkbtn .ic,.btnpieno .ic{margin-right:8px;vertical-align:-4px}
+.modal label .ic,#dAll label .ic{width:16px;height:16px;margin-left:6px;vertical-align:-3px;color:var(--muto)}
+.card h4,.modal h3,.sottotit{font-weight:600!important}
+.azti{background:var(--sup)!important;box-shadow:none!important}
+.azti.on{background:var(--sup2)!important;color:var(--testo)!important;border:1px solid var(--accento)!important}
