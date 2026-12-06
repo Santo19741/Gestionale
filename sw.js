@@ -1,4 +1,4 @@
-const CACHE = 'gestionale-v10';
+const CACHE = 'gestionale-v11';
 const FILE = ['./', './index.html', './style.css?v=7', './app.js?v=7', './azioni.js?v=7', './riepilogo.js?v=7', './pensione.js?v=7', './impostazioni.js?v=9', './conti.js?v=1', './aspetto.js?v=1', './aspetto.css?v=1', './aspetto2.js?v=1', './aspetto2.css?v=1', './manifest.json', './icona.png'];
 
 self.addEventListener('install', e => {

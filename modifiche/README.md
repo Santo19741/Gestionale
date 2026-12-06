@@ -124,6 +124,11 @@ Le voci fino al 5 dicembre sono ricostruite dalla cronologia di GitHub e dalle n
 - **~ Tasti "Elimina"** con scritta rossa su sfondo neutro.
   *Perché:* i blocchi rossi pieni erano troppo forti.
 
+## 6 dicembre — Avvisi
+
+- **~ Avvisi in una campanella**: i riquadri arancioni in Home (backup, fondo pensione, investimenti da assegnare) ora stanno dietro una campanella in alto, con un numerino. Tocchi la campanella per leggerli; tocchi un avviso per andare alla pagina giusta.
+  *Perché:* lasciare la Home più pulita.
+
 ---
 
 ## Come tornare indietro
