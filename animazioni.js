@@ -1,6 +1,8 @@
 /* Animazioni con Anime.js (MIT, Julian Garnier): cifre che scorrono, voci nuove, riquadri, grafici del Riepilogo */
 (function(){
-var CDN='https://cdn.jsdelivr.net/npm/animejs@4.5.0/dist/bundles/anime.umd.min.js';
+/* copia esatta del file pubblicato dall'autore su GitHub (versione v4.5.0); l'impronta blocca qualunque versione alterata */
+var CDN='https://cdn.jsdelivr.net/gh/juliangarnier/anime@v4.5.0/dist/bundles/anime.umd.min.js';
+var IMPRONTA='sha384-InMmvD3VoYcY7hGjSC80aLb2bNNE4CzpX+Eq6FVDlmB0IKgDvmfPw4UY8L/M++iG';
 function ridotte(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
 function A(){return window.anime&&window.anime.animate?window.anime:null;}
 /* "1.604,30 €" / "-208,80 €" -> numero */
@@ -140,7 +142,7 @@ function prova(){if(collegato)return;if(document.getElementById('cnCard')||++ten
 function avvia(){prova();tuttiOverlay();osservaGrafici();setTimeout(tuttiOverlay,1500);}
 if(A())avvia();
 else{
-  var s=document.createElement('script');s.src=CDN;s.async=true;s.crossOrigin='anonymous';
+  var s=document.createElement('script');s.src=CDN;s.async=true;s.crossOrigin='anonymous';s.integrity=IMPRONTA;
   s.onload=avvia;
   document.head.appendChild(s);
 }
