@@ -69,3 +69,4 @@ var b=document.getElementById('btnTema');if(b)b.innerHTML=ic(tm==='scuro'?'sole'
 var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',tm==='scuro'?'#0e1110':'#f5f6f5');
 pulisci();
 })();
+(function(){var s=document.createElement('script');s.src='aspetto2.js?v=1';document.body.appendChild(s);})();
