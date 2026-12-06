@@ -155,6 +155,11 @@ Le voci fino al 5 dicembre sono ricostruite dalla cronologia di GitHub e dalle n
 
   *Perché:* l'hai chiesto tu, per rendere l'app più viva. Se il telefono ha "riduci animazioni" attivo, non si muove niente; durante la ricerca le voci non si animano. Senza internet al primo avvio l'app funziona uguale, solo senza animazioni.
 
+## 6 dicembre (sera) — Sicurezza, primo passo
+
+- **~ Anime.js con impronta di controllo**: ora arriva dalla copia ufficiale dell'autore (v4.5.0) e il telefono la usa solo se l'impronta corrisponde. Una versione alterata viene rifiutata e l'app resta senza animazioni ma sicura.
+  *Perché:* primo passo prima di portare i dati online; il codice preso da altri siti non deve poter leggere i tuoi dati.
+
 ---
 
 ## Come tornare indietro
