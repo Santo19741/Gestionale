@@ -41,7 +41,7 @@ function api(path,o){
   o=o||{};var h={'apikey':CHIAVE_PUB,'Content-Type':'application/json'};
   for(var x in (o.headers||{}))h[x]=o.headers[x];
   if(o.auth!==false&&S&&S.at)h.Authorization='Bearer '+S.at;
-  return fetch(URLS+path,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(function(r){
+  return fetch(URLS+path,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined}).catch(function(){throw new Error('Nessuna connessione: riprovo appena torna internet.');}).then(function(r){
     return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}
       if(!r.ok){var e=new Error(traduci((j&&(j.msg||j.message||j.error_description||j.error))||('errore '+r.status),j&&(j.error_code||j.code)));e.status=r.status;e.code=j&&(j.error_code||j.code);throw e;}
       return j;});});
@@ -162,6 +162,8 @@ function disegnaCard(){
     h+='<div class="imSub">Account: '+esc(S.email)+'</div>'+
       (st.nuovaFrase?'<div style="margin-top:6px">Scegli la <b>frase segreta</b> che cifra i dati. Almeno 4 parole. <b>Se la perdi, i dati online non si recuperano</b>: scrivila in un posto sicuro.</div>'+campo('syFr','password','Frase segreta','new-password')+campo('syFr2','password','Ripeti la frase segreta','new-password')+bottone('syFrOk','Salva frase',1)
        :'<div style="margin-top:6px">Inserisci la tua frase segreta per aprire i dati su questo dispositivo.</div>'+campo('syFr','password','Frase segreta','current-password')+bottone('syFrOk','Apri',1))+bottone('syEsci','Esci');
+  }else if(!CK){
+    h+='<div class="imSub">Account: '+esc(S.email)+'</div><div style="margin-top:6px">'+(st.caricando?'Collegamento in corso…</div>':'Non riesco ad aprire i dati online.</div>'+bottone('syRiprova','Riprova',1))+bottone('syEsci','Esci');
   }else{
     var mf=verificati().length;
     h+='<div class="imSub">Account: '+esc(S.email)+' · dati cifrati sul telefono'+(mf?' · codice a 6 cifre attivo':'')+'</div>'+
@@ -171,10 +173,15 @@ function disegnaCard(){
   if(st.msg)h+='<div style="margin-top:8px;color:var(--verde);font-size:13px">'+esc(st.msg)+'</div>';
   if(st.err)h+='<div style="margin-top:8px;color:var(--rosso);font-size:13px">'+esc(st.err)+'</div>';
   if(st.occupato)h+='<div style="margin-top:8px;color:var(--sub);font-size:13px">Un momento…</div>';
-  card.innerHTML=h;collega();avviso();
+  card.innerHTML=h;
+  var em=document.getElementById('syEmail');if(em&&campi.syEmail)em.value=campi.syEmail;
+  collega();avviso();
 }
-function val(id){var e=document.getElementById(id);return e?e.value.trim():'';}
-function fai(fn){return function(){if(st.occupato)return;st.occupato=true;st.err='';st.msg='';disegnaCard();
+/* i campi si leggono PRIMA di ridisegnare la scheda, altrimenti risulterebbero vuoti */
+var campi={};
+function val(id){return String(campi[id]||'').trim();}
+function grezzo(id){return String(campi[id]||'');}
+function fai(fn){return function(){if(st.occupato)return;campi={};if(card)card.querySelectorAll('input').forEach(function(i){campi[i.id]=i.value;});st.occupato=true;st.err='';st.msg='';disegnaCard();
   Promise.resolve().then(fn).then(function(){st.occupato=false;disegnaCard();},function(e){st.occupato=false;st.err=e&&e.message||String(e);disegnaCard();});};}
 function click(id,fn){var b=document.getElementById(id);if(b)b.onclick=fai(fn);}
 function dopoAccesso(){
@@ -188,9 +195,9 @@ function dopoAccesso(){
   });
 }
 function collega(){
-  click('syAccedi',function(){var e=val('syEmail'),p=document.getElementById('syPw').value;if(!e||!p)throw new Error('Scrivi email e password.');
+  click('syAccedi',function(){var e=val('syEmail'),p=grezzo('syPw');if(!e||!p)throw new Error('Scrivi email e password.');
     return api('/auth/v1/token?grant_type=password',{method:'POST',auth:false,body:{email:e,password:p}}).then(function(j){salvaSess(j);return dopoAccesso();});});
-  click('syReg',function(){var e=val('syEmail'),p=document.getElementById('syPw').value;
+  click('syReg',function(){var e=val('syEmail'),p=grezzo('syPw');
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))throw new Error('Email non valida.');
     if(p.length<10)throw new Error('La password deve avere almeno 10 caratteri.');
     return api('/auth/v1/signup?redirect_to='+encodeURIComponent(sito()),{method:'POST',auth:false,body:{email:e,password:p}}).then(function(){st.msg='Account creato. Apri l\'email che ti è arrivata, clicca il link di conferma, poi torna qui e premi Accedi.';});});
@@ -203,10 +210,11 @@ function collega(){
   click('syMfaNo',function(){var id=st.mfa&&st.mfa.id;st.mfa=null;if(id)return api('/auth/v1/factors/'+id,{method:'DELETE'}).catch(function(){});});
   click('syMfaOk',function(){var c=val('syCod');if(!/^\d{6}$/.test(c))throw new Error('Il codice ha 6 cifre.');
     var id=st.mfa.id;return api('/auth/v1/factors/'+id+'/challenge',{method:'POST',body:{}}).then(function(ch){return api('/auth/v1/factors/'+id+'/verify',{method:'POST',body:{challenge_id:ch.id,code:c}});}).then(function(j){salvaSess(j);st.mfa=null;st.msg='Codice a 6 cifre attivato. Da ora serve per accedere.';return utente();});});
-  click('syFrOk',function(){var f=document.getElementById('syFr').value;
-    if(st.nuovaFrase){var f2=document.getElementById('syFr2').value;if(f!==f2)throw new Error('Le due frasi non coincidono.');if(f.trim().split(/\s+/).length<4||f.length<16)throw new Error('Usa almeno 4 parole (16 caratteri).');
+  click('syFrOk',function(){var f=grezzo('syFr');
+    if(st.nuovaFrase){var f2=grezzo('syFr2');if(f!==f2)throw new Error('Le due frasi non coincidono.');if(f.trim().split(/\s+/).length<4||f.length<16)throw new Error('Usa almeno 4 parole (16 caratteri).');
       return impostaFrase(f).then(function(){st.serveFrase=false;st.msg='Frase salvata. Primo invio dei dati in corso.';return sincronizza();});}
     return apriConFrase(f).then(function(){st.serveFrase=false;return sincronizza();});});
+  click('syRiprova',function(){return dopoAccesso();});
   click('sySync',function(){return sincronizza().then(function(){st.msg=st.err?'':'Sincronizzato.';});});
   click('syEsci',function(){var at=S;return (at?token().then(function(){return api('/auth/v1/logout',{method:'POST'});}).catch(function(){}):Promise.resolve()).then(function(){
     S=null;CK=null;meta={};st.serveCodice=st.serveFrase=false;st.mfa=null;['syncSessione','syncMeta','syncUltima','syncLocale'].forEach(function(k){oRem.call(LS,k);});return idbDel('aes');}).then(function(){st.msg='Sei uscito. I dati restano su questo telefono.';});});
@@ -223,7 +231,7 @@ function avvia(){
   var imp=document.getElementById('impostazioni');
   if(imp&&!document.getElementById('syCard')){card=document.createElement('div');card.className='card';card.id='syCard';imp.appendChild(card);}
   disegnaCard();
-  if(S)dopoAccesso().then(disegnaCard,function(e){st.err=e.message;disegnaCard();});
+  if(S){st.caricando=true;disegnaCard();dopoAccesso().then(function(){st.caricando=false;disegnaCard();},function(e){st.caricando=false;st.err=e.message;disegnaCard();});}
 }
 if(document.readyState==='complete')setTimeout(avvia,300);else window.addEventListener('load',function(){setTimeout(avvia,300);});
 window.__sync={sincronizza:sincronizza,stato:function(){return {accesso:!!S,email:S&&S.email,chiave:!!CK,aal:S&&aal(),meta:meta,err:st.err};}};
