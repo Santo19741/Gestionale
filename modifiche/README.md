@@ -144,10 +144,22 @@ Le voci fino al 5 dicembre sono ricostruite dalla cronologia di GitHub e dalle n
 - **− Graffetta doppia**: negli allegati resta una sola graffetta, quella del bottone (anche nel dettaglio della voce).
   *Perché:* l'etichetta "Allegati" e il bottone avevano la stessa icona ripetuta.
 
+## 6 dicembre (sera) — Animazioni
+
+- **+ Animazioni con Anime.js** (animazioni.js, libreria gratuita caricata da internet e salvata dal telefono per l'uso offline):
+  - le cifre di "Ti rimane questo mese", Entrate, Spese e Accumulo scorrono fino al valore nuovo, e ripartono da zero dopo lo sblocco;
+  - nella schermata di sblocco il saldo conta da zero alla cifra;
+  - una voce appena aggiunta entra da sinistra con una riga verde per un attimo;
+  - i riquadri (nuova voce, dettaglio…) si aprono salendo;
+  - nel Riepilogo e in Per categoria le barre crescono dal basso e le fette della torta si aprono.
+
+  *Perché:* l'hai chiesto tu, per rendere l'app più viva. Se il telefono ha "riduci animazioni" attivo, non si muove niente; durante la ricerca le voci non si animano. Senza internet al primo avvio l'app funziona uguale, solo senza animazioni.
+
 ---
 
 ## Come tornare indietro
 
 - Grafica: togliendo la riga che carica aspetto.js in riepilogo.js si torna alla grafica di prima del 6 dicembre.
 - Ogni versione precedente resta nella cronologia di GitHub (Commits).
-- Pulizia scritte: togliendo l'ultima riga di aspetto.js (quella che carica pulizia.js) tornano i titoli di prima.
+- Pulizia scritte: togliendo la riga di aspetto.js che carica pulizia.js tornano i titoli di prima.
+- Animazioni: togliendo la riga di aspetto.js che carica animazioni.js l'app torna ferma come prima.
