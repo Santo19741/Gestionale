@@ -1,5 +1,5 @@
 const CACHE = 'gestionale-v13';
-const FILE = ['./', './index.html', './style.css?v=7', './app.js?v=7', './azioni.js?v=7', './riepilogo.js?v=7', './pensione.js?v=7', './impostazioni.js?v=9', './conti.js?v=1', './aspetto.js?v=1', './aspetto.css?v=1', './aspetto2.js?v=1', './aspetto2.css?v=1', './pulizia.js?v=1', './manifest.json', './icona.png'];
+const FILE = ['./', './index.html', './style.css?v=7', './app.js?v=7', './azioni.js?v=7', './riepilogo.js?v=7', './pensione.js?v=7', './impostazioni.js?v=9', './conti.js?v=1', './aspetto.js?v=1', './aspetto.css?v=1', './aspetto2.js?v=1', './aspetto2.css?v=1', './pulizia.js?v=1', './animazioni.js?v=1', './manifest.json', './icona.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILE.map(u => new Request(u, {cache: 'reload'})))));
@@ -18,7 +18,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const host = new URL(e.request.url).hostname;
-  if (host === 'fonts.googleapis.com' || host === 'fonts.gstatic.com') {
+  if (host === 'fonts.googleapis.com' || host === 'fonts.gstatic.com' || host === 'cdn.jsdelivr.net') {
     e.respondWith(
       caches.match(e.request).then(c => c || fetch(e.request).then(r => {
         if (r && (r.ok || r.type === 'opaque')) { const copia = r.clone(); caches.open(CACHE).then(k => k.put(e.request, copia)).catch(() => {}); }

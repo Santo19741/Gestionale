@@ -71,3 +71,4 @@ pulisci();
 })();
 (function(){var s=document.createElement('script');s.src='aspetto2.js?v=1';document.body.appendChild(s);})();
 (function(){var s=document.createElement('script');s.src='pulizia.js?v=1';document.body.appendChild(s);})();
+(function(){var s=document.createElement('script');s.src='animazioni.js?v=1';document.body.appendChild(s);})();
