@@ -206,10 +206,35 @@ Le voci fino al 5 dicembre sono ricostruite dalla cronologia di GitHub e dalle n
   *Perché:* l'hai chiesto tu, il campo unico in fondo era scomodo e brutto.
 - **Test**: 63 controlli superati (tra cui digitazione, cancella, codice incompleto, sbagliato, incollato, chiusura e riapertura, ricarica), più i 10 utenti virtuali senza errori. **1 errore trovato e corretto**: il messaggio di errore nel riquadro usciva grigio invece che rosso (nome di classe già usato dall'app per i bottoni).
 
-## 7 dicembre (pomeriggio) — Passaggio a Claude Code
+## 7 dicembre (sera) — Controllo plugin, Supabase più sicuro e test di sicurezza
 
-- **+ CLAUDE.md** nella cartella principale: descrive il progetto, i file, le regole di lavoro (registro, anteprime, testi corti, sicurezza, test prima di pubblicare) e le cose ancora aperte. Non cambia niente nell'app.
-  *Perché:* hai deciso di continuare il gestionale con Claude Code sul computer; questo file viene letto da solo a ogni sessione, così il contesto delle chat non si perde.
+- **Controllo dei plugin installati** (7): letto il codice di ognuno. Nessuno manda dati in rete da solo. Consigliato di togliere gia-chief-of-staff, il plugin github (doppione del connettore) e i tutor doppi; scollegare i connettori non usati.
+- **+ CLAUDE.md** aggiornato nella cartella sul Desktop: regole di lavoro, com'è fatta l'app e cose da fare, letto da Claude Code a ogni avvio. Su GitHub resta la versione di stamattina; quella nuova, che elenca i punti deboli, sta solo sul Desktop.
+- **Email che non arrivava**: l'account era già confermato dal 6 dicembre alle 21:06. Rifacendo "Crea account" con la stessa email Supabase risponde "ok" ma non manda niente, per non svelare chi è iscritto.
+  - **~ L'app ora lo riconosce** e dice "Questa email ha già un account: usa Accedi", passando ad Accedi con l'email già scritta.
+- **Supabase, impostazioni:**
+  - password minimo 8 caratteri con maiuscola, minuscola, numero e segno speciale, controllate anche dal server;
+  - codice email di 6 cifre (era 8), valido 15 minuti (era 1 ora);
+  - accesso con link magico spento (l'app non lo usa, era una porta in più);
+  - per cambiare password servono un accesso recente e la password attuale;
+  - **registrazioni chiuse** (Andrea è già registrato): si riaprono quando ci sarà un servizio di posta per tutti.
+  *Perché:* le regole solo nell'app si aggirano chiamando il server a mano.
+- **+ Regola "una lettera minuscola"** nell'elenco della password, come richiede ora il server.
+- **Non ancora fatto**: il testo dell'email (codice al posto del link) si cambia solo con un servizio di posta proprio (SMTP, es. Brevo o Resend). Serve un account di Andrea.
+- **Test di sicurezza** (37 attacchi al server, tutti respinti):
+  - senza login: leggere, scrivere, modificare, cancellare, SQL injection, tabelle interne, elenco utenti;
+  - token falsi (firma inventata, "amministratore" senza firma);
+  - registrazione e accesso: password deboli inviate al server, link magico, accesso anonimo, scoperta di chi è iscritto, SQL injection nell'email (bloccata dal firewall di Supabase);
+  - un utente contro un altro (prova annullata alla fine, database verificato pulito): non legge, non modifica, non cancella, non scrive a nome dell'altro, non spegne la sicurezza, non cancella la tabella, non crea funzioni, niente dati oltre 5 MB, niente date false.
+  - Security Advisor: 0 errori; 1 avviso (protezione password rubate, solo piano a pagamento).
+- **Falle trovate e corrette nell'app** (app.js): con un **file di backup truccato** si poteva eseguire codice nascosto e leggere i dati in chiaro. I dati online invece sono cifrati, quindi non erano un rischio.
+  - Icone personalizzate e colori delle categorie non venivano ripuliti. Ora lo sono sempre; il colore è accettato solo se è un vero codice colore; il ripulitore neutralizza anche l'apostrofo.
+  - Un test con **ogni campo avvelenato uno per uno** (128 prove) ha trovato altri **17 campi numerici** pericolosi: importi, giorni, versamenti, valore quota, numero quote e identificativi di investimenti e fondo pensione.
+  - **+ Controllo all'ingresso del backup**: i numeri devono essere numeri, codici e date solo caratteri normali, gli allegati solo immagini/file incorporati. Un file manomesso viene rifiutato e l'app dice quale campo non va. Gli importi scritti come testo ("12,50") vengono convertiti.
+  - Verifica: 40 backup truccati su 40 rifiutati, nessun codice eseguito, dati esistenti intatti; backup normali, uno esportato dall'app e reimportato e uno vecchio funzionano.
+- **+ Protezione contro le cornici** (clickjacking): se un altro sito apre il Gestionale dentro una sua pagina, l'app diventa invisibile e non cliccabile.
+- **Cancello "senza account non si entra"**: pronto e testato (78 controlli), **non pubblicato** su richiesta di Andrea. Resta "Continua senza account" finché le email non arrivano a tutti. Il file pronto è sul Desktop in `_pronto/`.
+- **Test**: 67 controlli, 10 utenti virtuali, 128 prove con campi avvelenati, 40 backup truccati, pagina pirata: nessun errore.
 
 ---
 
