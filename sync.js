@@ -166,7 +166,21 @@ cssS.textContent='.syTab{display:flex;gap:4px;padding:4px;border-radius:12px;bac
 '#syBenv .bvB{display:block;width:100%;padding:15px;border-radius:14px;font-size:16px;margin-bottom:10px;border:1px solid var(--bordo);background:transparent;color:var(--testo)}'+
 '#syBenv .bvB.pieno{background:var(--acc,#3ccf7e);color:var(--suAcc,#06140c);border:0;font-weight:600}'+
 '#syBenv .bvL{display:block;margin:18px auto 0;border:0;background:transparent;color:var(--sub);font-size:14px;text-decoration:underline}'+
-'#syBenv .card{margin:0}';
+'#syBenv .card{margin:0}'+
+'#syOtpM{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}#syOtpM.on{display:flex}'+
+'#syOtpM .otpBox{position:relative;width:100%;max-width:380px;background:var(--sup,#161a18);color:var(--testo);border:1px solid var(--bordo);border-radius:20px;padding:26px 20px 18px;box-sizing:border-box;text-align:center}'+
+'#syOtpM .otpX{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;background:transparent;color:var(--sub);font-size:24px;line-height:1}'+
+'#syOtpM .otpI{width:46px;height:46px;margin:0 auto 10px;border-radius:50%;background:rgba(60,207,126,.14);color:var(--acc,#3ccf7e);display:flex;align-items:center;justify-content:center}'+
+'#syOtpM .otpT{font-size:19px;font-weight:600}#syOtpM .otpS{font-size:13px;color:var(--sub);line-height:1.5;margin:6px 0 18px;word-break:break-word}'+
+'#syOtpM .otpC{display:flex;gap:8px;justify-content:center}'+
+'#syOtpM .otpC input{width:44px;height:56px;padding:0;box-sizing:border-box;text-align:center;font-size:24px;font-weight:600;border-radius:12px;border:1.5px solid var(--bordo);background:var(--input);color:var(--testo);caret-color:var(--acc,#3ccf7e);outline:none;transition:border-color .15s}'+
+'#syOtpM .otpC input:focus{border-color:var(--acc,#3ccf7e)}#syOtpM .otpC input.pieno{border-color:rgba(60,207,126,.55)}'+
+'#syOtpM.err .otpC input{border-color:var(--rosso,#e5534b)}#syOtpM.err .otpC{animation:otpScuoti .35s}'+
+'@keyframes otpScuoti{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}'+
+'#syOtpM .otpE{min-height:18px;font-size:13px;margin:12px 0 4px}#syOtpM .otpE.eNo{color:var(--rosso,#e5534b)}#syOtpM .otpE.eSi{color:var(--verde,#3ccf7e)}'+
+'#syOtpM .otpOk{width:100%;padding:13px;border-radius:12px;border:0;font-size:16px;font-weight:600;background:var(--acc,#3ccf7e);color:var(--suAcc,#06140c)}#syOtpM .otpOk:disabled{opacity:.5}'+
+'#syOtpM .otpL{display:flex;justify-content:space-between;margin-top:12px}#syOtpM .otpL button{border:0;background:transparent;color:var(--sub);font-size:13px;padding:8px 4px;text-decoration:underline}'+
+'@media (prefers-reduced-motion:reduce){#syOtpM.err .otpC{animation:none}}';
 document.head.appendChild(cssS);
 function campo(id,tipo,ph,ac,extra){return '<input id="'+id+'" type="'+tipo+'" placeholder="'+ph+'" autocomplete="'+(ac||'off')+'" '+(extra||'')+' style="width:100%;box-sizing:border-box;margin:4px 0;padding:11px 10px;border-radius:10px;border:1px solid var(--bordo);background:var(--input);color:var(--testo);font-size:16px">';}
 function campoPw(id,ph,ac){return '<div class="syPwBox">'+campo(id,'password',ph,ac)+'<button type="button" class="syOcchio" data-per="'+id+'" aria-label="Mostra password" aria-pressed="false">'+OCCHIO+'</button></div>';}
@@ -179,11 +193,9 @@ function disegnaCard(){
   if(!card)return;
   var h='<h4>Account</h4>',at=attesa();
   if(!S&&at){
-    h+='<div style="margin-top:4px">Ti abbiamo mandato un <b>codice di 6 cifre</b> a <b>'+esc(at.email)+'</b>.</div>'+
-      '<div class="imSub">Arriva da noreply@mail.app.supabase.io: se non lo vedi, guarda nello spam.</div>'+
-      campo('syOtp','text','123456','one-time-code','inputmode="numeric" maxlength="8"')+
-      bottone('syOtpOk','Conferma',1)+bottone('syOtpRe','Rimanda il codice')+bottone('syOtpNo','Cambia email')+
-      '<div class="imSub" style="margin-top:8px">Se invece del codice ti arriva un link, aprilo da questo telefono: entri lo stesso.</div>';
+    h+='<div style="margin-top:4px">Codice di conferma inviato a <b>'+esc(at.email)+'</b>.</div>'+
+      '<div class="imSub">Se invece del codice ti arriva un link, aprilo da questo telefono: entri lo stesso.</div>'+
+      bottone('syOtpApri','Inserisci il codice',1)+bottone('syOtpNo','Cambia email');
   }else if(!S){
     var crea=st.modo==='crea';
     h+='<div class="syTab"><button data-modo="accedi" class="'+(crea?'':'on')+'">Accedi</button><button data-modo="crea" class="'+(crea?'on':'')+'">Crea account</button></div>'+
@@ -219,6 +231,7 @@ function disegnaCard(){
   card.innerHTML=h;
   var em=document.getElementById('syEmail');if(em&&campi.syEmail)em.value=campi.syEmail;
   collega();avviso();avvisaStato();benvenutoAgg();
+  if(!S&&at){if(!otpChiuso)apriOtp();}else chiudiOtp();
 }
 /* i campi si leggono PRIMA di ridisegnare la scheda, altrimenti risulterebbero vuoti */
 var campi={};
@@ -256,18 +269,16 @@ function collega(){
   var ap=document.getElementById('syApri');if(ap)ap.onclick=function(){st.aperto=!st.aperto;st.msg='';disegnaCard();};
   click('syAccedi',function(){var e=val('syEmail'),p=grezzo('syPw');if(!e||!p)throw new Error('Scrivi email e password.');
     return api('/auth/v1/token?grant_type=password',{method:'POST',auth:false,body:{email:e,password:p}}).then(function(j){salvaSess(j);return dopoAccesso();},function(err){
-      if(err.code==='email_not_confirmed'){scrivi('syncAttesa',{email:e,t:Date.now()});return api('/auth/v1/resend',{method:'POST',auth:false,body:{type:'signup',email:e}}).catch(function(){}).then(function(){st.msg='Devi ancora confermare l\'email: ti ho rimandato il codice.';});}
+      if(err.code==='email_not_confirmed'){scrivi('syncAttesa',{email:e,t:Date.now()});otpChiuso=false;return api('/auth/v1/resend',{method:'POST',auth:false,body:{type:'signup',email:e}}).catch(function(){}).then(function(){st.msg='Devi ancora confermare l\'email: ti ho rimandato il codice.';});}
       throw err;});});
   click('syReg',function(){var e=val('syEmail'),p=grezzo('syPw');
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))throw new Error('Email non valida.');
     if(!pwOk(p))throw new Error('La password non rispetta ancora tutte le regole (vedi elenco).');
     return api('/auth/v1/signup?redirect_to='+encodeURIComponent(sito()),{method:'POST',auth:false,body:{email:e,password:p}}).then(function(j){
       if(j&&j.access_token){salvaSess(j);return dopoAccesso();}/* se la conferma email fosse spenta */
-      scrivi('syncAttesa',{email:e,t:Date.now()});});});
-  click('syOtpOk',function(){var c=val('syOtp').replace(/\s/g,''),a=attesa();if(!/^\d{6,8}$/.test(c))throw new Error('Il codice è fatto di 6 cifre.');if(!a)throw new Error('Richiesta scaduta: rifai la registrazione.');
-    return verificaOtp(a.email,c);});
-  click('syOtpRe',function(){var a=attesa();if(!a)return;return api('/auth/v1/resend',{method:'POST',auth:false,body:{type:'signup',email:a.email}}).then(function(){a.t=Date.now();scrivi('syncAttesa',a);st.msg='Codice rimandato. Può volerci un minuto.';});});
-  click('syOtpNo',function(){var a=attesa();LS.removeItem('syncAttesa');campi={syEmail:a?a.email:''};st.modo='crea';});
+      scrivi('syncAttesa',{email:e,t:Date.now()});otpChiuso=false;});});
+  var oa=document.getElementById('syOtpApri');if(oa)oa.onclick=function(){otpChiuso=false;apriOtp();};
+  click('syOtpNo',function(){var a=attesa();LS.removeItem('syncAttesa');chiudiOtp();campi={syEmail:a?a.email:''};st.modo='crea';});
   click('syCodOk',function(){var c=val('syCod'),f=verificati()[0];if(!/^\d{6}$/.test(c))throw new Error('Il codice ha 6 cifre.');
     return api('/auth/v1/factors/'+f.id+'/challenge',{method:'POST',body:{}}).then(function(ch){return api('/auth/v1/factors/'+f.id+'/verify',{method:'POST',body:{challenge_id:ch.id,code:c}});}).then(function(j){salvaSess(j);st.serveCodice=false;return dopoAccesso();});});
   click('syMfa',function(){
@@ -287,12 +298,70 @@ function collega(){
     S=null;CK=null;meta={};st.serveCodice=st.serveFrase=false;st.mfa=null;st.aperto=false;['syncSessione','syncMeta','syncUltima','syncLocale'].forEach(function(k){oRem.call(LS,k);});return idbDel('aes');}).then(function(){st.msg='Sei uscito. I dati restano su questo telefono.';});});
 }
 
+/* ---------- riquadro del codice di conferma: 6 caselle, una per cifra ---------- */
+var otpM=null,otpChiuso=false,otpOcc=false,N_CIFRE=6;
+function otpCaselle(){return otpM?[].slice.call(otpM.querySelectorAll('.otpC input')):[];}
+function otpMsg(t,tipo){var e=otpM.querySelector('.otpE');e.textContent=t||'';e.className='otpE'+(tipo?' '+tipo:'');}
+function otpRiempi(da,cifre){var c=otpCaselle(),i=da;
+  for(var k=0;k<cifre.length&&i<c.length;k++,i++){c[i].value=cifre[k];c[i].classList.add('pieno');}
+  otpM.classList.remove('err');otpMsg('');
+  var vuota=c.filter(function(x){return !x.value;})[0];
+  if(vuota)vuota.focus();else{c[c.length-1].focus();otpInvia();}}
+function otpCostruisci(){
+  otpM=document.createElement('div');otpM.id='syOtpM';
+  var cas='';for(var i=0;i<N_CIFRE;i++)cas+='<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="'+N_CIFRE+'" autocomplete="'+(i?'off':'one-time-code')+'" aria-label="Cifra '+(i+1)+' di '+N_CIFRE+'">';
+  otpM.innerHTML='<div class="otpBox" role="dialog" aria-modal="true" aria-labelledby="otpT"><button class="otpX" aria-label="Chiudi">×</button>'+
+    '<div class="otpI">'+SV.replace('width="20" height="20"','width="22" height="22"')+'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>'+
+    '<div class="otpT" id="otpT">Codice di conferma email</div><div class="otpS"></div>'+
+    '<div class="otpC">'+cas+'</div><div class="otpE" aria-live="polite"></div>'+
+    '<button class="otpOk">Conferma</button><div class="otpL"><button class="otpRe">Rimanda il codice</button><button class="otpNo">Cambia email</button></div></div>';
+  document.body.appendChild(otpM);
+  otpCaselle().forEach(function(inp,i){
+    inp.addEventListener('input',function(){var d=inp.value.replace(/\D/g,'');
+      if(!d){inp.value='';inp.classList.remove('pieno');return;}
+      inp.value='';otpRiempi(i,d.split(''));});
+    inp.addEventListener('keydown',function(e){var c=otpCaselle();
+      if(e.key==='Backspace'&&!inp.value&&i>0){e.preventDefault();c[i-1].value='';c[i-1].classList.remove('pieno');c[i-1].focus();}
+      else if(e.key==='ArrowLeft'&&i>0){e.preventDefault();c[i-1].focus();}
+      else if(e.key==='ArrowRight'&&i<c.length-1){e.preventDefault();c[i+1].focus();}
+      else if(e.key==='Enter'){e.preventDefault();otpInvia();}});
+    inp.addEventListener('paste',function(e){var t=((e.clipboardData||window.clipboardData).getData('text')||'').replace(/\D/g,'');if(!t)return;e.preventDefault();
+      otpCaselle().forEach(function(x){x.value='';x.classList.remove('pieno');});otpRiempi(0,t.slice(0,N_CIFRE).split(''));});
+    inp.addEventListener('focus',function(){inp.select();});
+  });
+  otpM.querySelector('.otpOk').onclick=otpInvia;
+  otpM.querySelector('.otpX').onclick=function(){otpChiuso=true;chiudiOtp();};
+  otpM.addEventListener('click',function(e){if(e.target===otpM){otpChiuso=true;chiudiOtp();}});
+  otpM.querySelector('.otpRe').onclick=function(){var a=attesa();if(!a||otpOcc)return;otpOcc=true;otpMsg('Invio in corso…');
+    api('/auth/v1/resend',{method:'POST',auth:false,body:{type:'signup',email:a.email}}).then(function(){a.t=Date.now();scrivi('syncAttesa',a);otpMsg('Codice rimandato. Può volerci un minuto.','eSi');},function(e){otpMsg(e.message,'eNo');}).then(function(){otpOcc=false;});};
+  otpM.querySelector('.otpNo').onclick=function(){var a=attesa();LS.removeItem('syncAttesa');chiudiOtp();campi={syEmail:a?a.email:''};st.modo='crea';st.err='';st.msg='';disegnaCard();};
+}
+function apriOtp(){
+  var a=attesa();if(!a||S)return chiudiOtp();
+  if(!otpM)otpCostruisci();
+  otpM.querySelector('.otpS').innerHTML='Inserisci le '+N_CIFRE+' cifre che abbiamo mandato a<br><b>'+esc(a.email)+'</b><br>Mittente: noreply@mail.app.supabase.io. Guarda anche nello spam.';
+  if(!otpM.classList.contains('on')){otpM.classList.add('on');otpM.classList.remove('err');otpMsg('');
+    setTimeout(function(){var c=otpCaselle(),v=c.filter(function(x){return !x.value;})[0]||c[0];if(v)v.focus();},60);}
+}
+function chiudiOtp(){if(otpM)otpM.classList.remove('on');}
+function otpInvia(){
+  var c=otpCaselle(),cod=c.map(function(x){return x.value;}).join(''),a=attesa();
+  if(otpOcc)return;
+  if(cod.length<N_CIFRE){otpMsg('Mancano '+(N_CIFRE-cod.length)+(N_CIFRE-cod.length===1?' cifra.':' cifre.'),'eNo');return;}
+  if(!a){otpMsg('Richiesta scaduta: rifai la registrazione.','eNo');return;}
+  otpOcc=true;otpM.querySelector('.otpOk').disabled=true;otpMsg('Controllo il codice…');
+  verificaOtp(a.email,cod).then(function(){otpOcc=false;otpM.querySelector('.otpOk').disabled=false;chiudiOtp();st.msg='Email confermata.';disegnaCard();},
+    function(e){otpOcc=false;otpM.querySelector('.otpOk').disabled=false;otpM.classList.add('err');otpMsg(e.message||'Codice sbagliato o scaduto.','eNo');
+      c.forEach(function(x){x.value='';x.classList.remove('pieno');});c[0].focus();
+      setTimeout(function(){if(otpM)otpM.classList.remove('err');},900);disegnaCard();});
+}
+
 /* ---------- primo avvio: prima di tutto, hai un account? ---------- */
 var benv=null;
 function serveBenvenuto(){return !!LS.getItem('nuovoUtente')&&!LS.getItem('benvenutoVisto');}
 function chiudiBenvenuto(){
   LS.setItem('benvenutoVisto','1');
-  var imp=document.getElementById('impostazioni');if(card&&imp)imp.appendChild(card);
+  var imp=document.getElementById('impostazioni');if(card&&imp)imp.insertBefore(card,imp.firstChild);
   if(benv){benv.remove();benv=null;}
   st.msg='';disegnaCard();
 }
@@ -342,7 +411,8 @@ if(/access_token=|error_description=|type=signup/.test(location.hash)){
 }
 function avvia(){
   var imp=document.getElementById('impostazioni');
-  if(imp&&!document.getElementById('syCard')){card=document.createElement('div');card.className='card';card.id='syCard';imp.appendChild(card);}
+  /* l'account è la prima scheda delle Impostazioni */
+  if(imp&&!document.getElementById('syCard')){card=document.createElement('div');card.className='card';card.id='syCard';imp.insertBefore(card,imp.firstChild);}
   benvenuto();
   disegnaCard();
   if(S){st.caricando=true;disegnaCard();dopoAccesso().then(function(){st.caricando=false;disegnaCard();},function(e){st.caricando=false;st.err=e.message;disegnaCard();});}
