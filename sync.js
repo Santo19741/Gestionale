@@ -52,7 +52,7 @@ function api(path,o){
 function traduci(m,c){
   var t={email_not_confirmed:'Email non ancora confermata: apri il link che ti è arrivato.',invalid_credentials:'Email o password sbagliate.',user_already_exists:'Esiste già un account con questa email.',
     signup_disabled:'Le registrazioni sono chiuse.',over_email_send_rate_limit:'Troppe email in poco tempo: riprova tra un\'ora.',email_address_not_authorized:'Questa email non può ricevere la conferma.',
-    weak_password:'Password troppo debole.',mfa_verification_failed:'Codice sbagliato o scaduto.',refresh_token_not_found:'Sessione scaduta: accedi di nuovo.'};
+    weak_password:'Password troppo debole: segui le regole indicate.',otp_expired:'Codice sbagliato o scaduto.',otp_disabled:'Codice non attivo: usa il link nell\'email.',mfa_verification_failed:'Codice sbagliato o scaduto.',refresh_token_not_found:'Sessione scaduta: accedi di nuovo.'};
   return t[c]||m;
 }
 function aal(){try{return JSON.parse(atob(S.at.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).aal;}catch(e){return null;}}
@@ -143,42 +143,82 @@ function avviso(){
 
 /* ---------- scheda nelle Impostazioni ---------- */
 var card=null;
-function campo(id,tipo,ph,ac){return '<input id="'+id+'" type="'+tipo+'" placeholder="'+ph+'" autocomplete="'+(ac||'off')+'" style="width:100%;box-sizing:border-box;margin:4px 0;padding:10px;border-radius:10px;border:1px solid var(--bordo);background:var(--input);color:var(--testo);font-size:15px">';}
-function bottone(id,t,pieno){return '<button id="'+id+'" class="'+(pieno?'ok':'no')+'" style="margin:6px 6px 0 0;padding:10px 14px;border-radius:10px;border:0;font-size:14px">'+t+'</button>';}
+var SV='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+var OCCHIO=SV+'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>';
+var OCCHIO_NO=SV+'<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>';
+var GIU=SV+'<path d="m6 9 6 6 6-6"/></svg>';
+/* regole della password: le stesse vanno impostate anche su Supabase, altrimenti si aggirano chiamando il server a mano */
+var REGOLE=[[/^.{8,}$/,'Almeno 8 caratteri'],[/[A-ZÀ-Ý]/,'Una lettera maiuscola'],[/[0-9]/,'Un numero'],[/[^A-Za-zÀ-ÿ0-9\s]/,'Un segno speciale (! ? @ # …)']];
+function pwOk(p){return REGOLE.every(function(r){return r[0].test(p);});}
+var cssS=document.createElement('style');
+cssS.textContent='.syTab{display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(120,160,140,.15);margin:10px 0 6px}'+
+'.syTab button{flex:1;border:0;border-radius:9px;padding:9px 0;background:transparent;color:var(--sub);font-size:14px}.syTab button.on{background:var(--sup,#161a18);color:var(--testo);font-weight:600}'+
+'.syPwBox{position:relative}.syPwBox input{padding-right:46px!important}'+
+'.syOcchio{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:transparent;color:var(--sub);display:flex;align-items:center;justify-content:center;padding:0}'+
+'.syRegole{list-style:none;margin:6px 0 4px;padding:0;display:none;flex-direction:column;gap:5px;font-size:13px;color:var(--sub)}.syRegole.on{display:flex}'+
+'.syRegole li{display:flex;align-items:center;gap:8px;transition:color .2s}.syRegole li i{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box;flex:none;position:relative;transition:all .2s}'+
+'.syRegole li.si{color:var(--verde,#3ccf7e)}.syRegole li.si i{background:currentColor}.syRegole li.si i::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:7px;border:solid var(--sup,#161a18);border-width:0 2px 2px 0;transform:rotate(45deg)}'+
+'.syRiga{display:flex;align-items:center;gap:12px;width:100%;margin-top:6px;padding:10px 0 2px;border:0;background:transparent;color:var(--testo);text-align:left}'+
+'.syRiga .syPt{width:10px;height:10px;border-radius:50%;flex:none}.syRiga span{flex:1;min-width:0;display:flex;flex-direction:column}.syRiga small{font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+'.syRiga svg{color:var(--sub);transition:transform .2s}.syRiga.on svg{transform:rotate(180deg)}'+
+'#syBenv{position:fixed;inset:0;z-index:9000;background:var(--bg1,#0e1110);overflow:auto;padding:max(40px,env(safe-area-inset-top)) 20px 30px;box-sizing:border-box}'+
+'#syBenv .bvT{font-size:26px;font-weight:600;margin:24px 0 6px}#syBenv .bvS{color:var(--sub);font-size:14px;line-height:1.5;margin-bottom:26px}'+
+'#syBenv .bvB{display:block;width:100%;padding:15px;border-radius:14px;font-size:16px;margin-bottom:10px;border:1px solid var(--bordo);background:transparent;color:var(--testo)}'+
+'#syBenv .bvB.pieno{background:var(--acc,#3ccf7e);color:var(--suAcc,#06140c);border:0;font-weight:600}'+
+'#syBenv .bvL{display:block;margin:18px auto 0;border:0;background:transparent;color:var(--sub);font-size:14px;text-decoration:underline}'+
+'#syBenv .card{margin:0}';
+document.head.appendChild(cssS);
+function campo(id,tipo,ph,ac,extra){return '<input id="'+id+'" type="'+tipo+'" placeholder="'+ph+'" autocomplete="'+(ac||'off')+'" '+(extra||'')+' style="width:100%;box-sizing:border-box;margin:4px 0;padding:11px 10px;border-radius:10px;border:1px solid var(--bordo);background:var(--input);color:var(--testo);font-size:16px">';}
+function campoPw(id,ph,ac){return '<div class="syPwBox">'+campo(id,'password',ph,ac)+'<button type="button" class="syOcchio" data-per="'+id+'" aria-label="Mostra password" aria-pressed="false">'+OCCHIO+'</button></div>';}
+function bottone(id,t,pieno){return '<button id="'+id+'" class="'+(pieno?'ok':'no')+'" style="margin:8px 6px 0 0;padding:11px 16px;border-radius:10px;border:0;font-size:15px">'+t+'</button>';}
 function ora(t){var d=new Date(t);return d.toLocaleDateString('it-IT')+' '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});}
+function attesa(){var a=leggi('syncAttesa');if(a&&a.email&&Date.now()-(a.t||0)<86400000)return a;if(a)LS.removeItem('syncAttesa');return null;}
+var ultimoStato='';
+function avvisaStato(){var k=(S?1:0)+'|'+(CK?1:0);if(k!==ultimoStato){ultimoStato=k;try{window.dispatchEvent(new Event('statoSync'));}catch(e){}}}
 function disegnaCard(){
   if(!card)return;
-  var h='<h4>Online e sincronizzazione</h4>';
-  if(!S){
-    h+='<div class="imSub">Accedi per usare i tuoi dati anche su altri dispositivi. I dati partono cifrati: senza la tua frase segreta nessuno può leggerli.</div>'+
-      campo('syEmail','email','Email','username')+campo('syPw','password','Password (almeno 10 caratteri)','current-password')+
-      bottone('syAccedi','Accedi',1)+bottone('syReg','Crea account');
+  var h='<h4>Account</h4>',at=attesa();
+  if(!S&&at){
+    h+='<div style="margin-top:4px">Ti abbiamo mandato un <b>codice di 6 cifre</b> a <b>'+esc(at.email)+'</b>.</div>'+
+      '<div class="imSub">Arriva da noreply@mail.app.supabase.io: se non lo vedi, guarda nello spam.</div>'+
+      campo('syOtp','text','123456','one-time-code','inputmode="numeric" maxlength="8"')+
+      bottone('syOtpOk','Conferma',1)+bottone('syOtpRe','Rimanda il codice')+bottone('syOtpNo','Cambia email')+
+      '<div class="imSub" style="margin-top:8px">Se invece del codice ti arriva un link, aprilo da questo telefono: entri lo stesso.</div>';
+  }else if(!S){
+    var crea=st.modo==='crea';
+    h+='<div class="syTab"><button data-modo="accedi" class="'+(crea?'':'on')+'">Accedi</button><button data-modo="crea" class="'+(crea?'on':'')+'">Crea account</button></div>'+
+      '<div class="imSub" style="margin:0 0 4px">'+(crea?'I dati partono cifrati: senza la tua frase segreta nessuno può leggerli.':'Hai già un account? Entra con email e password.')+'</div>'+
+      campo('syEmail','email','nome@esempio.it','username','inputmode="email"')+
+      campoPw('syPw','Password',crea?'new-password':'current-password')+
+      (crea?'<ul class="syRegole" id="syRegole">'+REGOLE.map(function(r){return '<li><i></i>'+r[1]+'</li>';}).join('')+'</ul>':'')+
+      bottone(crea?'syReg':'syAccedi',crea?'Crea account':'Accedi',1);
   }else if(st.serveCodice){
-    h+='<div class="imSub">Account: '+esc(S.email)+'</div><div style="margin-top:6px">Inserisci il codice a 6 cifre di Google Authenticator.</div>'+
-      campo('syCod','text','123456','one-time-code')+bottone('syCodOk','Conferma',1)+bottone('syEsci','Esci');
+    h+='<div class="imSub">'+esc(S.email)+'</div><div style="margin-top:6px">Inserisci il codice a 6 cifre di Google Authenticator.</div>'+
+      campo('syCod','text','123456','one-time-code','inputmode="numeric" maxlength="6"')+bottone('syCodOk','Conferma',1)+bottone('syEsci','Esci');
   }else if(st.mfa){
     h+='<div class="imSub">Inquadra il codice con Google Authenticator (o scrivi la chiave), poi inserisci le 6 cifre.</div>'+
       '<div style="background:#fff;border-radius:12px;padding:8px;width:180px;margin:8px 0"><img alt="Codice QR" src="'+esc(st.mfa.qr)+'" style="width:164px;height:164px;display:block"></div>'+
       '<div style="font:12px monospace;word-break:break-all;color:var(--sub)">'+esc(st.mfa.segreto)+'</div>'+
-      campo('syCod','text','123456','one-time-code')+bottone('syMfaOk','Attiva',1)+bottone('syMfaNo','Annulla');
+      campo('syCod','text','123456','one-time-code','inputmode="numeric" maxlength="6"')+bottone('syMfaOk','Attiva',1)+bottone('syMfaNo','Annulla');
   }else if(st.serveFrase){
-    h+='<div class="imSub">Account: '+esc(S.email)+'</div>'+
-      (st.nuovaFrase?'<div style="margin-top:6px">Scegli la <b>frase segreta</b> che cifra i dati. Almeno 4 parole. <b>Se la perdi, i dati online non si recuperano</b>: scrivila in un posto sicuro.</div>'+campo('syFr','password','Frase segreta','new-password')+campo('syFr2','password','Ripeti la frase segreta','new-password')+bottone('syFrOk','Salva frase',1)
-       :'<div style="margin-top:6px">Inserisci la tua frase segreta per aprire i dati su questo dispositivo.</div>'+campo('syFr','password','Frase segreta','current-password')+bottone('syFrOk','Apri',1))+bottone('syEsci','Esci');
+    h+='<div class="imSub">'+esc(S.email)+'</div>'+
+      (st.nuovaFrase?'<div style="margin-top:6px">Scegli la <b>frase segreta</b> che cifra i dati. Almeno 4 parole. <b>Se la perdi, i dati online non si recuperano</b>: scrivila in un posto sicuro.</div>'+campoPw('syFr','Frase segreta','new-password')+campoPw('syFr2','Ripeti la frase segreta','new-password')+bottone('syFrOk','Salva frase',1)
+       :'<div style="margin-top:6px">Inserisci la tua frase segreta per aprire i dati su questo dispositivo.</div>'+campoPw('syFr','Frase segreta','current-password')+bottone('syFrOk','Apri',1))+bottone('syEsci','Esci');
   }else if(!CK){
-    h+='<div class="imSub">Account: '+esc(S.email)+'</div><div style="margin-top:6px">'+(st.caricando?'Collegamento in corso…</div>':'Non riesco ad aprire i dati online.</div>'+bottone('syRiprova','Riprova',1))+bottone('syEsci','Esci');
+    h+='<div class="imSub">'+esc(S.email)+'</div><div style="margin-top:6px">'+(st.caricando?'Collegamento in corso…</div>':'Non riesco ad aprire i dati online.</div>'+bottone('syRiprova','Riprova',1))+bottone('syEsci','Esci');
   }else{
-    var mf=verificati().length;
-    h+='<div class="imSub">Account: '+esc(S.email)+' · dati cifrati sul telefono'+(mf?' · codice a 6 cifre attivo':'')+'</div>'+
-      '<div style="margin-top:6px">'+(st.ultima?'Ultima sincronizzazione: '+ora(st.ultima):'Mai sincronizzato')+'</div>'+
+    /* collegato: una riga sola, i comandi si aprono solo se servono */
+    var mf=verificati().length,on=navigator.onLine;
+    h+='<button class="syRiga'+(st.aperto?' on':'')+'" id="syApri"><i class="syPt" style="background:'+(on?'#3ccf7e':'#8a8f8c')+'"></i><span><b>'+(on?'Collegato':'Offline: sincronizzo appena torna la rete')+'</b><small>'+esc(S.email)+(st.ultima?' · '+ora(st.ultima):'')+'</small></span>'+GIU+'</button>';
+    if(st.aperto)h+='<div class="imSub">Dati cifrati sul telefono'+(mf?' · codice a 6 cifre attivo':'')+'</div>'+
       bottone('sySync','Sincronizza ora',1)+(mf?'':bottone('syMfa','Attiva codice a 6 cifre'))+bottone('syEsci','Esci');
   }
   if(st.msg)h+='<div style="margin-top:8px;color:var(--verde);font-size:13px">'+esc(st.msg)+'</div>';
-  if(st.err)h+='<div style="margin-top:8px;color:var(--rosso);font-size:13px">'+esc(st.err)+'</div>';
+  if(st.err)h+='<div id="syErr" style="margin-top:8px;color:var(--rosso);font-size:13px">'+esc(st.err)+'</div>';
   if(st.occupato)h+='<div style="margin-top:8px;color:var(--sub);font-size:13px">Un momento…</div>';
   card.innerHTML=h;
   var em=document.getElementById('syEmail');if(em&&campi.syEmail)em.value=campi.syEmail;
-  collega();avviso();
+  collega();avviso();avvisaStato();benvenutoAgg();
 }
 /* i campi si leggono PRIMA di ridisegnare la scheda, altrimenti risulterebbero vuoti */
 var campi={};
@@ -188,7 +228,8 @@ function fai(fn){return function(){if(st.occupato)return;campi={};if(card)card.q
   Promise.resolve().then(fn).then(function(){st.occupato=false;disegnaCard();},function(e){st.occupato=false;st.err=e&&e.message||String(e);disegnaCard();});};}
 function click(id,fn){var b=document.getElementById(id);if(b)b.onclick=fai(fn);}
 function dopoAccesso(){
-  return utente().then(function(){
+  return utente().then(function(u){
+    if(u&&u.id){S.uid=u.id;S.email=u.email||S.email;scrivi('syncSessione',S);}
     st.serveCodice=verificati().length>0&&aal()!=='aal2';
     if(st.serveCodice)return;
     return idbGet('aes').then(function(k){
@@ -197,13 +238,36 @@ function dopoAccesso(){
     });
   });
 }
+function verificaOtp(email,codice){
+  return api('/auth/v1/verify',{method:'POST',auth:false,body:{type:'signup',email:email,token:codice}}).then(function(j){
+    if(!j||!j.access_token)throw new Error('Codice sbagliato o scaduto.');
+    salvaSess(j);LS.removeItem('syncAttesa');return dopoAccesso();});
+}
 function collega(){
+  /* occhio: mostra o nasconde quello che scrivi */
+  card.querySelectorAll('.syOcchio').forEach(function(b){b.onclick=function(){
+    var i=document.getElementById(b.getAttribute('data-per')),vedi=i.type==='password';
+    i.type=vedi?'text':'password';b.innerHTML=vedi?OCCHIO_NO:OCCHIO;b.setAttribute('aria-pressed',vedi?'true':'false');b.setAttribute('aria-label',vedi?'Nascondi password':'Mostra password');i.focus();};});
+  /* elenco regole: compare quando tocchi la password, ogni regola diventa verde quando è rispettata */
+  var pw=document.getElementById('syPw'),rg=document.getElementById('syRegole');
+  if(pw&&rg){var agg=function(){var v=pw.value;[].forEach.call(rg.children,function(li,i){li.classList.toggle('si',REGOLE[i][0].test(v));});};
+    pw.addEventListener('focus',function(){rg.classList.add('on');});pw.addEventListener('input',function(){rg.classList.add('on');agg();var er=document.getElementById('syErr');if(er)er.remove();st.err='';});agg();}
+  card.querySelectorAll('.syTab button').forEach(function(b){b.onclick=function(){var e=document.getElementById('syEmail');campi={syEmail:e?e.value:''};st.modo=b.getAttribute('data-modo');st.err='';st.msg='';disegnaCard();};});
+  var ap=document.getElementById('syApri');if(ap)ap.onclick=function(){st.aperto=!st.aperto;st.msg='';disegnaCard();};
   click('syAccedi',function(){var e=val('syEmail'),p=grezzo('syPw');if(!e||!p)throw new Error('Scrivi email e password.');
-    return api('/auth/v1/token?grant_type=password',{method:'POST',auth:false,body:{email:e,password:p}}).then(function(j){salvaSess(j);return dopoAccesso();});});
+    return api('/auth/v1/token?grant_type=password',{method:'POST',auth:false,body:{email:e,password:p}}).then(function(j){salvaSess(j);return dopoAccesso();},function(err){
+      if(err.code==='email_not_confirmed'){scrivi('syncAttesa',{email:e,t:Date.now()});return api('/auth/v1/resend',{method:'POST',auth:false,body:{type:'signup',email:e}}).catch(function(){}).then(function(){st.msg='Devi ancora confermare l\'email: ti ho rimandato il codice.';});}
+      throw err;});});
   click('syReg',function(){var e=val('syEmail'),p=grezzo('syPw');
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))throw new Error('Email non valida.');
-    if(p.length<10)throw new Error('La password deve avere almeno 10 caratteri.');
-    return api('/auth/v1/signup?redirect_to='+encodeURIComponent(sito()),{method:'POST',auth:false,body:{email:e,password:p}}).then(function(){st.msg='Account creato. Apri l\'email che ti è arrivata, clicca il link di conferma, poi torna qui e premi Accedi.';});});
+    if(!pwOk(p))throw new Error('La password non rispetta ancora tutte le regole (vedi elenco).');
+    return api('/auth/v1/signup?redirect_to='+encodeURIComponent(sito()),{method:'POST',auth:false,body:{email:e,password:p}}).then(function(j){
+      if(j&&j.access_token){salvaSess(j);return dopoAccesso();}/* se la conferma email fosse spenta */
+      scrivi('syncAttesa',{email:e,t:Date.now()});});});
+  click('syOtpOk',function(){var c=val('syOtp').replace(/\s/g,''),a=attesa();if(!/^\d{6,8}$/.test(c))throw new Error('Il codice è fatto di 6 cifre.');if(!a)throw new Error('Richiesta scaduta: rifai la registrazione.');
+    return verificaOtp(a.email,c);});
+  click('syOtpRe',function(){var a=attesa();if(!a)return;return api('/auth/v1/resend',{method:'POST',auth:false,body:{type:'signup',email:a.email}}).then(function(){a.t=Date.now();scrivi('syncAttesa',a);st.msg='Codice rimandato. Può volerci un minuto.';});});
+  click('syOtpNo',function(){var a=attesa();LS.removeItem('syncAttesa');campi={syEmail:a?a.email:''};st.modo='crea';});
   click('syCodOk',function(){var c=val('syCod'),f=verificati()[0];if(!/^\d{6}$/.test(c))throw new Error('Il codice ha 6 cifre.');
     return api('/auth/v1/factors/'+f.id+'/challenge',{method:'POST',body:{}}).then(function(ch){return api('/auth/v1/factors/'+f.id+'/verify',{method:'POST',body:{challenge_id:ch.id,code:c}});}).then(function(j){salvaSess(j);st.serveCodice=false;return dopoAccesso();});});
   click('syMfa',function(){
@@ -220,19 +284,66 @@ function collega(){
   click('syRiprova',function(){return dopoAccesso();});
   click('sySync',function(){return sincronizza().then(function(){st.msg=st.err?'':'Sincronizzato.';});});
   click('syEsci',function(){var at=S;return (at?token().then(function(){return api('/auth/v1/logout',{method:'POST'});}).catch(function(){}):Promise.resolve()).then(function(){
-    S=null;CK=null;meta={};st.serveCodice=st.serveFrase=false;st.mfa=null;['syncSessione','syncMeta','syncUltima','syncLocale'].forEach(function(k){oRem.call(LS,k);});return idbDel('aes');}).then(function(){st.msg='Sei uscito. I dati restano su questo telefono.';});});
+    S=null;CK=null;meta={};st.serveCodice=st.serveFrase=false;st.mfa=null;st.aperto=false;['syncSessione','syncMeta','syncUltima','syncLocale'].forEach(function(k){oRem.call(LS,k);});return idbDel('aes');}).then(function(){st.msg='Sei uscito. I dati restano su questo telefono.';});});
+}
+
+/* ---------- primo avvio: prima di tutto, hai un account? ---------- */
+var benv=null;
+function serveBenvenuto(){return !!LS.getItem('nuovoUtente')&&!LS.getItem('benvenutoVisto');}
+function chiudiBenvenuto(){
+  LS.setItem('benvenutoVisto','1');
+  var imp=document.getElementById('impostazioni');if(card&&imp)imp.appendChild(card);
+  if(benv){benv.remove();benv=null;}
+  st.msg='';disegnaCard();
+}
+function benvenuto(){
+  if(!serveBenvenuto()||benv)return;
+  benv=document.createElement('div');benv.id='syBenv';
+  benv.innerHTML='<div class="bvT">Benvenuto</div><div class="bvS">Il Gestionale parte vuoto: entrate, spese, conti e investimenti li crei tu.<br>Con un account ritrovi i dati anche su altri dispositivi, sempre cifrati.</div>'+
+    '<div id="bvScelta"><button class="bvB pieno" data-m="accedi">Ho già un account · Accedi</button><button class="bvB" data-m="crea">Crea un nuovo account</button><button class="bvL" data-m="no">Continua senza account</button></div>'+
+    '<div id="bvForm" style="display:none"></div>';
+  document.body.appendChild(benv);
+  benv.querySelector('#bvScelta').addEventListener('click',function(e){var b=e.target.closest('button[data-m]');if(!b)return;var m=b.getAttribute('data-m');
+    if(m==='no'){chiudiBenvenuto();return;}
+    st.modo=m;mostraForm();});
+  if(S||attesa())mostraForm();
+}
+function mostraForm(){
+  if(!benv)return;benv.querySelector('#bvScelta').style.display='none';
+  var f=benv.querySelector('#bvForm');f.style.display='block';
+  if(!f.querySelector('.bvIndietro')){var ind=document.createElement('button');ind.className='bvL bvIndietro';ind.textContent='Indietro';ind.onclick=function(){if(S){chiudiBenvenuto();return;}LS.removeItem('syncAttesa');f.style.display='none';benv.querySelector('#bvScelta').style.display='block';disegnaCard();};f.appendChild(ind);}
+  if(card&&card.parentNode!==f)f.insertBefore(card,f.firstChild);
+  disegnaCard();
+}
+function benvenutoAgg(){
+  if(!benv||!S||!CK)return;
+  /* collegato: ultimo passo, l'impronta per i prossimi accessi */
+  var f=benv.querySelector('#bvForm');if(f.querySelector('#bvFine'))return;
+  var imp=!!LS.getItem('credBlocco'),fine=document.createElement('div');fine.id='bvFine';
+  fine.innerHTML='<div class="bvT" style="font-size:20px">Sei dentro</div><div class="bvS">La sessione resta salvata su questo telefono: non dovrai riscrivere la password.'+(imp?'':' Con l\'impronta proteggi l\'app ogni volta che la apri.')+'</div>'+
+    (imp?'':'<button class="bvB pieno" id="bvImp">Usa l\'impronta</button>')+'<button class="bvB'+(imp?' pieno':'')+'" id="bvEntra">'+(imp?'Entra':'Più tardi')+'</button>';
+  f.innerHTML='';f.appendChild(fine);
+  var bi=fine.querySelector('#bvImp');if(bi)bi.onclick=function(){if(typeof toggleBlocco==='function')Promise.resolve(toggleBlocco()).then(function(){if(LS.getItem('credBlocco'))chiudiBenvenuto();});};
+  fine.querySelector('#bvEntra').onclick=chiudiBenvenuto;
 }
 
 /* ---------- avvio ---------- */
-/* il link di conferma email riporta qui con dei parametri nell'indirizzo: li tolgo */
+/* il link di conferma email riporta qui con dei parametri nell'indirizzo.
+   Entro in automatico SOLO se la registrazione è partita da questo telefono con la stessa email:
+   così nessuno può farti entrare nel SUO account mandandoti un link preparato. */
 if(/access_token=|error_description=|type=signup/.test(location.hash)){
-  var conf=/type=signup/.test(location.hash)&&!/error/.test(location.hash);
+  var hp={};location.hash.slice(1).split('&').forEach(function(x){var i=x.indexOf('=');if(i>0)hp[decodeURIComponent(x.slice(0,i))]=decodeURIComponent(x.slice(i+1).replace(/\+/g,' '));});
   history.replaceState(null,'',location.pathname+location.search);
-  if(conf)st.msg='Email confermata. Ora premi Accedi.';
+  var at0=attesa(),em0=null;try{em0=JSON.parse(atob(hp.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email;}catch(e){}
+  if(hp.access_token&&hp.refresh_token&&at0&&em0&&em0.toLowerCase()===at0.email.toLowerCase()){
+    salvaSess({access_token:hp.access_token,refresh_token:hp.refresh_token,expires_in:+hp.expires_in||3600});LS.removeItem('syncAttesa');st.msg='Email confermata.';
+  }else if(hp.error_description)st.err='Link non valido o scaduto: usa il codice o rifai la registrazione.';
+  else if(/type=signup/.test(location.hash)||hp.type==='signup')st.msg='Email confermata. Ora accedi.';
 }
 function avvia(){
   var imp=document.getElementById('impostazioni');
   if(imp&&!document.getElementById('syCard')){card=document.createElement('div');card.className='card';card.id='syCard';imp.appendChild(card);}
+  benvenuto();
   disegnaCard();
   if(S){st.caricando=true;disegnaCard();dopoAccesso().then(function(){st.caricando=false;disegnaCard();},function(e){st.caricando=false;st.err=e.message;disegnaCard();});}
 }
