@@ -236,6 +236,14 @@ Le voci fino al 5 dicembre sono ricostruite dalla cronologia di GitHub e dalle n
 - **Cancello "senza account non si entra"**: pronto e testato (78 controlli), **non pubblicato** su richiesta di Andrea. Resta "Continua senza account" finché le email non arrivano a tutti. Il file pronto è sul Desktop in `_pronto/`.
 - **Test**: 67 controlli, 10 utenti virtuali, 128 prove con campi avvelenati, 40 backup truccati, pagina pirata: nessun errore.
 
+## 7 dicembre (notte) — Guida per l'account
+
+- **+ Guida, sezione 20 "Account, codice di conferma e frase segreta"** (impostazioni.js): differenza tra Accedi e Crea account, regole della password, codice di 6 caselle, frase segreta, scheda da collegato.
+  - Spiega anche cosa fare se compare "Codice di conferma inviato" ma l'email non arriva: di solito l'account è già confermato, quindi X → Cambia email → Accedi.
+  *Perché:* ad Andrea è successo proprio questo; il telefono ricordava una registrazione rifatta su un account già confermato dal 6 dicembre.
+- **Provato e scartato**: un tasto "Ho già un account · Accedi" dentro la schermata del codice (funzionava, 14 controlli superati). Non pubblicato: Andrea ha risolto da solo e ha preferito la spiegazione nella Guida.
+- **Test**: sezione 20 visibile e leggibile, sezioni precedenti intatte, 67 controlli generali superati, nessun errore.
+
 ---
 
 ## Come tornare indietro
