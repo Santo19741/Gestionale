@@ -178,6 +178,26 @@ Le voci fino al 5 dicembre sono ricostruite dalla cronologia di GitHub e dalle n
 - **Test eseguiti** (con due account di prova poi cancellati): accesso, frase giusta e sbagliata, dati illeggibili sul server, nuovo dispositivo che riceve tutto, invio automatico, assenza di rete, sessione chiusa dal server, codice a 6 cifre (giusto, sbagliato, obbligatorio), intruso con un altro account (non legge, non scrive, non modifica, non cancella), nessun account (tutto rifiutato), dato manomesso (scoperto), unione dei dati di due dispositivi, codice QR. **5 errori trovati e corretti** prima di consegnarla (campi letti vuoti, regola del codice che bloccava tutti, stato "pronto" falso, sessione chiusa senza via d'uscita, QR non visibile). Controllo di sicurezza di Supabase (Security Advisor): 0 errori, 0 avvisi, dopo aver chiuso una funzione creata da Supabase che era chiamabile da internet.
 - **Limiti noti**: gli allegati (foto e PDF) restano solo sul telefono; se due dispositivi modificano la stessa cosa senza rete, gli elenchi si uniscono (una voce cancellata su uno può ricomparire), per il resto vince la modifica più recente.
 
+## 7 dicembre — Account, profilo e utenti nuovi
+
+- **+ Primo avvio "Hai un account?"** (sync.js): chi apre l'app per la prima volta su un telefono vuoto vede subito Accedi / Crea account / Continua senza account. Dopo l'accesso propone l'impronta per le volte successive. Chi ha già dati (come te) non lo vede.
+  *Perché:* l'account è la prima scelta, e l'impronta evita di riscrivere la password.
+- **+ Registrazione con codice di 6 cifre** al posto del solo link. Il codice resta richiesto anche se chiudi l'app per leggere l'email; c'è "Rimanda il codice". Il link continua a funzionare.
+  *Perché:* più comodo dal telefono e conferma che l'email è tua.
+- **+ Regole della password** (almeno 8 caratteri, una maiuscola, un numero, un segno speciale): l'elenco compare quando tocchi il campo e ogni regola diventa verde quando è rispettata. Con una password debole non parte nulla verso il server. In "Accedi" le regole non si applicano, così le password già esistenti funzionano.
+- **+ Occhio nei campi password e frase segreta**: mostra o nasconde quello che scrivi.
+- **~ Account compatto**: quando sei collegato la scheda diventa una riga (pallino, email, ultima sincronizzazione); i comandi si aprono toccandola. Niente più richiesta di accesso visibile.
+- **+ Pallino di stato** sulla foto profilo (Impostazioni e Home), come Teams e Discord: Online, Assente, Non disturbare, Invisibile. Diventa grigio se non sei collegato all'account o sei senza rete. Lo vedranno gli amici quando arriverà la sezione Amici.
+- **~ Foto profilo**: primo tocco mostra "modifica" dentro il cerchio, tocco fuori annulla, tocco su "modifica" apre la galleria; cestino piccolo per togliere la foto; senza foto compare l'iniziale del nome (anche in Home).
+  *Perché:* niente più menu con tre bottoni.
+- **~ App pulita per chi parte da zero**: niente fondi di esempio, niente nome "Andrea" nel saluto, riquadri Investimenti / Fondo pensione / Inv. assicurativi nascosti finché sono vuoti. I tuoi dati e la tua app restano come prima.
+- **Sicurezza (controlli e correzioni):**
+  - Il link di conferma ti fa entrare in automatico **solo** se la registrazione è partita da quel telefono con la stessa email. Così nessuno può farti entrare nel *suo* account con un link preparato e farsi mandare i tuoi dati.
+  - Il service worker (sw.js) non tocca più le chiamate verso Supabase: solo i file del sito, i font e Anime.js.
+  - Foto e stato del profilo accettati solo se validi (una "foto" deve essere davvero un'immagine): preparazione per quando vedrai le foto degli amici.
+- **Test eseguiti** (browser desktop automatico, server Supabase simulato, nessun account vero creato): 51 controlli superati, tra cui password debole bloccata, occhio, codice giusto e sbagliato, ricarica a metà registrazione, frase segreta, dati solo cifrati sul server, profilo, stato, Home, utente esistente invariato, link truccato rifiutato, nome e foto truccati innocui. Rilanciati anche i test dei 10 utenti virtuali: nessun errore. **2 errori trovati e corretti** (iniziale che non si aggiornava scrivendo il nome; spunte delle regole colorate su tutta la riga).
+- **Da fare su Supabase** (dal computer): modello email "Confirm signup" con il codice `{{ .Token }}`; stesse regole della password anche lato server (altrimenti si aggirano chiamando il server a mano); chiudere le registrazioni dopo la tua.
+
 ---
 
 ## Come tornare indietro
@@ -187,3 +207,4 @@ Le voci fino al 5 dicembre sono ricostruite dalla cronologia di GitHub e dalle n
 - Pulizia scritte: togliendo la riga di aspetto.js che carica pulizia.js tornano i titoli di prima.
 - Animazioni: togliendo la riga di aspetto.js che carica animazioni.js l'app torna ferma come prima.
 - Dati online: togliendo la riga di aspetto.js che carica sync.js la scheda sparisce e l'app torna solo sul telefono (i dati sul telefono restano).
+- Account e profilo del 7 dicembre: nella cronologia di GitHub c'è il commit precedente (f861199) da cui ripartire.
