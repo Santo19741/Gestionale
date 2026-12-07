@@ -148,7 +148,7 @@ var OCCHIO=SV+'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 
 var OCCHIO_NO=SV+'<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>';
 var GIU=SV+'<path d="m6 9 6 6 6-6"/></svg>';
 /* regole della password: le stesse vanno impostate anche su Supabase, altrimenti si aggirano chiamando il server a mano */
-var REGOLE=[[/^.{8,}$/,'Almeno 8 caratteri'],[/[A-ZÀ-Ý]/,'Una lettera maiuscola'],[/[0-9]/,'Un numero'],[/[^A-Za-zÀ-ÿ0-9\s]/,'Un segno speciale (! ? @ # …)']];
+var REGOLE=[[/^.{8,}$/,'Almeno 8 caratteri'],[/[A-ZÀ-Ý]/,'Una lettera maiuscola'],[/[a-zß-ÿ]/,'Una lettera minuscola'],[/[0-9]/,'Un numero'],[/[^A-Za-zÀ-ÿ0-9\s]/,'Un segno speciale (! ? @ # …)']];
 function pwOk(p){return REGOLE.every(function(r){return r[0].test(p);});}
 var cssS=document.createElement('style');
 cssS.textContent='.syTab{display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(120,160,140,.15);margin:10px 0 6px}'+
@@ -276,6 +276,8 @@ function collega(){
     if(!pwOk(p))throw new Error('La password non rispetta ancora tutte le regole (vedi elenco).');
     return api('/auth/v1/signup?redirect_to='+encodeURIComponent(sito()),{method:'POST',auth:false,body:{email:e,password:p}}).then(function(j){
       if(j&&j.access_token){salvaSess(j);return dopoAccesso();}/* se la conferma email fosse spenta */
+      /* email già registrata: Supabase risponde "ok" ma non manda niente (per non svelare chi è iscritto). Lo si capisce da "identities" vuoto */
+      var u=j&&(j.user||j);if(u&&Array.isArray(u.identities)&&!u.identities.length){st.modo='accedi';campi={syEmail:e};throw new Error('Questa email ha già un account: usa Accedi.');}
       scrivi('syncAttesa',{email:e,t:Date.now()});otpChiuso=false;});});
   var oa=document.getElementById('syOtpApri');if(oa)oa.onclick=function(){otpChiuso=false;apriOtp();};
   click('syOtpNo',function(){var a=attesa();LS.removeItem('syncAttesa');chiudiOtp();campi={syEmail:a?a.email:''};st.modo='crea';});
