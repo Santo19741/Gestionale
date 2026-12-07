@@ -206,6 +206,11 @@ Le voci fino al 5 dicembre sono ricostruite dalla cronologia di GitHub e dalle n
   *Perché:* l'hai chiesto tu, il campo unico in fondo era scomodo e brutto.
 - **Test**: 63 controlli superati (tra cui digitazione, cancella, codice incompleto, sbagliato, incollato, chiusura e riapertura, ricarica), più i 10 utenti virtuali senza errori. **1 errore trovato e corretto**: il messaggio di errore nel riquadro usciva grigio invece che rosso (nome di classe già usato dall'app per i bottoni).
 
+## 7 dicembre (pomeriggio) — Passaggio a Claude Code
+
+- **+ CLAUDE.md** nella cartella principale: descrive il progetto, i file, le regole di lavoro (registro, anteprime, testi corti, sicurezza, test prima di pubblicare) e le cose ancora aperte. Non cambia niente nell'app.
+  *Perché:* hai deciso di continuare il gestionale con Claude Code sul computer; questo file viene letto da solo a ogni sessione, così il contesto delle chat non si perde.
+
 ---
 
 ## Come tornare indietro
