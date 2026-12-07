@@ -1,3 +1,5 @@
+/* protezione: l'app non si lascia aprire dentro la pagina di un altro sito (clickjacking) */
+if(window.top!==window.self){try{window.top.location.replace(window.self.location.href);}catch(e){}document.documentElement.style.display='none';}
 const COLORI=['#c0392b','#e67e22','#f1c40f','#8e44ad','#2980b9','#16a085','#d35400','#7f8c8d','#e84393','#34495e'];
 let voci=JSON.parse(localStorage.getItem('voci')||'[]');
 const CAT_DEFAULT={
@@ -6,7 +8,9 @@ const CAT_DEFAULT={
 };
 const ICONE={'Spesa alimentare':'🍔','Bar e ristoranti':'☕','Trasporti':'🚌','Viaggi':'✈️','Bollette':'💡','Casa':'🏠','Salute':'💊','Svago':'🎬','Abbigliamento':'👕','Altro':'📦','Banca':'💶','Investimenti':'📈','Fondo pensione':'🏦','TFR':'💼','Investimenti assicurativi':'🛡️','Stipendio':'💰','Altre entrate':'💶'};
 let iconeUtente=JSON.parse(localStorage.getItem('iconeUtente')||'{}');
-function iconaCat(nome){return iconeUtente[nome]||ICONE[nome]||'🏷️';}
+/* icone e colori arrivano anche da un backup: si ripuliscono sempre prima di finire nella pagina */
+function iconaCat(nome){return esc(iconeUtente[nome]||ICONE[nome]||'🏷️');}
+function colOk(c){return /^#[0-9a-fA-F]{3,8}$/.test(String(c))?c:'#7f8c8d';}
 const SCELTA_ICONE=['🍔','🍕','🍎','🥖','🥩','🐟','🥗','☕','🍺','🍷','🛒','🚌','🚗','⛽','🚲','✈️','🚆','🏖️','💡','💧','🔥','📱','🌐','🏠','🛋️','🔧','🧹','💊','🩺','🦷','🏋️','🎬','🎮','🎵','📚','🎁','👕','👟','💇','🐶','🐱','👶','🎓','💼','💶','💰','🏦','📈','🧾','📦','🏷️','❤️','⭐'];
 let catIcona=null;
 function apriIcone(t,i){
@@ -143,10 +147,10 @@ function salvaTutto(){localStorage.setItem('voci',JSON.stringify(voci));}
 function euro(n){return n.toLocaleString('it-IT',{style:'currency',currency:'EUR'});}
 function chiudi(id){document.getElementById(id).classList.remove('on');}
 function toggleMenu(){document.getElementById('menu').classList.toggle('on');}
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function coloreCat(nome){
   const c=categorie.u.concat(categorie.e).find(x=>x.nome===nome);
-  return c?c.colore:'#7f8c8d';
+  return c?colOk(c.colore):'#7f8c8d';
 }
 
 /* ALLEGATI */
@@ -429,7 +433,7 @@ applicaTema(localStorage.getItem('tema')||'scuro');
 function disegnaCat(){
   ['u','e'].forEach(t=>{
     document.getElementById('listaCat'+t.toUpperCase()).innerHTML=categorie[t].map((c,i)=>
-      `<div class="catriga" data-i="${i}"><span class="ico" data-trasc="1" onclick="apriIcone('${t}',${i})" style="background:${c.colore}33">${iconaCat(c.nome)}</span><input type="color" value="${c.colore}" onchange="cambiaColoreCat('${t}',${i},this.value)"><span class="cn">${esc(c.nome)}</span><button class="ren" onclick="rinominaCat('${t}',${i})">Rinomina</button><button class="rm" onclick="eliminaCat('${t}',${i})">Elimina</button></div>`
+      `<div class="catriga" data-i="${i}"><span class="ico" data-trasc="1" onclick="apriIcone('${t}',${i})" style="background:${colOk(c.colore)}33">${iconaCat(c.nome)}</span><input type="color" value="${colOk(c.colore)}" onchange="cambiaColoreCat('${t}',${i},this.value)"><span class="cn">${esc(c.nome)}</span><button class="ren" onclick="rinominaCat('${t}',${i})">Rinomina</button><button class="rm" onclick="eliminaCat('${t}',${i})">Elimina</button></div>`
     ).join('')||'<div class="vuoto">Nessuna categoria</div>';
     abilitaTrascina(document.getElementById('listaCat'+t.toUpperCase()),'.catriga',function(o){riordinaCat(t,o);});
   });
@@ -700,7 +704,7 @@ function esportaExcel(){
     righe.push(['SPESE PER CATEGORIA (TUTTO IL PERIODO)']);
     righe.push(['Categoria','Totale']);
     perCategoria(voci).forEach(c=>righe.push([c[0],c[1].toFixed(2).replace('.',',')]));
-    const testo='\uFEFFsep=;\n'+righe.map(r=>r.map(cella).join(';')).join('\r\n');
+    const testo='﻿sep=;\n'+righe.map(r=>r.map(cella).join(';')).join('\r\n');
     const blob=new Blob([testo],{type:'text/csv;charset=utf-8'});
     const d=new Date();
     const nome='gestionale-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.csv';
@@ -728,6 +732,31 @@ async function esporta(){
     statoBk('Backup creato: '+nome,true);
   }catch(e){statoBk('Errore durante l\'esportazione',false);}
 }
+/* controllo all'ingresso del backup: numeri devono essere numeri, codici e date solo lettere, cifre e pochi segni.
+   Un backup modificato apposta per inserire codice nella pagina viene rifiutato. Torna il nome del campo sbagliato, o '' se va bene. */
+const BK_NUM=['imp','vers','comm','vq','nq','netto','quote','base','giorno','ogni'],BK_ID=['id','voce','fondo'],BK_COD=['conto','da','a','att','chiaveFissa','tipo','valuta','inizio','data','vqData'];
+function backupSicuro(o,via){
+  via=via||'';
+  if(Array.isArray(o)){for(let i=0;i<o.length;i++){const e=o[i];if(e&&typeof e==='object'){const r=backupSicuro(e,via+'.'+i);if(r)return r;}else if(/visti/i.test(via)&&!(typeof e==='number'||/^[\w-]{0,64}$/.test(String(e))))return via+'.'+i;}return '';}
+  if(!o||typeof o!=='object')return '';
+  for(const k of Object.keys(o)){
+    const v=o[k],p=via+'.'+k;
+    if(v===null||v===undefined)continue;
+    if(BK_NUM.includes(k)){
+      if(typeof v==='object'&&!Array.isArray(v)){for(const kk of Object.keys(v)){if(!/^[\w-]{1,64}$/.test(kk))return p;const n=typeof v[kk]==='string'?Number(v[kk].replace(',','.')):v[kk];if(typeof n!=='number'||!isFinite(n))return p+'.'+kk;v[kk]=n;}continue;}
+      if(typeof v==='string'&&/^-?\d+([.,]\d+)?$/.test(v.trim())){o[k]=Number(v.trim().replace(',','.'));continue;}
+      if(typeof v!=='number'||!isFinite(v))return p;
+      continue;
+    }
+    if(BK_ID.includes(k)){if(!(typeof v==='number'&&isFinite(v))&&!(typeof v==='string'&&/^[\w-]{1,64}$/.test(v)))return p;continue;}
+    if(BK_COD.includes(k)&&typeof v==='object'){const r=backupSicuro(v,p);if(r)return r;continue;}
+    if(BK_COD.includes(k)){if(typeof v!=='string'||!/^[\w.:\/+-]{0,80}$/.test(v))return p;continue;}
+    if(k==='colore'){o[k]=colOk(v);continue;}
+    if(k==='dati'){if(typeof v!=='string'||!/^data:[\w.+\/-]*;base64,/.test(v))return p;continue;}
+    if(typeof v==='object'){const r=backupSicuro(v,p);if(r)return r;}
+  }
+  return '';
+}
 async function importa(inp){
   const f=inp.files[0];
   inp.value='';
@@ -737,6 +766,8 @@ async function importa(inp){
     if(j.app!=='gestionale')throw new Error('formato');
     const o=j;
     if(!Array.isArray(o.voci)||!o.categorie)throw new Error('formato');
+    const sbagliato=backupSicuro(o);
+    if(sbagliato){statoBk('File rifiutato: il campo '+sbagliato.slice(1)+' non è valido (backup danneggiato o modificato)',false);return;}
     if(!confirm('Trovate '+o.voci.length+' voci. Sostituire i dati attuali con il backup?'))return;
     voci=o.voci;categorie=o.categorie;
     if(Array.isArray(o.fisse)){fisse=o.fisse;salvaFisse();}
