@@ -198,6 +198,14 @@ Le voci fino al 5 dicembre sono ricostruite dalla cronologia di GitHub e dalle n
 - **Test eseguiti** (browser desktop automatico, server Supabase simulato, nessun account vero creato): 51 controlli superati, tra cui password debole bloccata, occhio, codice giusto e sbagliato, ricarica a metà registrazione, frase segreta, dati solo cifrati sul server, profilo, stato, Home, utente esistente invariato, link truccato rifiutato, nome e foto truccati innocui. Rilanciati anche i test dei 10 utenti virtuali: nessun errore. **2 errori trovati e corretti** (iniziale che non si aggiornava scrivendo il nome; spunte delle regole colorate su tutta la riga).
 - **Da fare su Supabase** (dal computer): modello email "Confirm signup" con il codice `{{ .Token }}`; stesse regole della password anche lato server (altrimenti si aggirano chiamando il server a mano); chiudere le registrazioni dopo la tua.
 
+## 7 dicembre (mattina) — Account in alto e riquadro del codice
+
+- **~ Account in cima alle Impostazioni**: è la prima scheda, prima del Profilo (prima stava in fondo, sotto Tema e Vibrazione).
+  *Perché:* l'hai chiesto tu, deve essere la prima cosa che si vede.
+- **~ Codice di conferma in un riquadro in primo piano**, con titolo "Codice di conferma email" e **6 caselle, una per cifra**: il cursore passa da solo alla casella dopo, "cancella" torna indietro, incollare il codice (anche con lo spazio in mezzo) o il suggerimento della tastiera riempie tutto, alla sesta cifra parte da solo. Codice sbagliato: caselle rosse che si svuotano. Si chiude con la X o toccando fuori; nella scheda Account resta "Inserisci il codice" per riaprirlo, e se riapri l'app (es. dopo aver letto la mail) ricompare da solo.
+  *Perché:* l'hai chiesto tu, il campo unico in fondo era scomodo e brutto.
+- **Test**: 63 controlli superati (tra cui digitazione, cancella, codice incompleto, sbagliato, incollato, chiusura e riapertura, ricarica), più i 10 utenti virtuali senza errori. **1 errore trovato e corretto**: il messaggio di errore nel riquadro usciva grigio invece che rosso (nome di classe già usato dall'app per i bottoni).
+
 ---
 
 ## Come tornare indietro
