@@ -53,7 +53,8 @@ var sec=document.createElement('section');sec.className='pagina';sec.id='amici';
 sec.innerHTML='<div class="card" id="amTag"></div><div class="card" id="amCard"></div>';
 var hm=document.getElementById('home');if(hm&&hm.parentNode)hm.parentNode.appendChild(sec);
 var menu=document.getElementById('menu');
-if(menu){var it=document.createElement('div');it.textContent='Amici';it.setAttribute('onclick',"vai('amici')");
+if(menu){var it=document.createElement('div');it.setAttribute('onclick',"vai('amici')");it.className='conIc';
+  it.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Amici';
   var imp=[].slice.call(menu.children).filter(function(c){return c.textContent.indexOf('Impostazioni')>=0||c.textContent.indexOf('Guida')>=0;})[0];
   if(imp)menu.insertBefore(it,imp);else menu.appendChild(it);}
 
