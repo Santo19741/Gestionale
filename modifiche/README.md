@@ -315,6 +315,33 @@ Ho confrontato la pagina Amici e il tag con la Home e le Impostazioni, nei temi 
 - **+ Icona "due persone" accanto ad Amici nel menu**, nello stesso stile a linea delle altre voci.
   *Perché:* l'ha notato Andrea, era l'unica voce senza icona.
 
+## 8 dicembre (mattina) — Amici, parti 2 e 3: conti condivisi
+
+- **+ Chiavi personali** (parte 2): ogni utente ha una coppia di chiavi. La pubblica sta nel profilo e la vedono solo gli amici; la privata resta sul telefono e, cifrata con la frase segreta, sul proprio account.
+  *Perché:* serve per consegnare a un amico la chiave di un conto senza che il server possa leggerla.
+- **+ Conti condivisi** (parte 3, file `condivisi.js` e `supabase/parte2_3_conti.sql` sul Desktop):
+  - in **Impostazioni → Conti** c'è un'icona accanto a ogni conto: si apre "Condividi", si sceglie l'amico e si tocca **Invita**;
+  - l'invito si vede **In attesa**, con **Annulla invito**;
+  - l'amico lo trova in **Amici → Inviti ai conti** e nella campanella: con ✓ il conto compare anche a lui, **con tutte le voci, anche quelle passate**;
+  - tutti e due vedono, aggiungono, modificano e cancellano le voci (scelta di Andrea); l'**iniziale** accanto alla voce dice chi l'ha scritta; nel selettore in Home il conto ha l'icona delle persone;
+  - chi ha creato il conto può **Allontanare** l'altro: la chiave del conto viene rinnovata e tutte le voci ricifrate, così l'altro non legge più niente;
+  - se **l'amicizia finisce**, l'amico esce da solo dal conto e il conto resta a chi l'ha creato (anche qui chiave rinnovata);
+  - l'amico può uscire con **Esci dal conto**; quando non c'è più nessuno, il creatore può **Smettere di condividere**;
+  - l'amico non può rinominare né eliminare il conto di Andrea.
+  *Perché:* richiesta di Andrea: Cointestato condiviso con un amico, solo con invito accettato, annullabile, e il creatore decide chi resta.
+- **Sicurezza:**
+  - le voci viaggiano cifrate: il server non legge importi, categorie o note;
+  - sul database: legge le voci solo chi ha accettato; invita solo il creatore e solo un amico; accetta solo l'invitato; l'autore e l'ora di ogni voce li mette il server; voci con chiave vecchia rifiutate; massimo 10 persone per conto e 20 conti condivisi a testa;
+  - le voci che arrivano da un altro telefono passano lo stesso controllo dei backup (niente codice nascosto nei campi);
+  - gli allegati (foto, PDF) non vengono condivisi: restano sul telefono di chi li ha messi.
+- **~ sync.js, conti.js, amici.js, sw.js**: piccole aggiunte per collegare i conti condivisi (cache v17).
+- **+ Guida, sezione 22 "Conti condivisi"**.
+- **Test** (browser desktop, database di prova uguale a Supabase):
+  - database: 59 controlli (inviti, accetta, annulla, allontana, amicizia finita, chiave rinnovata, intrusi e chi non ha fatto l'accesso respinti);
+  - app con due utenti veri: 37 controlli (invito, annullamento, accettazione, voci e saldo che arrivano, modifica e cancellazione da entrambi i lati, nota con codice innocua, importo finto scartato, allontana, amicizia finita, smetti di condividere);
+  - rilanciati 30 controlli Amici e 78 dell'account: nessun errore;
+  - su Supabase dopo l'installazione: protezione righe attiva sulle 3 tabelle, nessuna funzione usabile senza accesso.
+
 ---
 
 ## Come tornare indietro
@@ -327,3 +354,4 @@ Ho confrontato la pagina Amici e il tag con la Home e le Impostazioni, nei temi 
 - Account obbligatorio: la versione di sync.js con "Continua senza account" è nella cronologia di GitHub (commit del mittente Gestionale, 8 dicembre).
 - Amici: togliendo la riga di aspetto.js che carica amici.js la voce Amici sparisce (le tabelle su Supabase restano, vuote o inutilizzate).
 - Account e profilo del 7 dicembre: nella cronologia di GitHub c'è il commit precedente (f861199) da cui ripartire.
+- Conti condivisi: togliendo da amici.js la riga che carica condivisi.js tutto torna come prima (le tabelle su Supabase restano, inutilizzate).
