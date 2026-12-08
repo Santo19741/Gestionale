@@ -362,6 +362,8 @@ cc.addEventListener('click',function(e){
 });
 var oVai=window.vai;
 window.vai=function(p){oVai.apply(this,arguments);if(p==='impostazioni')disegnaCard();};
+/* conti condivisi (condivisi.js): rilegge l'elenco dei conti dopo che e' cambiato */
+window.__contiRicarica=function(){try{var x=JSON.parse(LS.getItem('conti')||'null');if(x&&x.lista&&x.lista.length){cn=x;if(!cn.base)cn.base={};if(!cn.gf)cn.gf=[];}}catch(e){}disegnaCard();disegnaSel();};
 
 /* backup */
 var oEsp=window.esporta;
