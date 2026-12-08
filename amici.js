@@ -26,79 +26,110 @@ function api(path,o){o=o||{};
 
 /* ---------- aspetto ---------- */
 var cs=document.createElement('style');
-cs.textContent='#amici .amRiga{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bordo)}#amici .amRiga:last-child{border-bottom:0}'+
-'#amici .amAv{position:relative;flex:none;width:38px;height:38px;border-radius:50%;background:rgba(120,160,140,.22);display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--testo)}'+
-'#amici .amAv i{position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border-radius:50%;border:2px solid var(--sup,#161a18)}'+
-'#amici .amTx{flex:1;min-width:0}#amici .amTx b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#amici .amTx small{color:var(--sub);font-size:12px}'+
-'#amici .amB{flex:none;border:1px solid var(--bordo);background:transparent;color:var(--testo);border-radius:10px;padding:7px 10px;font-size:13px}#amici .amB.pieno{background:var(--acc,#3ccf7e);color:var(--suAcc,#06140c);border:0;font-weight:600}#amici .amB.rosso{color:var(--rosso,#e5534b)}'+
-'#amici .amSez{font-size:12px;color:var(--sub);margin:14px 0 2px}#amici .amCerca{display:flex;gap:8px;margin-top:8px}#amici .amCerca input,#amici .amTagIn{flex:1;min-width:0;box-sizing:border-box;padding:11px 10px;border-radius:10px;border:1px solid var(--bordo);background:var(--input);color:var(--testo);font-size:16px}'+
-'#amici .amMsg{font-size:13px;margin-top:8px;min-height:18px}#amici .amMsg.eNo{color:var(--rosso,#e5534b)}#amici .amMsg.eSi{color:var(--verde,#3ccf7e)}#amici .amVuoto{color:var(--sub);font-size:13px;padding:8px 0}';
+cs.textContent='#amici .amRiga{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-bottom:1px solid var(--bordo)}#amici .amRiga:last-child{border-bottom:0}'+
+'#amici .amAv{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:rgba(120,160,140,.16);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:16px;color:var(--testo)}'+
+'#amici .amAv i{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;border:2px solid var(--sup,#161a18);box-sizing:border-box}'+
+'#amici .amTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#amici .amTx b{font-weight:500;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#amici .amTx small{color:var(--sub);font-size:13px;font-variant-numeric:tabular-nums}'+
+'#amici .amIc,#syTagBox .amIc{flex:none;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--sub);display:flex;align-items:center;justify-content:center;padding:0;transition:background-color .15s,color .15s}'+
+'#amici .amIc:active,#syTagBox .amIc:active{transform:scale(.96)}#amici .amIc.si{color:var(--verde,#3ccf7e)}#amici .amIc svg,#syTagBox .amIc svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}'+
+'#amici .amB{flex:none;border:0;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:500;background:var(--acc,#3ccf7e);color:var(--suAcc,#06140c)}#amici .amB.q{background:transparent;color:var(--sub);font-weight:400;padding:8px}'+
+'#amici .amSez{font-size:13px;color:var(--sub);margin:20px 0 4px}#amici .amSez:first-child{margin-top:0}'+
+'#amici .amCerca{position:relative;display:flex}#amici .amCerca svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:var(--sub);stroke-width:1.5;stroke-linecap:round;pointer-events:none}'+
+'#amici .amCerca input{flex:1;min-width:0;box-sizing:border-box;height:44px;padding:0 12px 0 40px;border-radius:12px;border:1px solid var(--bordo);background:var(--input);color:var(--testo);font-size:16px}'+
+'#amici .amMsg{font-size:13px;margin-top:8px}#amici .amMsg:empty{display:none}#amici .amMsg.eNo{color:var(--rosso,#e5534b)}#amici .amMsg.eSi{color:var(--sub)}#amici .amVuoto{color:var(--sub);font-size:14px;padding:12px 0 4px}'+
+'#amici .amSr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}'+
+'#syTagBox{margin-top:8px}#syTagBox .tagR{display:flex;align-items:center;gap:4px;height:36px;border:1px solid var(--bordo);border-radius:10px;padding:0 4px 0 12px;background:var(--input)}'+
+'#syTagBox .tagR span{color:var(--sub);font-size:15px}#syTagBox input{flex:1;min-width:0;border:0;background:transparent;color:var(--testo);font-size:15px;padding:0;outline:none}'+
+'#syTagBox .amIc{width:28px;height:28px;color:var(--verde,#3ccf7e)}#syTagBox .tagN{font-size:12px;color:var(--sub);margin-top:4px}#syTagBox .tagN.eNo{color:var(--rosso,#e5534b)}';
 document.head.appendChild(cs);
+var IC={cerca:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',si:'<path d="M20 6 9 17l-5-5"/>',no:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',togli:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 11h-6"/>'};
+function svg(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>';}
 var COL={on:'#3ccf7e',via:'#f2b33d',dnd:'#ef5350',off:'#8a8f8c'},NOMI={on:'Online',via:'Assente',dnd:'Non disturbare',off:'Non in linea'};
 
 var sec=document.createElement('section');sec.className='pagina';sec.id='amici';
 sec.innerHTML='<div class="card" id="amTag"></div><div class="card" id="amCard"></div>';
 var hm=document.getElementById('home');if(hm&&hm.parentNode)hm.parentNode.appendChild(sec);
 var menu=document.getElementById('menu');
-if(menu){var it=document.createElement('div');it.textContent='👥 Amici';it.setAttribute('onclick',"vai('amici')");
+if(menu){var it=document.createElement('div');it.textContent='Amici';it.setAttribute('onclick',"vai('amici')");
   var imp=[].slice.call(menu.children).filter(function(c){return c.textContent.indexOf('Impostazioni')>=0||c.textContent.indexOf('Guida')>=0;})[0];
   if(imp)menu.insertBefore(it,imp);else menu.appendChild(it);}
 
 var st={io:null,elenco:[],trovato:null,msg:'',tipo:'',occ:false,caricato:false};
 function iniz(n,t){var s=String(n||t||'?').trim();return esc(s.charAt(0).toUpperCase());}
-function riga(p,azioni,sotto){
-  return '<div class="amRiga"><div class="amAv">'+iniz(p.nome,p.tag)+(p.relazione==='amico'?'<i style="background:'+(COL[p.stato]||COL.off)+'"></i>':'')+'</div>'+
-    '<div class="amTx"><b>'+esc(p.nome||p.tag)+'</b><small>#'+esc(p.tag)+(sotto?' · '+sotto:'')+'</small></div>'+azioni+'</div>';
+function riga(p,azioni){
+  var amico=p.relazione==='amico',stn=NOMI[p.stato]||NOMI.off;
+  return '<div class="amRiga"'+(amico?' title="'+stn+'"':'')+'><div class="amAv">'+iniz(p.nome,p.tag)+(amico?'<i style="background:'+(COL[p.stato]||COL.off)+'"></i>':'')+'</div>'+
+    '<div class="amTx"><b>'+esc(p.nome||p.tag)+'</b><small>#'+esc(p.tag)+(amico?'<span class="amSr"> · '+stn+'</span>':'')+'</small></div>'+azioni+'</div>';
 }
-function bt(az,u,t,cl){return '<button class="amB '+(cl||'')+'" data-az="'+az+'" data-u="'+esc(u)+'">'+t+'</button>';}
+function bt(az,u,t){return '<button class="amB" data-az="'+az+'" data-u="'+esc(u)+'">'+t+'</button>';}
+function btq(az,u,t){return '<button class="amB q" data-az="'+az+'" data-u="'+esc(u)+'">'+t+'</button>';}
+function ic(az,u,n,etichetta,cl){return '<button class="amIc '+(cl||'')+'" data-az="'+az+'" data-u="'+esc(u)+'" aria-label="'+etichetta+'" title="'+etichetta+'">'+svg(n)+'</button>';}
 function msg(t,tipo){st.msg=t||'';st.tipo=tipo||'';}
 function disegna(){
   var tg=document.getElementById('amTag'),cd=document.getElementById('amCard');if(!tg||!cd)return;
-  var s=sess();
-  if(!s){tg.innerHTML='<h4>Amici</h4><div class="amVuoto">Accedi al tuo account per usare gli amici.</div>';cd.style.display='none';return;}
-  if(!st.caricato){tg.innerHTML='<h4>Amici</h4><div class="amVuoto">Caricamento…</div>';cd.style.display='none';return;}
+  disegnaTag();
+  if(!sess()){tg.innerHTML='<div class="amVuoto">Accedi per usare gli amici</div>';cd.style.display='none';return;}
+  if(!st.caricato){tg.innerHTML='<div class="amVuoto">Caricamento…</div>';cd.style.display='none';return;}
   if(!st.io){
-    tg.innerHTML='<h4>Scegli il tuo #tag</h4><div class="imSub">È il nome con cui gli amici ti trovano. Da 3 a 20 caratteri: lettere minuscole, numeri, punto e trattino basso.</div>'+
-      '<div class="amCerca"><input class="amTagIn" id="amTagIn" placeholder="andrea26" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20">'+bt('salvaTag','','Salva','pieno')+'</div>'+
-      '<div class="amMsg '+st.tipo+'">'+esc(st.msg)+'</div>';
+    tg.innerHTML='<div class="amVuoto" style="padding-top:0">Per farti trovare scegli il tuo #tag</div><button class="amB" data-az="vaiTag" style="margin-top:12px">Scegli il tag</button>';
     cd.style.display='none';collega();return;}
-  tg.innerHTML='<h4>Amici</h4><div class="imSub">Il tuo tag: <b>#'+esc(st.io.tag)+'</b> · gli amici vedono solo tag, nome e stato.</div>'+
-    '<div class="amCerca"><input id="amCercaIn" placeholder="#tag di un amico" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="21">'+bt('cerca','','Cerca')+'</div>'+
-    (st.trovato?riga(st.trovato,bt('chiedi',st.trovato.utente,'Invia richiesta','pieno')):'')+
+  tg.innerHTML='<div class="amCerca">'+svg('cerca')+'<input id="amCercaIn" type="search" placeholder="#tag di un amico" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="21" aria-label="Cerca un amico per tag"></div>'+
+    (st.trovato?'<div style="margin-top:8px">'+riga(st.trovato,bt('chiedi',st.trovato.utente,'Aggiungi'))+'</div>':'')+
     '<div class="amMsg '+st.tipo+'">'+esc(st.msg)+'</div>';
   var ric=st.elenco.filter(function(p){return p.relazione==='ricevuta';}),inv=st.elenco.filter(function(p){return p.relazione==='inviata';}),am=st.elenco.filter(function(p){return p.relazione==='amico';});
   var h='';
-  if(ric.length)h+='<div class="amSez">Richieste ricevute</div>'+ric.map(function(p){return riga(p,bt('accetta',p.utente,'Accetta','pieno')+bt('rifiuta',p.utente,'Rifiuta'));}).join('');
-  if(inv.length)h+='<div class="amSez">Richieste inviate</div>'+inv.map(function(p){return riga(p,bt('annulla',p.utente,'Annulla richiesta'),'in attesa');}).join('');
-  h+='<div class="amSez">I tuoi amici</div>'+(am.length?am.map(function(p){return riga(p,bt('togli',p.utente,'Togli','rosso'),NOMI[p.stato]||NOMI.off);}).join(''):'<div class="amVuoto">Nessun amico ancora: cerca il #tag di qualcuno qui sopra.</div>');
+  if(ric.length)h+='<div class="amSez">Richieste</div>'+ric.map(function(p){return riga(p,ic('accetta',p.utente,'si','Accetta','si')+ic('rifiuta',p.utente,'no','Rifiuta'));}).join('');
+  if(inv.length)h+='<div class="amSez">In attesa</div>'+inv.map(function(p){return riga(p,btq('annulla',p.utente,'Annulla'));}).join('');
+  h+='<div class="amSez">Amici</div>'+(am.length?am.map(function(p){return riga(p,ic('togli',p.utente,'togli','Togli dagli amici'));}).join(''):'<div class="amVuoto">Nessuno, per ora</div>');
   cd.innerHTML=h;cd.style.display='';
   collega();
+}
+function disegnaTag(){
+  var ps=document.getElementById('pfStato');if(!ps)return;
+  var box=document.getElementById('syTagBox');
+  if(!sess()||!st.caricato){if(box)box.style.display='none';return;}
+  if(!box){box=document.createElement('div');box.id='syTagBox';ps.parentNode.insertBefore(box,ps);
+    box.innerHTML='<label class="tagR"><span>#</span><input id="syTagIn" placeholder="il-tuo-tag" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" enterkeyhint="done" aria-label="Il tuo tag"><button class="amIc" id="syTagOk" aria-label="Salva il tag" title="Salva il tag" hidden>'+svg('si')+'</button></label><div class="tagN" id="syTagN"></div>';
+    var inp=box.querySelector('input'),ok=box.querySelector('#syTagOk');
+    var agg=function(){var v=inp.value.trim().toLowerCase().replace(/^#/,'');ok.hidden=!v||(st.io&&v===st.io.tag);};
+    inp.oninput=function(){st.tagMsg='';st.tagErr=false;document.getElementById('syTagN').className='tagN';document.getElementById('syTagN').textContent='Visibile solo agli amici';agg();};
+    var salva=function(){if(st.occ)return;st.occ=true;Promise.resolve(AZ.salvaTag()).then(function(){st.occ=false;if(st.io&&!st.tagErr)inp.value=st.io.tag;disegnaTag();disegna();});};
+    ok.onclick=function(e){e.preventDefault();salva();};
+    inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();salva();}};
+    box.__agg=agg;}
+  box.style.display='';
+  var inp=box.querySelector('input');if(document.activeElement!==inp)inp.value=st.io?st.io.tag:'';
+  var n=box.querySelector('#syTagN');n.textContent=st.tagMsg||(st.io?'Visibile solo agli amici':'Scegli un #tag per farti trovare dagli amici');n.className='tagN'+(st.tagErr?' eNo':'');
+  box.__agg();
 }
 function occupato(fn){return function(){if(st.occ)return;st.occ=true;var b=this;b.disabled=true;
   Promise.resolve().then(fn.bind(b)).then(function(){st.occ=false;disegna();},function(e){st.occ=false;msg(e&&e.message||String(e),'eNo');disegna();});};}
 function collega(){
   var root=document.getElementById('amici');
   root.querySelectorAll('button[data-az]').forEach(function(b){b.onclick=occupato(function(){var az=b.getAttribute('data-az'),u=b.getAttribute('data-u');return AZ[az](u);});});
-  var ti=document.getElementById('amTagIn');if(ti)ti.onkeydown=function(e){if(e.key==='Enter'){var b=document.querySelector('#amici [data-az=salvaTag]');if(b)b.click();}};
-  var ci=document.getElementById('amCercaIn');if(ci){ci.value=st.cercato||'';ci.oninput=function(){st.cercato=ci.value;};ci.onkeydown=function(e){if(e.key==='Enter'){var b=document.querySelector('#amici [data-az=cerca]');if(b)b.click();}};}
+  var ci=document.getElementById('amCercaIn');if(ci){ci.value=st.cercato||'';ci.oninput=function(){st.cercato=ci.value;clearTimeout(st.tc);var v=ci.value.trim().toLowerCase().replace(/^#/,'');if(st.trovato&&st.trovato.tag!==v){st.trovato=null;}if(TAG_OK.test(v))st.tc=setTimeout(function(){if(st.occ)return;st.occ=true;Promise.resolve(AZ.cerca()).then(function(){st.occ=false;disegna();var c=document.getElementById('amCercaIn');if(c){c.focus();c.setSelectionRange(c.value.length,c.value.length);}},function(er){st.occ=false;msg(er.message,'eNo');disegna();});},700);};ci.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();if(st.occ)return;st.occ=true;Promise.resolve(AZ.cerca()).then(function(){st.occ=false;disegna();var c=document.getElementById('amCercaIn');if(c)c.focus();},function(er){st.occ=false;msg(er.message,'eNo');disegna();});}};}
 }
 function pulisciNome(n){return String(n||'').replace(/[<>]/g,'').slice(0,24);}
 var AZ={
-  salvaTag:function(){var v=(document.getElementById('amTagIn').value||'').trim().toLowerCase().replace(/^#/,'');
-    if(!TAG_OK.test(v)){msg('Tag non valido: da 3 a 20 caratteri, solo lettere minuscole, numeri, punto e _ (inizia con lettera o numero).','eNo');return;}
-    var p=mioProf();return api('/rest/v1/profili',{method:'POST',headers:{Prefer:'return=representation'},body:{tag:v,nome:pulisciNome(p.nome),stato:p.stato||'on'}}).then(function(r){st.io=r&&r[0];msg('Tag salvato.','eSi');return carica();});},
+  salvaTag:function(){var el=document.getElementById('syTagIn');var v=(el&&el.value||'').trim().toLowerCase().replace(/^#/,'');
+    if(!TAG_OK.test(v)){st.tagMsg='Da 3 a 20 caratteri: lettere minuscole, numeri, punto e _';st.tagErr=true;return;}
+    if(st.io&&v===st.io.tag)return;
+    var p=mioProf(),q=st.io?api('/rest/v1/profili?utente=eq.'+encodeURIComponent(st.io.utente),{method:'PATCH',headers:{Prefer:'return=representation'},body:{tag:v}})
+      :api('/rest/v1/profili',{method:'POST',headers:{Prefer:'return=representation'},body:{tag:v,nome:pulisciNome(p.nome),stato:p.stato||'on'}});
+    return q.then(function(r){st.io=r&&r[0]||st.io;st.tagMsg='Salvato';st.tagErr=false;return carica();},function(e){st.tagMsg=e.message;st.tagErr=true;});},
+  vaiTag:function(){vai('impostazioni');setTimeout(function(){var e=document.getElementById('syTagIn');if(e){e.scrollIntoView({block:'center'});e.focus();}},250);},
   cerca:function(){var v=(document.getElementById('amCercaIn').value||'').trim().toLowerCase().replace(/^#/,'');st.cercato=v;st.trovato=null;
-    if(!TAG_OK.test(v)){msg('Scrivi il tag completo, per esempio marco.b','eNo');return;}
-    if(v===st.io.tag){msg('Questo è il tuo tag.','eNo');return;}
-    var gia=st.elenco.filter(function(p){return p.tag===v;})[0];if(gia){msg(gia.relazione==='amico'?'È già tuo amico.':'C\'è già una richiesta tra voi due: guarda qui sotto.','eNo');return;}
-    return api('/rest/v1/rpc/cerca_tag',{method:'POST',body:{t:v}}).then(function(r){if(r&&r[0]){st.trovato=r[0];msg('');}else msg('Nessuno ha questo tag. Controlla di averlo scritto giusto.','eNo');});},
-  chiedi:function(u){return api('/rest/v1/amicizie',{method:'POST',headers:{Prefer:'return=minimal'},body:{a:u}}).then(function(){st.trovato=null;st.cercato='';msg('Richiesta inviata.','eSi');return carica();});},
-  annulla:function(u){return api('/rest/v1/amicizie?da=eq.'+encodeURIComponent(st.io.utente)+'&a=eq.'+encodeURIComponent(u),{method:'DELETE'}).then(function(){msg('Richiesta annullata.','eSi');return carica();});},
-  accetta:function(u){return api('/rest/v1/amicizie?da=eq.'+encodeURIComponent(u)+'&a=eq.'+encodeURIComponent(st.io.utente),{method:'PATCH',headers:{Prefer:'return=representation'},body:{stato:'ok'}}).then(function(r){if(!r||!r.length)throw new Error('Richiesta non più valida.');msg('Ora siete amici.','eSi');return carica();});},
-  rifiuta:function(u){return api('/rest/v1/amicizie?da=eq.'+encodeURIComponent(u)+'&a=eq.'+encodeURIComponent(st.io.utente),{method:'DELETE'}).then(function(){msg('Richiesta rifiutata.','eSi');return carica();});},
-  togli:function(u){var p=st.elenco.filter(function(x){return x.utente===u;})[0];if(!confirm('Togliere '+(p?(p.nome||p.tag):'questo amico')+' dagli amici? Non vedrete più lo stato l\'uno dell\'altro.'))return;
+    if(!TAG_OK.test(v)){msg('Scrivi il tag completo','eNo');return;}
+    if(v===st.io.tag){msg('È il tuo tag','eNo');return;}
+    var gia=st.elenco.filter(function(p){return p.tag===v;})[0];if(gia){msg(gia.relazione==='amico'?'È già tuo amico':'Richiesta già presente','eNo');return;}
+    return api('/rest/v1/rpc/cerca_tag',{method:'POST',body:{t:v}}).then(function(r){if(r&&r[0]){st.trovato=r[0];msg('');}else msg('Nessuno con questo tag','eNo');});},
+  chiedi:function(u){return api('/rest/v1/amicizie',{method:'POST',headers:{Prefer:'return=minimal'},body:{a:u}}).then(function(){st.trovato=null;st.cercato='';msg('Richiesta inviata','eSi');return carica();});},
+  annulla:function(u){return api('/rest/v1/amicizie?da=eq.'+encodeURIComponent(st.io.utente)+'&a=eq.'+encodeURIComponent(u),{method:'DELETE'}).then(function(){msg('');return carica();});},
+  accetta:function(u){return api('/rest/v1/amicizie?da=eq.'+encodeURIComponent(u)+'&a=eq.'+encodeURIComponent(st.io.utente),{method:'PATCH',headers:{Prefer:'return=representation'},body:{stato:'ok'}}).then(function(r){if(!r||!r.length)throw new Error('Richiesta non più valida');msg('');return carica();});},
+  rifiuta:function(u){return api('/rest/v1/amicizie?da=eq.'+encodeURIComponent(u)+'&a=eq.'+encodeURIComponent(st.io.utente),{method:'DELETE'}).then(function(){msg('');return carica();});},
+  togli:function(u){var p=st.elenco.filter(function(x){return x.utente===u;})[0];if(!confirm('Togliere '+(p?(p.nome||p.tag):'questo amico')+' dagli amici?'))return;
     var me=encodeURIComponent(st.io.utente),lui=encodeURIComponent(u);
-    return api('/rest/v1/amicizie?or=(and(da.eq.'+me+',a.eq.'+lui+'),and(da.eq.'+lui+',a.eq.'+me+'))',{method:'DELETE'}).then(function(){msg('Amico tolto.','eSi');return carica();});}
+    return api('/rest/v1/amicizie?or=(and(da.eq.'+me+',a.eq.'+lui+'),and(da.eq.'+lui+',a.eq.'+me+'))',{method:'DELETE'}).then(function(){msg('');return carica();});}
 };
 function carica(){
   if(!sess()){st.caricato=true;disegna();return Promise.resolve();}
@@ -121,10 +152,10 @@ window.addEventListener('statoSync',function(){if(sess())carica().then(function(
 var oSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k){var r=oSet.apply(this,arguments);if(this===LS&&k==='profilo')setTimeout(function(){battito(true);},500);return r;};
 
 var oVai=window.vai;
-window.vai=function(p){oVai.apply(this,arguments);if(p==='amici'){var t=document.getElementById('titolo');if(t)t.textContent='Amici';msg('');st.trovato=null;disegna();carica();}};
+window.vai=function(p){oVai.apply(this,arguments);if(p==='impostazioni')disegnaTag();if(p==='amici'){var t=document.getElementById('titolo');if(t)t.textContent='Amici';msg('');st.trovato=null;disegna();carica();}};
 /* guida */
 (function(){var g=document.querySelector('#guida .guida');if(!g)return;
-  g.insertAdjacentHTML('beforeend','<details class="gd"><summary>21. Amici</summary><div><p>Dal menu apri <b>Amici</b>. La prima volta scegli il tuo <b>#tag</b>: da 3 a 20 caratteri, lettere minuscole, numeri, punto e trattino basso. È il nome con cui gli altri ti trovano: la tua email resta privata.</p><p>Per aggiungere qualcuno scrivi il suo tag <b>completo</b> e tocca <b>Cerca</b>, poi <b>Invia richiesta</b>. Finché non accetta puoi ritirarla con <b>Annulla richiesta</b>. Le richieste che ricevi le trovi in alto: <b>Accetta</b> o <b>Rifiuta</b>.</p><p>Gli amici vedono solo <b>tag, nome e pallino di stato</b>: mai le tue spese, i conti o gli investimenti. Il pallino è quello che scegli nel Profilo; con <b>Invisibile</b>, o se l\'app è chiusa da più di 5 minuti, risulti \"Non in linea\". <b>Togli</b> chiude l\'amicizia per tutti e due.</p></div></details>');
+  g.insertAdjacentHTML('beforeend','<details class="gd"><summary>21. Amici</summary><div><p>In <b>Impostazioni</b>, sotto il nome, scegli il tuo <b>#tag</b>: da 3 a 20 caratteri, lettere minuscole, numeri, punto e trattino basso. Lo vedono solo gli amici, la tua email resta privata.</p><p>Nella pagina <b>Amici</b> scrivi il tag completo di qualcuno e tocca <b>Aggiungi</b>. Finché non accetta la trovi sotto <b>In attesa</b>, con <b>Annulla</b>. Le richieste che ricevi stanno sotto <b>Richieste</b>: ✓ per accettare, ✕ per rifiutare.</p><p>Gli amici vedono solo <b>tag, nome e pallino</b>: mai spese, conti o investimenti. Verde online, giallo assente, rosso non disturbare, grigio non in linea (anche con Invisibile o con l\'app chiusa da più di 5 minuti). L\'icona accanto a un amico lo toglie dagli amici, per tutti e due.</p></div></details>');
 })();
 carica().then(function(){battito(true);});
 window.__amici={stato:function(){return {io:st.io,elenco:st.elenco};}};
