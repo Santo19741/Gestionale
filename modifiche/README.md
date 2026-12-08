@@ -258,6 +258,15 @@ Le voci fino al 5 dicembre sono ricostruite dalla cronologia di GitHub e dalle n
 - **~ Scritta del mittente** aggiornata nel riquadro del codice (sync.js) e nella Guida, sezione 20 (impostazioni.js).
 - **Prova reale**: registrazione con gestionale.app.26, email arrivata, codice accettato. Poi i due account di prova cancellati (resta solo l'account di Andrea). I 67 controlli automatici e quelli della Guida sono stati rilanciati: nessun errore.
 
+## 8 dicembre (notte, dopo) — Senza account non si entra
+
+- **− "Continua senza account"** (sync.js): per usare l'app serve un account. Chi apre l'app senza accesso vede la schermata "Accedi al Gestionale" con Accedi o Crea account.
+  *Perché:* Andrea aveva chiesto di toglierlo appena le email di conferma arrivassero a tutti; ora arrivano tramite Brevo.
+- I dati già sul telefono **non si perdono**: dopo l'accesso vengono caricati sul proprio account, cifrati.
+- Chi è già entrato su quel telefono apre l'app **anche senza internet**, perché la chiave è salvata sul telefono.
+- Dopo "Esci" la schermata d'accesso ritorna.
+- **Test**: 78 controlli superati (utente nuovo, utente con dati, accesso, registrazione con codice, frase segreta, senza internet, Esci, email già registrata, link truccato, nome e foto truccati). I vecchi test basati su "Continua senza account" ora si fermano alla schermata d'accesso, come previsto.
+
 ---
 
 ## Come tornare indietro
@@ -267,4 +276,5 @@ Le voci fino al 5 dicembre sono ricostruite dalla cronologia di GitHub e dalle n
 - Pulizia scritte: togliendo la riga di aspetto.js che carica pulizia.js tornano i titoli di prima.
 - Animazioni: togliendo la riga di aspetto.js che carica animazioni.js l'app torna ferma come prima.
 - Dati online: togliendo la riga di aspetto.js che carica sync.js la scheda sparisce e l'app torna solo sul telefono (i dati sul telefono restano).
+- Account obbligatorio: la versione di sync.js con "Continua senza account" è nella cronologia di GitHub (commit del mittente Gestionale, 8 dicembre).
 - Account e profilo del 7 dicembre: nella cronologia di GitHub c'è il commit precedente (f861199) da cui ripartire.
