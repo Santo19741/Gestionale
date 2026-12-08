@@ -230,7 +230,10 @@ function disegnaCard(){
   if(st.occupato)h+='<div style="margin-top:8px;color:var(--sub);font-size:13px">Un momento…</div>';
   card.innerHTML=h;
   var em=document.getElementById('syEmail');if(em&&campi.syEmail)em.value=campi.syEmail;
-  collega();avviso();avvisaStato();benvenutoAgg();
+  collega();avviso();avvisaStato();
+  if(serveBenvenuto()&&!benv&&avviato)benvenuto();
+  if(benv&&!st.caricando){var bi2=benv.querySelector('.bvIndietro');if(bi2)bi2.style.display=S?'none':'';if(S&&benv.querySelector('#bvScelta').style.display!=='none')mostraForm();}
+  benvenutoAgg();
   if(!S&&at){if(!otpChiuso)apriOtp();}else chiudiOtp();
 }
 /* i campi si leggono PRIMA di ridisegnare la scheda, altrimenti risulterebbero vuoti */
@@ -360,9 +363,10 @@ function otpInvia(){
 
 /* ---------- primo avvio: prima di tutto, hai un account? ---------- */
 var benv=null;
-function serveBenvenuto(){return !!LS.getItem('nuovoUtente')&&!LS.getItem('benvenutoVisto');}
+/* senza account (e senza chiave aperta) l'app non si usa */
+function serveBenvenuto(){return !(S&&CK);}
 function chiudiBenvenuto(){
-  LS.setItem('benvenutoVisto','1');
+  if(serveBenvenuto())return;
   var imp=document.getElementById('impostazioni');if(card&&imp)imp.insertBefore(card,imp.firstChild);
   if(benv){benv.remove();benv=null;}
   st.msg='';disegnaCard();
@@ -370,19 +374,20 @@ function chiudiBenvenuto(){
 function benvenuto(){
   if(!serveBenvenuto()||benv)return;
   benv=document.createElement('div');benv.id='syBenv';
-  benv.innerHTML='<div class="bvT">Benvenuto</div><div class="bvS">Il Gestionale parte vuoto: entrate, spese, conti e investimenti li crei tu.<br>Con un account ritrovi i dati anche su altri dispositivi, sempre cifrati.</div>'+
-    '<div id="bvScelta"><button class="bvB pieno" data-m="accedi">Ho già un account · Accedi</button><button class="bvB" data-m="crea">Crea un nuovo account</button><button class="bvL" data-m="no">Continua senza account</button></div>'+
+  var nuovo=!!LS.getItem('nuovoUtente');
+  benv.innerHTML='<div class="bvT">'+(nuovo?'Benvenuto':'Accedi al Gestionale')+'</div><div class="bvS">'+(nuovo?'Il Gestionale parte vuoto: entrate, spese, conti e investimenti li crei tu.<br>':'I dati di questo telefono restano: dopo l\'accesso vengono caricati sul tuo account, cifrati.<br>')+'Per usare l\'app serve un account: ritrovi i dati anche su altri dispositivi.</div>'+
+    '<div id="bvScelta"><button class="bvB pieno" data-m="accedi">Ho già un account · Accedi</button><button class="bvB" data-m="crea">Crea un nuovo account</button></div>'+
     '<div id="bvForm" style="display:none"></div>';
   document.body.appendChild(benv);
   benv.querySelector('#bvScelta').addEventListener('click',function(e){var b=e.target.closest('button[data-m]');if(!b)return;var m=b.getAttribute('data-m');
-    if(m==='no'){chiudiBenvenuto();return;}
     st.modo=m;mostraForm();});
   if(S||attesa())mostraForm();
 }
 function mostraForm(){
   if(!benv)return;benv.querySelector('#bvScelta').style.display='none';
   var f=benv.querySelector('#bvForm');f.style.display='block';
-  if(!f.querySelector('.bvIndietro')){var ind=document.createElement('button');ind.className='bvL bvIndietro';ind.textContent='Indietro';ind.onclick=function(){if(S){chiudiBenvenuto();return;}LS.removeItem('syncAttesa');f.style.display='none';benv.querySelector('#bvScelta').style.display='block';disegnaCard();};f.appendChild(ind);}
+  if(!f.querySelector('.bvIndietro')){var ind=document.createElement('button');ind.className='bvL bvIndietro';ind.textContent='Indietro';ind.onclick=function(){if(S)return;LS.removeItem('syncAttesa');f.style.display='none';benv.querySelector('#bvScelta').style.display='block';disegnaCard();};f.appendChild(ind);}
+  var ind2=f.querySelector('.bvIndietro');if(ind2)ind2.style.display=S?'none':'';
   if(card&&card.parentNode!==f)f.insertBefore(card,f.firstChild);
   disegnaCard();
 }
@@ -411,13 +416,19 @@ if(/access_token=|error_description=|type=signup/.test(location.hash)){
   }else if(hp.error_description)st.err='Link non valido o scaduto: usa il codice o rifai la registrazione.';
   else if(/type=signup/.test(location.hash)||hp.type==='signup')st.msg='Email confermata. Ora accedi.';
 }
+var avviato=false;
 function avvia(){
   var imp=document.getElementById('impostazioni');
   /* l'account è la prima scheda delle Impostazioni */
   if(imp&&!document.getElementById('syCard')){card=document.createElement('div');card.className='card';card.id='syCard';imp.insertBefore(card,imp.firstChild);}
-  benvenuto();
-  disegnaCard();
-  if(S){st.caricando=true;disegnaCard();dopoAccesso().then(function(){st.caricando=false;disegnaCard();},function(e){st.caricando=false;st.err=e.message;disegnaCard();});}
+  /* se sei già entrato su questo telefono, la chiave è qui: l'app si apre anche senza internet */
+  (S?idbGet('aes').catch(function(){return null;}):Promise.resolve(null)).then(function(k){
+    if(k&&S)CK=k;
+    avviato=true;
+    if(serveBenvenuto())benvenuto();
+    disegnaCard();
+    if(S){st.caricando=!CK;disegnaCard();dopoAccesso().then(function(){st.caricando=false;disegnaCard();},function(e){st.caricando=false;if(!CK)st.err=e.message;disegnaCard();});}
+  });
 }
 if(document.readyState==='complete')setTimeout(avvia,300);else window.addEventListener('load',function(){setTimeout(avvia,300);});
 window.__sync={sincronizza:sincronizza,stato:function(){return {accesso:!!S,email:S&&S.email,chiave:!!CK,aal:S&&aal(),meta:meta,err:st.err};}};
