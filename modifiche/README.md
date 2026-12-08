@@ -448,6 +448,12 @@ Andrea ha chiesto il "Face ID". Il blocco esisteva già ("Blocco all'apertura", 
   - Subito, 1 minuto (prima e dopo 60 secondi) e Mai;
   - nessun blocco ripetuto mentre si apre la finestra di Android.
 
+## 8 dicembre (sera) — Frecce sul Giroconto
+
+- La categoria "Giroconto", che l'app crea da sola al primo giroconto, ha come icona le frecce 🔄 al posto dell'etichetta generica 🏷️.
+- 🔄 è anche tra le icone che si possono scegliere. Se avevi già scelto un'icona per Giroconto, resta la tua.
+- File: `grafica.js` (v=2), `index.html`, `sw.js` (cache `gestionale-v23`). Provato sul computer.
+
 ## Come tornare indietro
 
 - Grafica: togliendo la riga che carica aspetto.js in riepilogo.js si torna alla grafica di prima del 6 dicembre.

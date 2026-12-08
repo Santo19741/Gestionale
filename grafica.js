@@ -98,6 +98,9 @@ var css=document.createElement('style');css.textContent=[
 ].join('\n');
 document.head.appendChild(css);
 
+/* ---------- Giroconto: le frecce come icona (se l'utente ne ha scelta una, resta la sua) ---------- */
+try{if(typeof ICONE==='object'&&!ICONE['Giroconto'])ICONE['Giroconto']='🔄';if(Array.isArray(SCELTA_ICONE)&&SCELTA_ICONE.indexOf('🔄')<0)SCELTA_ICONE.push('🔄');}catch(e){}
+
 /* ---------- utilità ---------- */
 function chiaveG(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function etichettaGiorno(k){
