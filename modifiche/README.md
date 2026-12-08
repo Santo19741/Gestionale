@@ -312,6 +312,8 @@ Ho confrontato la pagina Amici e il tag con la Home e le Impostazioni, nei temi 
 - **~ "Salvato"** sotto il tag dopo 2,5 secondi torna "Visibile solo agli amici".
   *Perché:* l'ha chiesto Andrea: confronto della grafica e correzione con la skill più adatta.
 - **Test**: 30 controlli Amici, 78 dell'account, più le prove della X e di "Salvato": nessun errore.
+- **+ Icona "due persone" accanto ad Amici nel menu**, nello stesso stile a linea delle altre voci.
+  *Perché:* l'ha notato Andrea, era l'unica voce senza icona.
 
 ---
 
