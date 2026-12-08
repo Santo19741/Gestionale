@@ -384,6 +384,44 @@ Ho confrontato la pagina Amici e il tag con la Home e le Impostazioni, nei temi 
 - Le spese fisse non hanno sottocategoria.
 - File: `app.js` (v=10), `riepilogo.js` (v=9), `style.css` (v=8), `index.html`, `sw.js` (cache `gestionale-v20`).
 - Provato sul computer: creare, rinominare ed eliminare; nomi doppi rifiutati; voce nuova, modifica e dettaglio; Home; ricerca; Per categoria; backup.
+
+## 8 dicembre (sera) — Grafica nuova: le 6 migliorie scelte dalle anteprime
+
+Andrea ha visto le anteprime Prima/Dopo e ha scelto tutte e 6. Sono tutte in un solo file nuovo, `grafica.js`, così si possono togliere in un colpo.
+1. **Categorie:**
+   - righe pulite con icona, nome intero (non va più a capo a metà parola), le sottocategorie in piccolo e il pallino colore;
+   - toccando una categoria si apre un foglio dal basso con Rinomina, Cambia icona, Cambia colore, le sottocategorie ed Elimina (in rosso);
+   - **perché:** prima ogni riga aveva Rinomina ed Elimina sempre visibili ed era facile toccarli per sbaglio;
+   - tenendo premuta l'icona si riordina, come prima.
+2. **Schede del Riepilogo** (Mese, Anno, Confronto, Spese fisse) su una riga sola. **Perché:** prima occupavano un terzo dello schermo.
+3. **Home raggruppata per giorno:**
+   - intestazioni "Oggi", "Ieri", "Sabato 5 dicembre" con il totale speso del giorno;
+   - ogni voce mostra icona, categoria e sottocategoria, nota e conto;
+   - la ricerca resta come prima.
+4. **Grafici:**
+   - la torta delle categorie diventa una classifica a barre con cifra e percentuale;
+   - entrate e spese diventano una barra unica con "Rimasti" in grande;
+   - nel grafico dell'anno tocchi un mese e vedi le sue cifre.
+   - **Perché:** le fette piccole della torta non si leggevano.
+5. **Schermata d'accesso:**
+   - logo al centro, bottoni in basso e una riga che ricorda che i dati sono cifrati;
+   - il modulo di accesso resta com'era.
+6. **Leggibilità:**
+   - i grigi piccoli (date, etichette) sono più scuri in chiaro e più chiari in scuro: contrasto da 3,4 a 5,1 in chiaro e da 3,9 a 5,6 in scuro (il minimo consigliato è 4,5);
+   - il bottone "Scegli il tag" in Amici in tema chiaro passa da 2,0 a 5,0.
+7. **Logo nuovo, il portafoglio:** Andrea l'ha scelto tra 5 proposte (freccia, barre, portafoglio, anello, lettera G).
+   - È nella schermata d'accesso e nell'icona dell'app: `icona2.png`, portafoglio bianco su verde, a tutto riquadro, così Android lo ritaglia bene in tondo o a goccia.
+   - **Perché un nome nuovo:** così il telefono si accorge del cambio e aggiorna l'icona. Il vecchio `icona.png` resta nella cartella, non viene più usato.
+   - L'icona sulla schermata Home del telefono può metterci qualche ora a cambiare: lo decide Chrome.
+- La guida (sezione Categorie) spiega il foglio nuovo.
+- File: `grafica.js` (nuovo, v=1), `icona2.png` (nuovo), `index.html` (riga di grafica.js, icona, guida), `manifest.json` (icona), `sw.js` (cache `gestionale-v21`).
+- Provato sul computer, non sul Pixel:
+  - Home, filtro per conto e ricerca;
+  - Categorie: foglio, tocco sull'icona, aggiungere ed eliminare una sottocategoria;
+  - Riepilogo Mese e Anno, tocco sul mese;
+  - schermata d'accesso nella scelta e nel modulo;
+  - contrasto misurato nei due temi.
+
 ## Come tornare indietro
 
 - Grafica: togliendo la riga che carica aspetto.js in riepilogo.js si torna alla grafica di prima del 6 dicembre.
@@ -395,3 +433,4 @@ Ho confrontato la pagina Amici e il tag con la Home e le Impostazioni, nei temi 
 - Amici: togliendo la riga di aspetto.js che carica amici.js la voce Amici sparisce (le tabelle su Supabase restano, vuote o inutilizzate).
 - Account e profilo del 7 dicembre: nella cronologia di GitHub c'è il commit precedente (f861199) da cui ripartire.
 - Conti condivisi: togliendo da amici.js la riga che carica condivisi.js tutto torna come prima (le tabelle su Supabase restano, inutilizzate).
+- Grafica nuova del 8 dicembre sera: togliendo da index.html la riga che carica grafica.js la grafica torna com'era (le sottocategorie restano).
