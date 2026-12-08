@@ -43,14 +43,14 @@
 <div class="blocco" id="blocco">
   <div class="bk-box">
     <div class="bk-ic" id="bkIc"><span class="bk-r bk-r1"></span><span class="bk-r bk-r2"></span><span class="bk-r bk-r3"></span>
-      <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"><path d="M14 26a18 18 0 0 1 36 0"/><path d="M20 32a12 12 0 0 1 24 0c0 8 1 14 4 20"/><path d="M26 34a6 6 0 0 1 12 0c0 8 2 15 5 21"/><path d="M32 36c0 8 1 14 3 20"/><path d="M20 42c0 5-1 9-3 12"/></svg></div>
+      <svg viewBox="0 0 64 64" width="60" height="60" fill="none" stroke="#3ccf7e" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 22h32a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6h26"/><path d="M52 31H42a6 6 0 0 0 0 12h10" stroke-linecap="butt"/><circle cx="43" cy="37" r="2.8" fill="#3ccf7e" stroke="none"/></svg></div>
     <div class="bk-nome">Gestionale</div>
     <div class="bk-sub" id="bkSub">Bentornato Andrea</div>
     <div class="bk-saldo" id="bkSaldo"></div>
   </div>
   <div class="err" id="bloccoErr"></div>
-  <button class="bk-btn" onclick="sblocca()">Tocca per sbloccare</button>
-  <div class="bk-nota">Impronta o PIN del telefono</div>
+  <button class="bk-btn" onclick="sblocca()">Sblocca con volto o impronta</button>
+  <div class="bk-nota">Se non ti riconosce, il telefono ti chiede il PIN</div>
 </div>
 
 <header>
@@ -274,9 +274,10 @@
       <button class="bkbtn esp" onclick="esportaExcel()">📊 Esporta tabella</button>
     </div>
     <div class="card" style="margin:10px 0">
-      <h4>Blocco all'apertura</h4>
-      <p>Quando è attivo, l'app chiede impronta o PIN del telefono ogni volta che la apri. Utile se presti il telefono.</p>
-      <div class="interr"><span id="bloccoTesto">Blocco disattivato</span><button class="bkbtn imp" style="width:auto;margin:0;padding:12px 18px;font-size:15px" id="bloccoBtn" onclick="toggleBlocco()">Attiva</button></div>
+      <h4>Sblocco con volto o impronta</h4>
+      <p>Ora si accende e si spegne in Impostazioni → Sicurezza, dove scegli anche dopo quanto richiederlo quando torni nell'app.</p>
+      <button class="bkbtn" onclick="vai('impostazioni');window.scrollTo(0,0)">Apri Sicurezza</button>
+      <div class="interr" style="display:none"><span id="bloccoTesto">Blocco disattivato</span><button class="bkbtn imp" style="width:auto;margin:0;padding:12px 18px;font-size:15px" id="bloccoBtn" onclick="toggleBlocco()">Attiva</button></div>
     </div>
     <div class="stato" id="bkStato"></div>
   </div>
@@ -331,8 +332,9 @@
       <p><b>Esporta tabella</b> crea un file per Excel o Fogli Google.</p>
       <p>Se l'ultimo backup è vecchio di 30 giorni o più, o non l'hai mai fatto, in Home compare un avviso arancione: toccalo per andare al Backup.</p>
     </div></details>
-    <details class="gd"><summary>12. Blocco all'apertura</summary><div>
-      <p>Sempre nel menu Backup puoi attivare il blocco: l'app chiede impronta o PIN del telefono a ogni apertura. Utile se presti il telefono. Per disattivarlo serve sbloccare di nuovo.</p>
+    <details class="gd"><summary>12. Sblocco con volto o impronta</summary><div>
+      <p>In <b>Impostazioni → Sicurezza</b> accendi "Sblocco con volto o impronta": l'app chiede il volto, l'impronta o il PIN del telefono a ogni apertura. Utile se presti il telefono. Per accenderlo o spegnerlo serve sbloccare.</p>
+      <p><b>Richiedi di nuovo quando torni nell'app dopo</b>: se lasci l'app in sottofondo, al ritorno la richiede di nuovo dopo il tempo scelto (Subito, 1 minuto, 5 minuti). Con <b>Mai</b> la chiede solo quando apri l'app da zero.</p>
     </div></details>
     <details class="gd"><summary>13. Colori</summary><div>
       <p>Il tasto <b>🎨</b> accanto al sole o alla luna in alto apre i colori. Puoi scegliere il colore principale, lo sfondo, il colore delle entrate e quello delle spese, e vedi subito il risultato.</p>
@@ -498,5 +500,6 @@
 <script src="riepilogo.js?v=9"></script>
 <script src="pensione.js?v=7"></script>
 <script src="grafica.js?v=1"></script>
+<script src="sicurezza.js?v=1"></script>
 </body>
 </html>

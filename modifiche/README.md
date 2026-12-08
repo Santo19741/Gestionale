@@ -422,6 +422,32 @@ Andrea ha visto le anteprime Prima/Dopo e ha scelto tutte e 6. Sono tutte in un 
   - schermata d'accesso nella scelta e nel modulo;
   - contrasto misurato nei due temi.
 
+## 8 dicembre (sera) — Sblocco con volto o impronta
+
+Andrea ha chiesto il "Face ID". Il blocco esisteva già ("Blocco all'apertura", nel menu Backup): ora è più visibile e più completo.
+- **Impostazioni → Sicurezza:** interruttore "Sblocco con volto o impronta". Per accenderlo o spegnerlo il telefono chiede volto, impronta o PIN, così nessun altro può spegnerlo.
+- **"Richiedi di nuovo quando torni nell'app dopo":** Subito, 1 minuto, 5 minuti o Mai.
+  - **Perché:** prima il blocco scattava solo quando l'app si apriva da zero. Se restava aperta in sottofondo, chi prendeva il telefono entrava senza sblocco.
+  - Chi accende lo sblocco da ora parte con 1 minuto.
+  - Chi lo aveva già acceso resta su "Mai", cioè solo all'apertura, come prima.
+- **Schermata di blocco:**
+  - il portafoglio al posto dell'impronta;
+  - il bottone ora dice "Sblocca con volto o impronta";
+  - sotto c'è scritto che, se non ti riconosce, il telefono chiede il PIN.
+- **In Backup**, al posto del bottone, c'è il rimando a Sicurezza.
+- **Guida:** la sezione 12 è aggiornata.
+- **Il volto funziona** se sul Pixel è attivo lo "Sblocco con il volto": la finestra è quella di Android, l'app non vede né il volto né l'impronta.
+- **La scelta del tempo resta su questo telefono**, non va online. I dati online restano protetti dalla frase segreta, come prima.
+- **File:**
+  - `sicurezza.js` (nuovo, v=1): non tocca app.js, si appoggia alle sue funzioni di blocco;
+  - `index.html`;
+  - `sw.js` (cache `gestionale-v22`).
+- **Provato sul computer con volto e impronta simulati, non sul Pixel:**
+  - accendere e spegnere;
+  - spegnimento annullato: il blocco resta;
+  - Subito, 1 minuto (prima e dopo 60 secondi) e Mai;
+  - nessun blocco ripetuto mentre si apre la finestra di Android.
+
 ## Come tornare indietro
 
 - Grafica: togliendo la riga che carica aspetto.js in riepilogo.js si torna alla grafica di prima del 6 dicembre.
@@ -434,3 +460,4 @@ Andrea ha visto le anteprime Prima/Dopo e ha scelto tutte e 6. Sono tutte in un 
 - Account e profilo del 7 dicembre: nella cronologia di GitHub c'è il commit precedente (f861199) da cui ripartire.
 - Conti condivisi: togliendo da amici.js la riga che carica condivisi.js tutto torna come prima (le tabelle su Supabase restano, inutilizzate).
 - Grafica nuova del 8 dicembre sera: togliendo da index.html la riga che carica grafica.js la grafica torna com'era (le sottocategorie restano).
+- Sblocco con volto o impronta: togliendo da index.html la riga che carica sicurezza.js sparisce la card Sicurezza e il blocco al ritorno; il blocco all'apertura resta (in Backup va tolto anche `style="display:none"` dal bottone).
