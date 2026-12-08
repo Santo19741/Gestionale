@@ -1,5 +1,5 @@
-const CACHE = 'gestionale-v18';
-const FILE = ['./', './index.html', './style.css?v=7', './app.js?v=8', './azioni.js?v=7', './riepilogo.js?v=8', './pensione.js?v=7', './impostazioni.js?v=9', './conti.js?v=1', './aspetto.js?v=2', './aspetto.css?v=1', './aspetto2.js?v=1', './aspetto2.css?v=1', './pulizia.js?v=1', './animazioni.js?v=1', './sync.js?v=2', './amici.js?v=1', './condivisi.js?v=1', './manifest.json', './icona.png'];
+const CACHE = 'gestionale-v19';
+const FILE = ['./', './index.html', './style.css?v=7', './app.js?v=9', './azioni.js?v=7', './riepilogo.js?v=8', './pensione.js?v=7', './impostazioni.js?v=9', './conti.js?v=1', './aspetto.js?v=2', './aspetto.css?v=1', './aspetto2.js?v=1', './aspetto2.css?v=1', './pulizia.js?v=1', './animazioni.js?v=1', './sync.js?v=2', './amici.js?v=1', './condivisi.js?v=1', './manifest.json', './icona.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILE.map(u => new Request(u, {cache: 'reload'})))));

@@ -257,6 +257,11 @@
       <button class="bkbtn esp" onclick="esporta()">⬇ Esporta backup</button>
     </div>
     <div class="card" style="margin:10px 0">
+      <h4>Backup automatico</h4>
+      <p>Ogni 7 giorni, quando apri l'app, il backup si salva da solo nella cartella Download.</p>
+      <div class="interr"><span id="autoBkTesto">Attivo</span><button class="bkbtn imp" style="width:auto;margin:0;padding:12px 18px;font-size:15px" id="autoBkBtn" onclick="toggleAutoBk()">Disattiva</button></div>
+    </div>
+    <div class="card" style="margin:10px 0">
       <h4>Recupera i tuoi dati</h4>
       <p>Scegli un file di backup. Attenzione: i dati attuali verranno sostituiti.</p>
       <button class="bkbtn imp" onclick="document.getElementById('fileBk').click()">⬆ Importa backup</button>
@@ -486,7 +491,7 @@
   </div>
 </div>
 
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 <script src="azioni.js?v=7"></script>
 <script src="riepilogo.js?v=8"></script>
 <script src="pensione.js?v=7"></script>

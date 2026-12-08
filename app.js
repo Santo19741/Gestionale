@@ -750,6 +750,7 @@ async function esporta(){
     a.href=URL.createObjectURL(blob);a.download=nome;
     document.body.appendChild(a);a.click();a.remove();
     localStorage.setItem('ultimoBackup',String(Date.now()));
+    if(typeof aggiornaAutoBkUI==='function')aggiornaAutoBkUI();
     statoBk('Backup creato: '+nome,true);
   }catch(e){statoBk('Errore durante l\'esportazione',false);}
 }
@@ -878,7 +879,8 @@ function duplicaVoce(){
 function disegnaAvvisoBk(){
   const el=document.getElementById('avvisoBk'),u=parseInt(localStorage.getItem('ultimoBackup')||'0',10);
   const g=u?Math.floor((Date.now()-u)/86400000):-1;
-  const t=!voci.length||(g>=0&&g<30)?'':(g<0?'Non hai ancora fatto un backup. Tocca qui per salvarlo.':'Ultimo backup '+g+' giorni fa. Tocca qui per rifarlo.');
+  const lim=localStorage.getItem('autoBk')==='0'?30:8;
+  const t=!voci.length||(g>=0&&g<lim)?'':(g<0?'Non hai ancora fatto un backup. Tocca qui per salvarlo.':'Ultimo backup '+g+' giorni fa. Tocca qui per rifarlo.');
   el.textContent=t;el.style.display=t?'block':'none';
 }
 function corrisponde(v,q){
@@ -1280,3 +1282,39 @@ document.addEventListener('click',ev=>{
   if(!ev.target.closest('.menu')&&!ev.target.closest('.burger'))document.getElementById('menu').classList.remove('on');
 });
 disegna();
+
+/* BACKUP AUTOMATICO: ogni 7 giorni, all'apertura (o al ritorno nell'app), salva da solo il file nella cartella Download.
+   Aspetta che l'app sia sbloccata e che l'accesso sia fatto. Si spegne da Backup → Backup automatico. */
+const AUTO_BK_GIORNI=7;
+function aggiornaAutoBkUI(){
+  const on=localStorage.getItem('autoBk')!=='0',t=document.getElementById('autoBkTesto'),b=document.getElementById('autoBkBtn');
+  if(!t||!b)return;
+  const u=parseInt(localStorage.getItem('ultimoBackup')||'0',10);
+  let extra='';
+  if(on&&u){const r=AUTO_BK_GIORNI-Math.floor((Date.now()-u)/86400000);extra=r>1?' · prossimo tra '+r+' giorni':(r===1?' · prossimo domani':' · alla prossima apertura');}
+  t.textContent=(on?'Attivo':'Disattivato')+extra;b.textContent=on?'Disattiva':'Attiva';
+}
+function toggleAutoBk(){
+  localStorage.setItem('autoBk',localStorage.getItem('autoBk')==='0'?'1':'0');
+  aggiornaAutoBkUI();disegnaAvvisoBk();
+}
+let autoBkInCorso=false;
+async function controllaAutoBk(){
+  if(autoBkInCorso||localStorage.getItem('autoBk')==='0'||!voci.length||document.visibilityState!=='visible')return;
+  const u=parseInt(localStorage.getItem('ultimoBackup')||'0',10);
+  if(u&&Date.now()-u<AUTO_BK_GIORNI*86400000)return;
+  if(document.getElementById('syBenv')||document.getElementById('blocco').classList.contains('on')){setTimeout(controllaAutoBk,5000);return;}
+  autoBkInCorso=true;
+  try{
+    await window.esporta();
+    if(parseInt(localStorage.getItem('ultimoBackup')||'0',10)>u){
+      const el=document.getElementById('avvisoBk');
+      el.textContent='Backup settimanale salvato nella cartella Download.';el.style.display='block';
+      setTimeout(disegnaAvvisoBk,6000);
+    }
+  }catch(e){}
+  autoBkInCorso=false;aggiornaAutoBkUI();
+}
+aggiornaAutoBkUI();
+setTimeout(controllaAutoBk,4000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(controllaAutoBk,1500);});
