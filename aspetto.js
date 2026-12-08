@@ -72,5 +72,5 @@ pulisci();
 (function(){var s=document.createElement('script');s.src='aspetto2.js?v=1';document.body.appendChild(s);})();
 (function(){var s=document.createElement('script');s.src='pulizia.js?v=1';document.body.appendChild(s);})();
 (function(){var s=document.createElement('script');s.src='animazioni.js?v=1';document.body.appendChild(s);})();
-(function(){var s=document.createElement('script');s.src='sync.js?v=1';document.body.appendChild(s);})();
+(function(){var s=document.createElement('script');s.src='sync.js?v=2';document.body.appendChild(s);})();
 (function(){var s=document.createElement('script');s.src='amici.js?v=1';document.body.appendChild(s);})();

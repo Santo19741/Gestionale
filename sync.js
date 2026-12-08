@@ -89,9 +89,22 @@ function unisci(a,b,tLoc,tSrv){
     var visti={},r=[];A.forEach(function(o){visti[o.id]=1;r.push(o);});B.forEach(function(o){if(!visti[o.id])r.push(o);});return JSON.stringify(r);}
   return (tLoc&&tLoc>Date.parse(tSrv))?a:b;
 }
+/* pacchetti grandi (molti anni di voci): compressi prima di cifrare, per stare sotto il limite di 5 MB del server.
+   Sotto la soglia non cambia niente, così i dispositivi non ancora aggiornati continuano a leggere tutto. */
+var SOGLIA_GZ=1500000;
+function comprimi(t){
+  if(t.length<=SOGLIA_GZ||typeof CompressionStream==='undefined')return Promise.resolve(t);
+  return new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer().then(function(b){return 'gz1:'+b64(new Uint8Array(b));});
+}
+function espandi(t){
+  if(t.indexOf('gz1:')!==0)return Promise.resolve(t);
+  if(typeof DecompressionStream==='undefined')return Promise.reject(new Error('Aggiorna il browser per leggere i dati online.'));
+  return new Response(new Blob([deb64(t.slice(4))]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+}
+function leggiSrv(c){return decifra(c).then(espandi);}
 function applica(k,v){applico=true;try{if(v==null)LS.removeItem(k);else LS.setItem(k,v);}finally{applico=false;}}
 function copiaSicurezza(){var c={quando:new Date().toISOString()};SYNC.forEach(function(k){c[k]=LS.getItem(k);});return idbPut('copia-prima-sync',c);}
-function invia(k,v){return cifra(v).then(function(enc){return api('/rest/v1/dati?on_conflict=utente,chiave',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:[{utente:S.uid,chiave:k,contenuto:enc}]});}).then(function(r){meta[k]={h:impronta(v),t:r[0].aggiornato};});}
+function invia(k,v){return comprimi(v).then(cifra).then(function(enc){return api('/rest/v1/dati?on_conflict=utente,chiave',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:[{utente:S.uid,chiave:k,contenuto:enc}]});}).then(function(r){meta[k]={h:impronta(v),t:r[0].aggiornato};});}
 var inCorso=null,ancora=false;
 function sincronizza(){
   if(!S||!CK)return Promise.resolve(false);
@@ -106,7 +119,7 @@ function sincronizza(){
       var locCh=(L==null?'':impronta(L))!==(m.h||''),srvCh=!!R&&R.aggiornato!==m.t;
       if(!R){return L!=null?invia(k,L):null;}
       if(!locCh&&!srvCh)return null;
-      return decifra(R.contenuto).then(function(V){
+      return leggiSrv(R.contenuto).then(function(V){
         if(srvCh&&!locCh){applica(k,V);meta[k]={h:impronta(V),t:R.aggiornato};cambiati=true;return null;}
         if(locCh&&!srvCh)return invia(k,L);
         var U=L==null?V:unisci(L,V,loc[k],R.aggiornato);
@@ -121,7 +134,10 @@ function sincronizza(){
     else sessionStorage.removeItem('syncRicarica');
     if(ancora){ancora=false;return sincronizza();}
     return cambiati;
-  },function(e){inCorso=null;st.err=e.message||String(e);disegnaCard();avviso();return false;});
+  },function(e){inCorso=null;
+    /* "OperationError" = un dato online non si apre con la chiave di questo telefono */
+    st.err=e&&e.name==='OperationError'?'Un dato online non si apre: forse la frase segreta è stata cambiata su un altro dispositivo, o il dato è danneggiato. Quelli sul telefono sono intatti.':(e.message||String(e));
+    disegnaCard();avviso();return false;});
   return inCorso;
 }
 /* ogni modifica ai dati sul telefono parte da sola dopo qualche secondo */

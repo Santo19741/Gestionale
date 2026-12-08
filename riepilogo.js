@@ -202,4 +202,4 @@ window.disegnaPerCat=function(){
 })();
 
 /* carica impostazioni.js (tema, vibrazione, ricerca avanzata, previsione di fine mese) */
-(function(){var s=document.createElement('script');s.src='impostazioni.js?v=9';document.body.appendChild(s);var a=document.createElement('script');a.src='aspetto.js?v=1';document.body.appendChild(a);})();
+(function(){var s=document.createElement('script');s.src='impostazioni.js?v=9';document.body.appendChild(s);var a=document.createElement('script');a.src='aspetto.js?v=2';document.body.appendChild(a);})();

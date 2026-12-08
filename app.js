@@ -1,5 +1,18 @@
 /* protezione: l'app non si lascia aprire dentro la pagina di un altro sito (clickjacking) */
 if(window.top!==window.self){try{window.top.location.replace(window.self.location.href);}catch(e){}document.documentElement.style.display='none';}
+/* memoria dell'app piena: il telefono rifiuta il salvataggio. Si avvisa sempre (prima falliva in silenzio e la modifica si perdeva alla chiusura) */
+function memoriaPiena(e){return e&&(e.name==='QuotaExceededError'||e.code===22||e.code===1014||/quota/i.test(e.message||''));}
+(function(){
+  const oSet=Storage.prototype.setItem;let ultimo=0;
+  Storage.prototype.setItem=function(k,v){
+    try{return oSet.apply(this,arguments);}
+    catch(e){
+      if(this===localStorage&&memoriaPiena(e)&&Date.now()-ultimo>5000){ultimo=Date.now();
+        setTimeout(function(){alert('Memoria dell\'app piena: l\'ultima modifica NON è stata salvata.\nFai subito un backup (menu Backup → Esporta backup).');},0);}
+      throw e;
+    }
+  };
+})();
 const COLORI=['#c0392b','#e67e22','#f1c40f','#8e44ad','#2980b9','#16a085','#d35400','#7f8c8d','#e84393','#34495e'];
 let voci=JSON.parse(localStorage.getItem('voci')||'[]');
 const CAT_DEFAULT={
@@ -143,7 +156,15 @@ let anno=oggi.getFullYear(), mese=oggi.getMonth();
 let tipo='u', selId=null, pagina='home';
 
 function salvaCat(){localStorage.setItem('categorie',JSON.stringify(categorie));}
-function salvaTutto(){localStorage.setItem('voci',JSON.stringify(voci));}
+function salvaTutto(){
+  try{localStorage.setItem('voci',JSON.stringify(voci));}
+  catch(e){
+    /* non salvata: l'elenco torna come nel telefono, così non mostra voci che non esistono.
+       L'errore prosegue: chi ha chiamato si ferma (il riquadro resta aperto con quello che hai scritto) */
+    if(memoriaPiena(e)){const s=JSON.parse(localStorage.getItem('voci')||'[]');voci.length=0;s.forEach(x=>voci.push(x));try{disegna();}catch(_){}}
+    throw e;
+  }
+}
 function euro(n){return n.toLocaleString('it-IT',{style:'currency',currency:'EUR'});}
 function chiudi(id){document.getElementById(id).classList.remove('on');}
 function toggleMenu(){document.getElementById('menu').classList.toggle('on');}
@@ -798,7 +819,10 @@ function toggleCerca(){
     disegna();
   }
 }
-function cercaVoci(){disegna();}
+/* la ricerca parte quando smetti di scrivere per un attimo (con molte voci, cercare a ogni lettera rallentava) */
+let tCerca=0,qMostra=200;
+function cercaVoci(){qMostra=200;clearTimeout(tCerca);tCerca=setTimeout(disegna,250);}
+function mostraAltri(){qMostra+=200;disegna();}
 function nomiCat(){
   const n=[];
   categorie.u.concat(categorie.e).forEach(c=>{if(!n.includes(c.nome))n.push(c.nome);});
@@ -1197,10 +1221,11 @@ function disegna(){
     const ris=voci.filter(v=>corrisponde(v,q)&&(!qc||v.cat===qc)).sort((a,b)=>b.data.localeCompare(a.data));
     document.getElementById('qInfo').textContent=ris.length+' risultati · spese '+euro(somma(ris,'u'))+' · entrate '+euro(somma(ris,'e'));
     const l=document.getElementById('lista');
-    l.innerHTML=ris.length?ris.map(v=>{
+    /* nell'elenco solo i primi risultati (i totali sopra contano tutto): migliaia di righe rallentavano il telefono */
+    l.innerHTML=ris.length?ris.slice(0,qMostra).map(v=>{
       const [y,m,d]=v.data.split('-');
       return `<div class="riga ${v.tipo==='e'?'e':'u'}" onclick="mostra(${v.id})"><span>${d}/${m}/${y.slice(2)}</span><span>${esc(v.cat)}${v.tipo==='a'?' (accumulo)':''}${v.all&&v.all.length?' 📎':''}</span><span class="imp">${v.tipo==='e'?'+':'-'}${euro(v.imp)}</span></div>`;
-    }).join(''):'<div class="vuoto">Nessun risultato</div>';
+    }).join('')+(ris.length>qMostra?'<button class="btnpieno" onclick="mostraAltri()">Mostra altri ('+(ris.length-qMostra)+')</button>':''):'<div class="vuoto">Nessun risultato</div>';
   }else if(pagina==='home'){
     document.getElementById('qInfo').textContent='';
     document.getElementById('totE').textContent=euro(e);

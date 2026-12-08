@@ -342,6 +342,21 @@ Ho confrontato la pagina Amici e il tag con la Home e le Impostazioni, nei temi 
   - rilanciati 30 controlli Amici e 78 dell'account: nessun errore;
   - su Supabase dopo l'installazione: protezione righe attiva sulle 3 tabelle, nessuna funzione usabile senza accesso.
 
+## 8 dicembre (pomeriggio) — Pen test, stress test e correzioni
+
+- **Pen test** (nessun account creato, nessun dato toccato):
+  - Supabase vero senza login: 47 attacchi (leggere, scrivere, modificare, cancellare su tutte le tabelle, funzioni, schemi interni, SQL injection, token falsi, elenco utenti), **tutti respinti**;
+  - app in locale con finto Supabase: 38 campi di testo avvelenati, amico malintenzionato (nome, tag, stato, id truccati), 260 backup truccati un campo alla volta più 4 attacchi su 72 campi insieme, dato manomesso sul server, pagina pirata con cornice, link di conferma truccato: **nessun codice eseguito, nessun dato perso**.
+- **Stress test** fino a 30.000 voci (circa 10 anni d'uso intenso) e 200 voci inserite di fila: tutto corretto, ma sono usciti tre punti deboli, ora corretti:
+  - **~ Memoria dell'app piena** (app.js): prima la voce nuova compariva ma non veniva salvata, senza avvisi, e si perdeva chiudendo l'app. Ora compare l'avviso "Memoria dell'app piena: l'ultima modifica NON è stata salvata", l'elenco torna com'è davvero nel telefono e il riquadro resta aperto con quello che hai scritto.
+    *Perché:* non perdere dati senza accorgersene (su Chrome il limite è di circa 5 milioni di caratteri, cioè circa 40.000 voci).
+  - **~ Pacchetti grandi compressi** (sync.js): oltre 1,5 MB il pacchetto viene compresso prima di essere cifrato (circa 10 volte più piccolo).
+    *Perché:* verso le 30.000 voci il pacchetto cifrato toccava il limite di 5 MB del server e la sincronizzazione si sarebbe bloccata. Sotto la soglia non cambia niente: un dispositivo non aggiornato continua a leggere i dati.
+  - **~ Ricerca più veloce** (app.js): parte quando smetti di scrivere per un attimo e l'elenco mostra 200 risultati alla volta, con "Mostra altri" (i totali contano sempre tutto).
+    *Perché:* con 30.000 voci ogni lettera bloccava l'app per alcuni secondi.
+- **~ Messaggio chiaro** al posto di "OperationError" quando un dato online non si apre (frase cambiata su un altro dispositivo o dato danneggiato).
+- **~ Versioni**: app.js v8, riepilogo.js v8, aspetto.js v2, sync.js v2, cache del telefono gestionale-v18.
+
 ---
 
 ## Come tornare indietro
