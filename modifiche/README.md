@@ -300,6 +300,19 @@ Le voci fino al 5 dicembre sono ricostruite dalla cronologia di GitHub e dalle n
 - **~ Guida, sezione 21** aggiornata.
 - **Test**: 30 controlli sulla schermata Amici e sul tag nel profilo (con tre utenti sul database di prova), 78 dell'account: nessun errore.
 
+## 8 dicembre (notte, dopo) — Amici: confronto grafico e ritocchi
+
+Ho confrontato la pagina Amici e il tag con la Home e le Impostazioni, nei temi scuro e chiaro, e li ho controllati con la skill unslop in modalità rifinitura.
+
+- **~ Campo di ricerca senza doppia cornice**: prima era un riquadro dentro un'altra scheda; ora sta da solo in cima, come una barra di ricerca.
+- **~ X per svuotare** grigia, in tema con l'app. Prima era la X blu del browser, fuori dai colori dell'app. Compare solo quando hai scritto qualcosa.
+- **~ Campo attivo con bordo verde** al posto del contorno bianco spesso del browser.
+- **~ Messaggi non di errore in grigio**: "È già tuo amico", "Richiesta già presente" ed "È il tuo tag" non sono più rossi. Il rosso resta solo per gli errori veri.
+- **+ Numerino accanto alle sezioni** (Richieste 1, In attesa 1, Amici 3), piccolo e grigio.
+- **~ "Salvato"** sotto il tag dopo 2,5 secondi torna "Visibile solo agli amici".
+  *Perché:* l'ha chiesto Andrea: confronto della grafica e correzione con la skill più adatta.
+- **Test**: 30 controlli Amici, 78 dell'account, più le prove della X e di "Salvato": nessun errore.
+
 ---
 
 ## Come tornare indietro
