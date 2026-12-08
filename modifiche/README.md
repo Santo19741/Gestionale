@@ -369,6 +369,21 @@ Ho confrontato la pagina Amici e il tag con la Home e le Impostazioni, nei temi 
 - File: `app.js` (v=9), `index.html`, `sw.js` (cache `gestionale-v19`).
 - Provato sul computer: parte dopo 7 giorni, non parte se il backup è recente o se è spento, aspetta l'accesso, il file contiene tutto (voci, conti, impostazioni).
 
+## 8 dicembre (sera, dopo) — Sottocategorie
+
+- **+** Ogni categoria può avere delle sottocategorie, che sono facoltative (esempio: Casa → Affitto, Bollette).
+- **Dove si creano:** in Categorie, sotto ogni categoria c'è "+ Sottocategoria". Tocca il nome per rinominarla, la × per eliminarla.
+- **Nel modulo della voce:** se la categoria ha sottocategorie, sotto compare la scelta "Sottocategoria". Si può lasciare "Nessuna".
+- **Dove si vedono:**
+  - in Home e nel dettaglio ("Casa · Affitto");
+  - nella ricerca;
+  - in Per categoria, nel riquadro nuovo "Per sottocategoria", con il totale e la percentuale;
+  - nella tabella Excel, nella colonna nuova "Sottocategoria".
+- **Restano per categoria:** le torte e i grafici del Riepilogo.
+- **Se rinomini una sottocategoria**, le voci si aggiornano. **Se la elimini**, le voci restano nella categoria, senza sottocategoria.
+- Le spese fisse non hanno sottocategoria.
+- File: `app.js` (v=10), `riepilogo.js` (v=9), `style.css` (v=8), `index.html`, `sw.js` (cache `gestionale-v20`).
+- Provato sul computer: creare, rinominare ed eliminare; nomi doppi rifiutati; voce nuova, modifica e dettaglio; Home; ricerca; Per categoria; backup.
 ## Come tornare indietro
 
 - Grafica: togliendo la riga che carica aspetto.js in riepilogo.js si torna alla grafica di prima del 6 dicembre.

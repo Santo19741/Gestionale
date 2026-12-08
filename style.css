@@ -210,3 +210,11 @@ svg text{fill:var(--sub)}
 .hr-sp i.oggi{background:#86efac}
 @keyframes hrUp{from{transform:scaleY(0)}}
 @media (prefers-reduced-motion:reduce){.hr-sp i{animation:none}.hr-bar i{transition:none}}
+/* sottocategorie */
+.catriga .subc{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;padding-left:48px}
+.subChip{display:inline-flex;align-items:center;border:1px solid var(--bordo);border-radius:999px;overflow:hidden}
+.catriga .subChip button{background:transparent;color:var(--testo);padding:6px 4px 6px 12px;border-radius:0;font-size:13px}
+.catriga .subChip .subX{padding:6px 12px 6px 6px;color:var(--sub);font-size:16px;line-height:1}
+.catriga .subAdd{background:transparent;color:var(--sub);border:1px dashed var(--bordo);border-radius:999px;padding:6px 12px;font-size:13px}
+.subRiga{margin-bottom:10px}.subRiga .leg small{color:var(--sub);margin-left:4px}
+.subBar{height:6px;border-radius:3px;background:var(--bordo);overflow:hidden;margin-top:4px}.subBar i{display:block;height:100%;border-radius:3px}

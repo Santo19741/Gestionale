@@ -8,7 +8,7 @@
 <link rel="icon" href="icona.png">
 <link rel="apple-touch-icon" href="icona.png">
 <title>Gestionale</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <style>
 /* stili riepilogo (anche qui, cosi si aggiornano insieme a index.html) */
 .rptabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 12px 14px}
@@ -208,6 +208,7 @@
     <div><small>Mese più alto</small><b id="pcMax">-</b></div>
   </div>
   <div class="card"><h4>Mese per mese</h4><div id="pcBarre"></div></div>
+  <div class="card" id="pcSubCard" style="display:none"><h4>Per sottocategoria</h4><div id="pcSub"></div></div>
   <div class="sottotit">Voci dell'anno</div>
   <div class="lista" style="padding-bottom:30px" id="pcLista"></div>
 </section>
@@ -397,7 +398,8 @@
     <label>Data</label>
     <input type="date" id="fData">
     <label>Categoria</label>
-    <select id="fCat" onchange="aggFondoBox()"></select>
+    <select id="fCat" onchange="aggFondoBox();aggSub()"></select>
+    <div id="fSubBox" style="display:none"><label>Sottocategoria</label><select id="fSub"></select></div>
     <div id="fFondoBox" style="display:none"><label>Quale investimento?</label><select id="fFondo"></select></div>
     <label>Importo (€)</label>
     <input type="number" id="fImp" inputmode="decimal" step="0.01">
@@ -491,9 +493,9 @@
   </div>
 </div>
 
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 <script src="azioni.js?v=7"></script>
-<script src="riepilogo.js?v=8"></script>
+<script src="riepilogo.js?v=9"></script>
 <script src="pensione.js?v=7"></script>
 </body>
 </html>

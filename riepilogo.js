@@ -193,10 +193,11 @@ window.disegnaPerCat=function(){
     s+='<rect x="'+x+'" y="'+(160-h)+'" width="'+bw+'" height="'+h+'" rx="2" fill="'+col+'"/><text x="'+(x+bw/2)+'" y="178" font-size="'+(n>12?8:10)+'" text-anchor="middle">'+et+'</text>';
   }
   document.getElementById('pcBarre').innerHTML=s+'<line x1="5" y1="160" x2="315" y2="160" stroke="#888"/></svg>';
+  if(typeof disegnaPcSub==='function')disegnaPcSub(dell,tot,col);
   var st=document.querySelector('#perCat .sottotit');if(st)st.textContent=on?'Voci del periodo':"Voci dell'anno";
   var ord=dell.slice().sort(function(p,q){return q.data.localeCompare(p.data);});
   document.getElementById('pcLista').innerHTML=ord.length?ord.map(function(v){
-    return '<div class="riga '+(v.tipo==='e'?'e':'u')+'" onclick="mostra('+v.id+')"><span>'+fd(v.data)+'</span><span>'+esc(v.nota||v.cat)+(v.tipo==='a'?' (accumulo)':'')+'</span><span class="imp">'+(v.tipo==='e'?'+':'-')+euro(v.imp)+'</span></div>';
+    return '<div class="riga '+(v.tipo==='e'?'e':'u')+'" onclick="mostra('+v.id+')"><span>'+fd(v.data)+'</span><span>'+esc(v.nota||v.sub||v.cat)+(v.tipo==='a'?' (accumulo)':'')+'</span><span class="imp">'+(v.tipo==='e'?'+':'-')+euro(v.imp)+'</span></div>';
   }).join(''):'<div class="vuoto">Nessuna voce in questo periodo</div>';
 };
 })();

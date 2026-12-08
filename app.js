@@ -454,7 +454,7 @@ applicaTema(localStorage.getItem('tema')||'scuro');
 function disegnaCat(){
   ['u','e'].forEach(t=>{
     document.getElementById('listaCat'+t.toUpperCase()).innerHTML=categorie[t].map((c,i)=>
-      `<div class="catriga" data-i="${i}"><span class="ico" data-trasc="1" onclick="apriIcone('${t}',${i})" style="background:${colOk(c.colore)}33">${iconaCat(c.nome)}</span><input type="color" value="${colOk(c.colore)}" onchange="cambiaColoreCat('${t}',${i},this.value)"><span class="cn">${esc(c.nome)}</span><button class="ren" onclick="rinominaCat('${t}',${i})">Rinomina</button><button class="rm" onclick="eliminaCat('${t}',${i})">Elimina</button></div>`
+      `<div class="catriga" data-i="${i}"><span class="ico" data-trasc="1" onclick="apriIcone('${t}',${i})" style="background:${colOk(c.colore)}33">${iconaCat(c.nome)}</span><input type="color" value="${colOk(c.colore)}" onchange="cambiaColoreCat('${t}',${i},this.value)"><span class="cn">${esc(c.nome)}</span><button class="ren" onclick="rinominaCat('${t}',${i})">Rinomina</button><button class="rm" onclick="eliminaCat('${t}',${i})">Elimina</button><div class="subc">${(c.sub||[]).map((s,j)=>`<span class="subChip"><button class="subN" onclick="rinominaSub('${t}',${i},${j})">${esc(s)}</button><button class="subX" aria-label="Elimina sottocategoria" onclick="eliminaSub('${t}',${i},${j})">×</button></span>`).join('')}<button class="subAdd" onclick="nuovaSub('${t}',${i})">+ Sottocategoria</button></div></div>`
     ).join('')||'<div class="vuoto">Nessuna categoria</div>';
     abilitaTrascina(document.getElementById('listaCat'+t.toUpperCase()),'.catriga',function(o){riordinaCat(t,o);});
   });
@@ -488,6 +488,50 @@ function eliminaCat(t,i){
   categorie[t].splice(i,1);
   salvaCat();disegnaCat();
 }
+/* SOTTOCATEGORIE: elenco di nomi dentro la categoria (c.sub). La voce ricorda la sua in v.sub. Sono facoltative. */
+function chiedeNomeSub(msg,val){
+  const n=(prompt(msg,val||'')||'').trim().slice(0,40);
+  return n;
+}
+function nuovaSub(t,i){
+  const c=categorie[t][i],n=chiedeNomeSub('Nome della sottocategoria di "'+c.nome+'"');
+  if(!n)return;
+  if((c.sub||[]).some(s=>s.toLowerCase()===n.toLowerCase())){alert('Esiste già questa sottocategoria');return;}
+  (c.sub=c.sub||[]).push(n);
+  salvaCat();disegnaCat();
+}
+function rinominaSub(t,i,j){
+  const c=categorie[t][i],vecchio=c.sub[j],n=chiedeNomeSub('Nuovo nome della sottocategoria',vecchio);
+  if(!n||n===vecchio)return;
+  if(c.sub.some((s,k)=>k!==j&&s.toLowerCase()===n.toLowerCase())){alert('Esiste già questa sottocategoria');return;}
+  c.sub[j]=n;
+  voci.forEach(v=>{if((v.tipo===t||(t==='u'&&v.tipo==='a'))&&v.cat===c.nome&&v.sub===vecchio)v.sub=n;});
+  salvaTutto();salvaCat();disegnaCat();
+}
+function eliminaSub(t,i,j){
+  const c=categorie[t][i],s=c.sub[j];
+  const usate=voci.filter(v=>v.cat===c.nome&&v.sub===s).length;
+  if(!confirm(usate?`Eliminare la sottocategoria "${s}"? Le ${usate} voci restano in "${c.nome}" senza sottocategoria.`:`Eliminare la sottocategoria "${s}"?`))return;
+  c.sub.splice(j,1);if(!c.sub.length)delete c.sub;
+  voci.forEach(v=>{if(v.cat===c.nome&&v.sub===s)delete v.sub;});
+  salvaTutto();salvaCat();disegnaCat();
+}
+function subDi(cat,t){
+  const c=(categorie[t==='e'?'e':'u']||[]).find(x=>x.nome===cat);
+  return c&&Array.isArray(c.sub)?c.sub:[];
+}
+function aggSub(cur){
+  const box=document.getElementById('fSubBox'),sel=document.getElementById('fSub');
+  if(!box)return;
+  const lista=tipo==='a'?[]:subDi(document.getElementById('fCat').value,tipo).slice();
+  if(cur&&!lista.includes(cur))lista.push(cur);
+  if(!lista.length){box.style.display='none';sel.innerHTML='';return;}
+  const prima=cur!==undefined?cur:sel.value;
+  sel.innerHTML='<option value="">Nessuna</option>'+lista.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');
+  sel.value=lista.includes(prima)?prima:'';
+  box.style.display='block';
+}
+function nomeConSub(v){return esc(v.cat)+(v.sub?' · '+esc(v.sub):'');}
 
 /* SPESE FISSE */
 function salvaFisse(){localStorage.setItem('fisse',JSON.stringify(fisse));}
@@ -702,10 +746,10 @@ function esportaExcel(){
   try{
     const nomiMesi=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
     const ordinate=voci.slice().sort((a,b)=>a.data.localeCompare(b.data));
-    const righe=[['Mese','Data','Tipo','Categoria','Importo','Nota']];
+    const righe=[['Mese','Data','Tipo','Categoria','Sottocategoria','Importo','Nota']];
     ordinate.forEach(v=>{
       const [y,m,d]=v.data.split('-');
-      righe.push([nomiMesi[parseInt(m,10)-1]+' '+y,d+'/'+m+'/'+y,v.tipo==='u'?'Spesa':(v.tipo==='a'?'Accumulo':'Entrata'),v.cat,String(v.imp).replace('.',','),v.nota||'']);
+      righe.push([nomiMesi[parseInt(m,10)-1]+' '+y,d+'/'+m+'/'+y,v.tipo==='u'?'Spesa':(v.tipo==='a'?'Accumulo':'Entrata'),v.cat,v.sub||'',String(v.imp).replace('.',','),v.nota||'']);
     });
     righe.push([]);
     righe.push(['RIEPILOGO PER MESE']);
@@ -859,11 +903,24 @@ function disegnaPerCat(){
     s+='<rect x="'+x+'" y="'+(160-h)+'" width="16" height="'+h+'" rx="2" fill="'+col+'"/><text x="'+(x+8)+'" y="178" font-size="10" text-anchor="middle">'+nm[m]+'</text>';
   }
   document.getElementById('pcBarre').innerHTML=s+'<line x1="5" y1="160" x2="315" y2="160" stroke="#888"/></svg>';
+  disegnaPcSub(dell,tot,col);
   const ord=dell.slice().sort((a,b)=>b.data.localeCompare(a.data));
   document.getElementById('pcLista').innerHTML=ord.length?ord.map(v=>{
     const [y,m,d]=v.data.split('-');
-    return '<div class="riga '+(v.tipo==='e'?'e':'u')+'" onclick="mostra('+v.id+')"><span>'+d+'/'+m+'/'+y.slice(2)+'</span><span>'+esc(v.nota||v.cat)+(v.tipo==='a'?' (accumulo)':'')+'</span><span class="imp">'+(v.tipo==='e'?'+':'-')+euro(v.imp)+'</span></div>';
+    return '<div class="riga '+(v.tipo==='e'?'e':'u')+'" onclick="mostra('+v.id+')"><span>'+d+'/'+m+'/'+y.slice(2)+'</span><span>'+esc(v.nota||v.sub||v.cat)+(v.tipo==='a'?' (accumulo)':'')+'</span><span class="imp">'+(v.tipo==='e'?'+':'-')+euro(v.imp)+'</span></div>';
   }).join(''):'<div class="vuoto">Nessuna voce in questo anno</div>';
+}
+/* totale per sottocategoria nella pagina Per categoria (usata anche da riepilogo.js) */
+function disegnaPcSub(dell,tot,col){
+  const perSub={};dell.forEach(v=>{const k=v.sub||'';perSub[k]=(perSub[k]||0)+v.imp;});
+  const ks=Object.keys(perSub).sort((a,b)=>perSub[b]-perSub[a]);
+  const sc=document.getElementById('pcSubCard');
+  if(sc){
+    if(ks.length&&!(ks.length===1&&ks[0]==='')){
+      document.getElementById('pcSub').innerHTML=ks.map(k=>'<div class="subRiga"><div class="leg"><span>'+(k?esc(k):'Senza sottocategoria')+'</span><span>'+euro(perSub[k])+' <small>'+Math.round(perSub[k]/(tot||1)*100)+'%</small></span></div><div class="subBar"><i style="width:'+(perSub[k]/perSub[ks[0]]*100)+'%;background:'+col+'"></i></div></div>').join('');
+      sc.style.display='';
+    }else sc.style.display='none';
+  }
 }
 function duplicaVoce(){
   const v=voci.find(x=>x.id===selId);
@@ -872,6 +929,7 @@ function duplicaVoce(){
   apriNuovo();
   setTipo(v.tipo);
   document.getElementById('fCat').value=v.cat;
+  aggSub(v.sub||'');
   document.getElementById('fImp').value=v.imp;
   document.getElementById('fNota').value=v.nota||'';
   document.getElementById('nvTit').textContent='Nuova voce (copia)';
@@ -887,7 +945,7 @@ function corrisponde(v,q){
   const t=q.toLowerCase().trim().replace(',','.');
   if(!t)return true;
   const [y,m,d]=v.data.split('-');
-  const campi=[v.nota,v.cat,v.data,d+'/'+m+'/'+y,d+'/'+m,String(v.imp),v.imp.toFixed(2),v.tipo==='u'?'spesa':(v.tipo==='a'?'accumulo':'entrata')];
+  const campi=[v.nota,v.cat,v.sub||'',v.data,d+'/'+m+'/'+y,d+'/'+m,String(v.imp),v.imp.toFixed(2),v.tipo==='u'?'spesa':(v.tipo==='a'?'accumulo':'entrata')];
   return campi.some(c=>String(c).toLowerCase().includes(t));
 }
 
@@ -1031,6 +1089,7 @@ function setTipo(t){
   document.getElementById('bA').classList.toggle('sel',t==='a');
   riempiCat();
   aggFondoBox('');
+  aggSub('');
 }
 let modId=null;
 function modificaVoce(){
@@ -1043,6 +1102,7 @@ function modificaVoce(){
   if(![...fc.options].some(o=>o.value===v.cat))fc.insertAdjacentHTML('beforeend','<option value="'+esc(v.cat)+'">'+iconaCat(v.cat)+' '+esc(v.cat)+'</option>');
   fc.value=v.cat;
   aggFondoBox(v.fondo||'');
+  aggSub(v.sub||'');
   document.getElementById('fData').value=v.data;
   document.getElementById('fImp').value=v.imp;
   document.getElementById('fNota').value=v.nota||'';
@@ -1068,17 +1128,19 @@ function salva(){
   if(!data||isNaN(imp)||imp<=0){alert('Inserisci data e importo valido');return;}
   const cat=document.getElementById('fCat').value;
   const nota=document.getElementById('fNota').value.trim();
+  const sub=document.getElementById('fSubBox').style.display!=='none'?document.getElementById('fSub').value:'';
   const fondoSel=(document.getElementById('fFondoBox').style.display!=='none'&&cat===accu.inv.nome)?(parseInt(document.getElementById('fFondo').value,10)||null):null;
   if(modId===null&&tipo==='a'&&cat==='TFR'&&window.pensioneTfr){
     window.pensioneTfr(data,imp,nota);chiudi('ovNuovo');allRimossi.forEach(id=>eliminaFile(id));allRimossi=[];allNuovi=[];disegna();return;
   }
   if(modId!==null){
     const v=voci.find(x=>x.id===modId);
-    if(v){v.tipo=tipo;v.data=data;v.cat=cat;v.imp=imp;v.nota=nota;v.all=allForm.slice();if(fondoSel)v.fondo=fondoSel;else delete v.fondo;}
+    if(v){v.tipo=tipo;v.data=data;v.cat=cat;v.imp=imp;v.nota=nota;v.all=allForm.slice();if(fondoSel)v.fondo=fondoSel;else delete v.fondo;if(sub)v.sub=sub;else delete v.sub;}
     modId=null;
   }else{
     const nv={id:Date.now(),tipo,data,cat,imp,nota,all:allForm.slice()};
     if(fondoSel)nv.fondo=fondoSel;
+    if(sub)nv.sub=sub;
     voci.push(nv);
   }
   salvaTutto();
@@ -1091,7 +1153,7 @@ function salva(){
 function mostra(id){
   const v=voci.find(x=>x.id===id);
   selId=id;
-  document.getElementById('dTit').textContent=(v.tipo==='u'?'Spesa: ':(v.tipo==='a'?'Accumulo: ':'Entrata: '))+v.cat;
+  document.getElementById('dTit').textContent=(v.tipo==='u'?'Spesa: ':(v.tipo==='a'?'Accumulo: ':'Entrata: '))+v.cat+(v.sub?' · '+v.sub:'');
   document.getElementById('dInfo').textContent=v.data.split('-').reverse().join('/')+' · '+euro(v.imp);
   document.getElementById('dNota').textContent=v.nota||'(nessuna nota)';
   disegnaAllDett(v);
@@ -1226,7 +1288,7 @@ function disegna(){
     /* nell'elenco solo i primi risultati (i totali sopra contano tutto): migliaia di righe rallentavano il telefono */
     l.innerHTML=ris.length?ris.slice(0,qMostra).map(v=>{
       const [y,m,d]=v.data.split('-');
-      return `<div class="riga ${v.tipo==='e'?'e':'u'}" onclick="mostra(${v.id})"><span>${d}/${m}/${y.slice(2)}</span><span>${esc(v.cat)}${v.tipo==='a'?' (accumulo)':''}${v.all&&v.all.length?' 📎':''}</span><span class="imp">${v.tipo==='e'?'+':'-'}${euro(v.imp)}</span></div>`;
+      return `<div class="riga ${v.tipo==='e'?'e':'u'}" onclick="mostra(${v.id})"><span>${d}/${m}/${y.slice(2)}</span><span>${nomeConSub(v)}${v.tipo==='a'?' (accumulo)':''}${v.all&&v.all.length?' 📎':''}</span><span class="imp">${v.tipo==='e'?'+':'-'}${euro(v.imp)}</span></div>`;
     }).join('')+(ris.length>qMostra?'<button class="btnpieno" onclick="mostraAltri()">Mostra altri ('+(ris.length-qMostra)+')</button>':''):'<div class="vuoto">Nessun risultato</div>';
   }else if(pagina==='home'){
     document.getElementById('qInfo').textContent='';
@@ -1252,7 +1314,7 @@ function disegna(){
     if(!del.length){l.innerHTML='<div class="vuoto">Nessuna voce in questo mese</div>';}
     else l.innerHTML=del.map(v=>{
       const [y,m,d]=v.data.split('-');
-      return `<div class="riga ${v.tipo==='e'?'e':'u'}" onclick="mostra(${v.id})"><span>${d}/${m}</span><span>${esc(v.cat)}${v.tipo==='a'?' (accumulo)':''}${v.all&&v.all.length?' 📎':''}</span><span class="imp">${v.tipo==='e'?'+':'-'}${euro(v.imp)}</span></div>`;
+      return `<div class="riga ${v.tipo==='e'?'e':'u'}" onclick="mostra(${v.id})"><span>${d}/${m}</span><span>${nomeConSub(v)}${v.tipo==='a'?' (accumulo)':''}${v.all&&v.all.length?' 📎':''}</span><span class="imp">${v.tipo==='e'?'+':'-'}${euro(v.imp)}</span></div>`;
     }).join('');
   }
   if(pagina==='accumulo') disegnaPaginaAccu();
