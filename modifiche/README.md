@@ -267,6 +267,24 @@ Le voci fino al 5 dicembre sono ricostruite dalla cronologia di GitHub e dalle n
 - Dopo "Esci" la schermata d'accesso ritorna.
 - **Test**: 78 controlli superati (utente nuovo, utente con dati, accesso, registrazione con codice, frase segreta, senza internet, Esci, email già registrata, link truccato, nome e foto truccati). I vecchi test basati su "Continua senza account" ora si fermano alla schermata d'accesso, come previsto.
 
+## 8 dicembre (notte) — Amici, parte 1: tag e richieste
+
+- **+ Database su Supabase** (file `supabase/parte1_amici.sql` sul Desktop):
+  - tabella **profili**: un #tag unico per persona, nome e stato. Ognuno legge e modifica solo il proprio; l'ora dell'ultima presenza la mette il server;
+  - tabella **amicizie**: richiesta e accettazione. Le vedono solo i due interessati; accetta solo chi riceve; chi manda può ritirare;
+  - due funzioni controllate: **ricerca per tag esatto** (niente elenchi di iscritti) ed **elenco dei propri amici e richieste** (lo stato si vede solo tra amici accettati; Invisibile o assente da più di 5 minuti = non in linea);
+  - limite di 20 richieste in attesa, tag e nome senza simboli < >.
+  *Perché:* la prima metà della richiesta di Andrea (amici con #tag e pallino di stato), fatta in modo che nessuno veda chi non è suo amico.
+- **+ Schermata Amici** (amici.js, voce "Amici" nel menu): scelta del #tag, Cerca, Invia richiesta, **Annulla richiesta**, Accetta, Rifiuta, elenco con pallino colorato, Togli. Ogni 2 minuti, ad app aperta, manda un "ci sono" per il pallino verde.
+- **+ Guida, sezione 21 "Amici"**.
+- **~ sw.js**: amici.js salvato per l'uso offline (cache v16).
+- **Test**:
+  - database di prova (stesso motore di Supabase): 48 controlli, tra cui profili altrui intoccabili, ricerca parziale o con % senza risultati, nessuno accetta al posto di un altro, chi non ha fatto l'accesso respinto;
+  - schermata con tre utenti finti sul database di prova: 27 controlli (tag sbagliato o già usato, nome truccato innocuo, richiesta e annullamento, accetta, rifiuta, stati Non disturbare e Invisibile, togli amico, guida);
+  - su Supabase dopo l'installazione: 6 accessi senza login tutti respinti; Security Advisor 0 errori (2 avvisi voluti sulle due funzioni, 1 sulla protezione password del piano a pagamento);
+  - rilanciati i 78 controlli dell'account: nessun errore.
+- **Prossimo**: parte 2 (chiavi per condividere in modo cifrato) e parte 3 (conto condiviso con invito da accettare, annullabile; chi crea il conto può allontanare l'altro; se l'amicizia finisce il conto resta al creatore).
+
 ---
 
 ## Come tornare indietro
@@ -277,4 +295,5 @@ Le voci fino al 5 dicembre sono ricostruite dalla cronologia di GitHub e dalle n
 - Animazioni: togliendo la riga di aspetto.js che carica animazioni.js l'app torna ferma come prima.
 - Dati online: togliendo la riga di aspetto.js che carica sync.js la scheda sparisce e l'app torna solo sul telefono (i dati sul telefono restano).
 - Account obbligatorio: la versione di sync.js con "Continua senza account" è nella cronologia di GitHub (commit del mittente Gestionale, 8 dicembre).
+- Amici: togliendo la riga di aspetto.js che carica amici.js la voce Amici sparisce (le tabelle su Supabase restano, vuote o inutilizzate).
 - Account e profilo del 7 dicembre: nella cronologia di GitHub c'è il commit precedente (f861199) da cui ripartire.
