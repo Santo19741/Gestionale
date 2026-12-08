@@ -341,7 +341,7 @@ function otpCostruisci(){
 function apriOtp(){
   var a=attesa();if(!a||S)return chiudiOtp();
   if(!otpM)otpCostruisci();
-  otpM.querySelector('.otpS').innerHTML='Inserisci le '+N_CIFRE+' cifre che abbiamo mandato a<br><b>'+esc(a.email)+'</b><br>Mittente: noreply@mail.app.supabase.io. Guarda anche nello spam.';
+  otpM.querySelector('.otpS').innerHTML='Inserisci le '+N_CIFRE+' cifre che abbiamo mandato a<br><b>'+esc(a.email)+'</b><br>Mittente: Gestionale (gestionale.app.26@gmail.com). Guarda anche nello spam.';
   if(!otpM.classList.contains('on')){otpM.classList.add('on');otpM.classList.remove('err');otpMsg('');
     setTimeout(function(){var c=otpCaselle(),v=c.filter(function(x){return !x.value;})[0]||c[0];if(v)v.focus();},60);}
 }
