@@ -359,6 +359,16 @@ Ho confrontato la pagina Amici e il tag con la Home e le Impostazioni, nei temi 
 
 ---
 
+## 8 dicembre (sera) — Backup automatico ogni 7 giorni
+
+- **Cosa fa:** quando apri l'app (o ci torni) e l'ultimo backup ha 7 giorni o più, il file di backup si salva da solo nella cartella Download. Compare la scritta "Backup settimanale salvato nella cartella Download."
+- **Quando aspetta:** se c'è la schermata d'accesso o il blocco con impronta, aspetta che tu entri.
+- **Interruttore:** Backup → "Backup automatico" → Disattiva / Attiva. Accanto dice tra quanti giorni c'è il prossimo.
+- **Avviso:** con il backup automatico acceso, l'avviso in Home compare dopo 8 giorni senza backup (cioè se quello automatico non è riuscito). Con il backup automatico spento resta dopo 30 giorni.
+- **Limite:** un'app web non può lavorare a telefono spento o ad app chiusa: il backup parte alla prima apertura dopo i 7 giorni.
+- File: `app.js` (v=9), `index.html`, `sw.js` (cache `gestionale-v19`).
+- Provato sul computer: parte dopo 7 giorni, non parte se il backup è recente o se è spento, aspetta l'accesso, il file contiene tutto (voci, conti, impostazioni).
+
 ## Come tornare indietro
 
 - Grafica: togliendo la riga che carica aspetto.js in riepilogo.js si torna alla grafica di prima del 6 dicembre.
@@ -370,13 +380,3 @@ Ho confrontato la pagina Amici e il tag con la Home e le Impostazioni, nei temi 
 - Amici: togliendo la riga di aspetto.js che carica amici.js la voce Amici sparisce (le tabelle su Supabase restano, vuote o inutilizzate).
 - Account e profilo del 7 dicembre: nella cronologia di GitHub c'è il commit precedente (f861199) da cui ripartire.
 - Conti condivisi: togliendo da amici.js la riga che carica condivisi.js tutto torna come prima (le tabelle su Supabase restano, inutilizzate).
-
-## 8 dicembre (sera) — Backup automatico ogni 7 giorni
-
-- **Cosa fa:** quando apri l'app (o ci torni) e l'ultimo backup ha 7 giorni o più, il file di backup si salva da solo nella cartella Download. Compare la scritta "Backup settimanale salvato nella cartella Download."
-- **Quando aspetta:** se c'è la schermata d'accesso o il blocco con impronta, aspetta che tu entri.
-- **Interruttore:** Backup → "Backup automatico" → Disattiva / Attiva. Accanto dice tra quanti giorni c'è il prossimo.
-- **Avviso:** con il backup automatico acceso, l'avviso in Home compare dopo 8 giorni senza backup (cioè se quello automatico non è riuscito). Con il backup automatico spento resta dopo 30 giorni.
-- **Limite:** un'app web non può lavorare a telefono spento o ad app chiusa: il backup parte alla prima apertura dopo i 7 giorni.
-- File: `app.js` (v=9), `index.html`, `sw.js` (cache `gestionale-v19`).
-- Provato sul computer: parte dopo 7 giorni, non parte se il backup è recente o se è spento, aspetta l'accesso, il file contiene tutto (voci, conti, impostazioni).
