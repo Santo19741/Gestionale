@@ -285,6 +285,21 @@ Le voci fino al 5 dicembre sono ricostruite dalla cronologia di GitHub e dalle n
   - rilanciati i 78 controlli dell'account: nessun errore.
 - **Prossimo**: parte 2 (chiavi per condividere in modo cifrato) e parte 3 (conto condiviso con invito da accettare, annullabile; chi crea il conto può allontanare l'altro; se l'amicizia finisce il conto resta al creatore).
 
+## 8 dicembre (notte) — Amici: tag nel profilo e grafica ripulita
+
+- **~ Il #tag si sceglie in Impostazioni**, nel Profilo sotto il nome, con la nota "Visibile solo agli amici". Si può anche cambiare: la spunta verde compare solo quando il tag scritto è diverso da quello salvato.
+  *Perché:* l'ha chiesto Andrea, il tag fa parte del profilo.
+- **~ Pagina Amici ripulita** (metodo unslop, modalità rifinitura: stessi colori, carattere e tema dell'app):
+  - in alto solo il campo di ricerca con la lente; la ricerca parte da sola quando il tag è completo (o con Invio);
+  - **−** titolo "Amici" ripetuto dentro la scheda, frase sul tag, scritta dello stato accanto al pallino (resta per chi usa il lettore dello schermo e tenendo premuto), "in attesa" ripetuto;
+  - sezioni brevi: **Richieste**, **In attesa**, **Amici**; elenco vuoto: "Nessuno, per ora";
+  - icone a linea al posto dei bottoni di testo: ✓ accetta (verde), ✕ rifiuta, icona per togliere un amico (grigia, non più "Togli" rosso su ogni riga); l'unico bottone pieno è **Aggiungi**;
+  - **−** emoji 👥 nella voce di menu;
+  - righe tutte alte uguali, spazi sulla griglia di 4px, messaggi senza punto finale.
+  *Perché:* l'ha chiesto Andrea: meno scritte, grafica migliore.
+- **~ Guida, sezione 21** aggiornata.
+- **Test**: 30 controlli sulla schermata Amici e sul tag nel profilo (con tre utenti sul database di prova), 78 dell'account: nessun errore.
+
 ---
 
 ## Come tornare indietro
