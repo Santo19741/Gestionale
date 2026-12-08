@@ -244,6 +244,20 @@ Le voci fino al 5 dicembre sono ricostruite dalla cronologia di GitHub e dalle n
 - **Provato e scartato**: un tasto "Ho già un account · Accedi" dentro la schermata del codice (funzionava, 14 controlli superati). Non pubblicato: Andrea ha risolto da solo e ha preferito la spiegazione nella Guida.
 - **Test**: sezione 20 visibile e leggibile, sezioni precedenti intatte, 67 controlli generali superati, nessun errore.
 
+## 8 dicembre (notte) — Email per tutti con Brevo, verifica in due passaggi
+
+- **+ Servizio di posta Brevo** (piano gratuito, 300 email al giorno) collegato a Supabase via SMTP (smtp-relay.brevo.com, porta 587). La chiave SMTP l'ha creata e incollata Andrea: non è nell'app né su GitHub, Supabase la tiene cifrata.
+  *Perché:* il servizio di prova di Supabase mandava email solo all'indirizzo di Andrea; ora la conferma arriva a chiunque si registri.
+- **+ Mittente dedicato "Gestionale" <gestionale.app.26@gmail.com>**, verificato in Brevo.
+  *Perché:* chi si registra non vede l'email personale di Andrea. Senza un dominio proprio le email possono finire nello spam: con un dominio si risolve.
+- **~ Email di conferma in italiano** con il **codice a 6 cifre** grande al centro (e il link come seconda possibilità). Oggetto: "Il tuo codice di conferma per Gestionale".
+- **~ Brevo: blocco degli IP non autorizzati spento per le chiavi SMTP.** Bloccava Supabase ("Unauthorized IP address"). Scelto da Andrea: Supabase può cambiare server, la chiave sta solo in Supabase cifrata e gli account sono protetti con la verifica in due passaggi.
+- **+ Verifica in due passaggi** su GitHub (app di autenticazione e GitHub Mobile, codici di recupero), Supabase (Google Authenticator, 10 codici di recupero) e Brevo (SMS, codici di backup).
+  *Perché:* GitHub è la porta d'ingresso sia di Supabase sia del codice dell'app.
+- **~ Registrazioni riaperte** su Supabase: chiunque può creare un account.
+- **~ Scritta del mittente** aggiornata nel riquadro del codice (sync.js) e nella Guida, sezione 20 (impostazioni.js).
+- **Prova reale**: registrazione con gestionale.app.26, email arrivata, codice accettato. Poi i due account di prova cancellati (resta solo l'account di Andrea). I 67 controlli automatici e quelli della Guida sono stati rilanciati: nessun errore.
+
 ---
 
 ## Come tornare indietro
