@@ -431,5 +431,6 @@ function avvia(){
   });
 }
 if(document.readyState==='complete')setTimeout(avvia,300);else window.addEventListener('load',function(){setTimeout(avvia,300);});
-window.__sync={sincronizza:sincronizza,stato:function(){return {accesso:!!S,email:S&&S.email,chiave:!!CK,aal:S&&aal(),meta:meta,err:st.err};}};
+/* per i conti condivisi (condivisi.js): cifrare la chiave privata con la frase segreta, senza esporre la chiave */
+window.__sync={sincronizza:sincronizza,pronto:function(){return !!(S&&CK);},uid:function(){return S&&S.uid;},cifra:function(t){if(!CK)return Promise.reject(new Error('Chiave non aperta'));return cifra(t);},decifra:function(t){if(!CK)return Promise.reject(new Error('Chiave non aperta'));return decifra(t);},stato:function(){return {accesso:!!S,email:S&&S.email,chiave:!!CK,aal:S&&aal(),meta:meta,err:st.err};}};
 })();
