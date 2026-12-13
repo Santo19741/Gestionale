@@ -92,16 +92,8 @@ var K_C='azioniCambio';
 function cambioGet(){try{var c=JSON.parse(localStorage.getItem(K_C));return (c&&c.r>0)?c:null;}catch(e){return null;}}
 function cambioR(){var c=cambioGet();return c?c.r:0;}
 function cambioSalva(r,auto){localStorage.setItem(K_C,JSON.stringify({r:r,data:oggiIso(),auto:!!auto}));}
-function cambioAggiorna(){
-  try{
-    var c=cambioGet();
-    if(c&&c.data===oggiIso())return;
-    fetch('https://api.frankfurter.app/latest?from=EUR&to=USD').then(function(x){return x.json();}).then(function(j){
-      var r=j&&j.rates&&j.rates.USD;
-      if(r>0){cambioSalva(r,true);disegna();}
-    }).catch(function(){});
-  }catch(e){}
-}
+/* Il cambio euro/dollaro si scrive a mano (azCambio): la richiesta automatica a api.frankfurter.app era bloccata
+   dal browser (CORS) e non ha mai funzionato. Toglierla leva un errore a ogni avvio e una chiamata fuori dall'app. */
 function azCambio(){
   var c=cambioGet();
   var n=prompt('Quanti dollari valgono 1 euro? (es. 1,08)',c?String(c.r).replace('.',','):'');
@@ -467,7 +459,7 @@ function init(){
     if(fondi.length){if(e1)e1.textContent=euro(tv);if(e2)e2.textContent=euro(tv);}
     if(typeof pagina!=='undefined'&&pagina==='azioni')disegnaAz();
   };
-  window.azCambio=azCambio;cambioAggiorna();
+  window.azCambio=azCambio;
   if(typeof window.disegna==='function')window.disegna();
   window.azAggiungiFondo=azAggiungiFondo;window.azSel=azSel;window.azRinomina=azRinomina;window.azElimFondo=azElimFondo;
   window.azVq=azVq;window.azValuta=azValuta;window.azPortaHome=azPortaHome;window.azAssegna=azAssegna;window.azIgnora=azIgnora;

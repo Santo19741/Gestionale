@@ -454,6 +454,47 @@ Andrea ha chiesto il "Face ID". Il blocco esisteva già ("Blocco all'apertura", 
 - 🔄 è anche tra le icone che si possono scegliere. Se avevi già scelto un'icona per Giroconto, resta la tua.
 - File: `grafica.js` (v=2), `index.html`, `sw.js` (cache `gestionale-v23`). Provato sul computer.
 
+## 13 dicembre — Messaggi fra amici
+
+Andrea ha chiesto una chat fra utenti, dentro gli Amici.
+
+- **Dove si trova:** nella pagina **Amici**, accanto a ogni amico, c'è l'icona del **fumetto**. Toccandola si apre la conversazione: messaggi a fumetti (i tuoi a destra), giorno e ora, in basso il campo per scrivere e la freccia per inviare.
+- **Cifrata da capo a fondo:** la chiave nasce dalle **stesse chiavi ECDH dei conti condivisi** (le crea e le custodisce `condivisi.js`; `chat.js` le rilegge soltanto dal telefono), ma con un'altra *info* nella derivazione HKDF: `'chat'` invece di `'conto-condiviso'`.
+  *Perché:* così la chiave della chat è diversa da quella dei conti condivisi. Chi avesse l'una non ha l'altra.
+  Sul server restano solo testo illeggibile, chi scrive a chi e quando.
+- **Serve la frase segreta a tutti e due:** senza, la chiave pubblica dell'altro non c'è ancora e l'app lo dice invece di fallire in silenzio.
+- **Pallini:** il numero sul fumetto dice quanti messaggi nuovi ci sono da quell'amico; il totale finisce nella **campanella** in alto (un `.avviso` in Home, come fanno gli inviti ai conti condivisi). Si contano con `rpc/chat_nuovi`, che restituisce solo i numeri: i messaggi non vengono scaricati per far comparire un pallino.
+- **Letto / inviato:** sotto ogni tuo messaggio. Chi riceve segna i messaggi come letti aprendo la conversazione (`letto` lo può scrivere solo chi riceve, e una volta sola).
+- **Aggiornamento:** ogni 5 secondi mentre la conversazione è aperta, ogni 60 secondi il conteggio dei nuovi, e subito quando torni nell'app.
+  *Perché a tempo e non istantaneo:* l'aggiornamento istantaneo (Realtime di Supabase) va acceso sulla tabella ed è un pezzo in più da mantenere; con il controllo a tempo non serve niente di nuovo. Si può cambiare dopo.
+- **Niente notifiche ad app chiusa:** i messaggi si vedono all'apertura. Per le notifiche vere servirebbe un pezzo di server (Web Push); è un lavoro a parte.
+- **I messaggi non restano sul telefono:** si rileggono dal server ogni volta (ultimi 200 della conversazione). *Perché:* niente spazio occupato in `localStorage` e niente copie in chiaro sul telefono. Di conseguenza senza connessione la chat non si vede.
+- **Limiti e pulizia automatica** (decisi con Andrea per non far crescere il piano gratuito):
+  - i messaggi più vecchi di **90 giorni** spariscono da soli;
+  - di ogni conversazione restano gli **ultimi 2000**;
+  - al massimo 2000 caratteri per messaggio e 120 messaggi al minuto a testa;
+  - il **cestino** in alto svuota la conversazione **per tutti e due**, con conferma.
+- **Se l'amicizia finisce**, i messaggi fra i due vengono cancellati dal server.
+  *Perché:* senza la chiave pubblica dell'altro (che `amici_elenco` dà solo agli amici accettati) resterebbero comunque illeggibili: meglio toglierli.
+- **Sul database** (`supabase/parte4_chat.sql`, da eseguire una volta sola): tabella `messaggi` con RLS attiva e forzata — la legge solo chi l'ha scritta o chi la riceve, la scrive solo chi la manda e solo a un amico (`ch_amico()`), `letto` solo chi riceve, cancella ognuno dei due. Mittente e ora li mette il server (trigger `ms_controllo`). Aggiunta la funzione `chat_nuovi()`. La funzione `amicizia_finita()` è stata riscritta: fa quello che faceva prima sui conti condivisi, più la cancellazione dei messaggi.
+- **File:** `chat.js` (nuovo, v=1), `amici.js` (v=2: carica anche chat.js), `aspetto.js` (carica amici.js?v=2), `sw.js` (cache `gestionale-v24`, elenco con chat.js). Guida: nuova sezione **23. Messaggi**.
+- **Non provato.** Su questo computer non c'è un modo per far girare l'app (niente Node né Python, e il browser di Claude non apre i server locali), e la chat richiede comunque **due account amici** per essere provata davvero. Controllato a mano: parentesi e stringhe di `chat.js` in pari, elenco di `sw.js` allineato ai file, SQL scritto sullo stesso schema della parte 2-3 già in funzione. Il primo giro va fatto sul telefono, in due.
+- **Per tornare indietro:** togliere `'chat.js?v=1'` dalla riga in fondo ad `amici.js`. La pagina Messaggi sparisce e il resto non cambia; la tabella `messaggi` resta su Supabase, inutilizzata.
+
+## 13 dicembre — Via la chiamata rotta del cambio euro/dollaro
+
+Controllando l'app è venuto fuori che a ogni avvio il telefono provava a chiedere il cambio euro/dollaro a
+`api.frankfurter.app`, e il browser bloccava la richiesta (CORS): nella console compariva un errore rosso,
+sempre, e il cambio non arrivava mai.
+
+- **Tolta la funzione `cambioAggiorna()`** e la sua chiamata all'avvio della sezione Azioni.
+  *Perché:* non ha mai funzionato (l'errore c'era da sempre), e così sparisce anche l'unica chiamata
+  dell'app a un sito che non sia Supabase.
+- **Il cambio si scrive a mano**, come già si poteva fare: nel riquadro di un fondo in dollari, accanto a
+  "cambio 1 € = …", c'è **cambia**. Nulla è cambiato nel funzionamento: prima o poi il valore andava
+  messo a mano comunque.
+- File: `azioni.js` (v=8), `index.html`, `sw.js`. Provato sul computer: nessun errore in console all'avvio.
+
 ## Come tornare indietro
 
 - Grafica: togliendo la riga che carica aspetto.js in riepilogo.js si torna alla grafica di prima del 6 dicembre.

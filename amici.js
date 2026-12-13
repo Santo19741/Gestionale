@@ -165,6 +165,6 @@ window.vai=function(p){oVai.apply(this,arguments);if(p==='impostazioni')disegnaT
 })();
 carica().then(function(){battito(true);});
 window.__amici={stato:function(){return {io:st.io,elenco:st.elenco};}};
-/* conti condivisi: si appoggiano agli amici */
-(function(){var s=document.createElement('script');s.src='condivisi.js?v=1';document.body.appendChild(s);})();
+/* conti condivisi e chat: si appoggiano agli amici */
+(function(){['condivisi.js?v=1','chat.js?v=1'].forEach(function(f){var s=document.createElement('script');s.src=f;document.body.appendChild(s);});})();
 })();
