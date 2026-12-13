@@ -517,6 +517,32 @@ C'erano da prima, nascosti: le sezioni le scrivono file diversi, e nessuno vedev
 - Provato sul computer, non sul Pixel: guida nell'ordine 1→26 senza doppioni, console pulita, i tre moduli
   (`__amici`, `__condivisi`, `__chat`) tutti caricati.
 
+## 13 dicembre — Perché i messaggi non partivano
+
+Andrea non riusciva a scrivere nelle conversazioni. Provando il server dall'esterno (solo con la chiave
+pubblica, senza accesso) viene fuori la risposta che spiega tutto:
+
+- `/rest/v1/messaggi` → **404 PGRST205**, «Could not find the table 'public.messaggi' in the schema cache»;
+- `/rest/v1/rpc/chat_nuovi` → **404 PGRST202**, stessa storia per la funzione.
+
+Vuol dire una di due cose: o l'SQL della parte 4 non è passato davvero, oppure è passato ma **Supabase
+non ha ancora ricaricato l'elenco delle tabelle** (PostgREST tiene in memoria una copia dello schema).
+Dal di fuori le due cose si somigliano; si distinguono solo dall'editor SQL, dove si vede se la tabella c'è.
+Rimedio: `notify pgrst, 'reload schema';` — e se la tabella non c'è, rieseguire `supabase/parte4_chat.sql`.
+
+Nel frattempo, una correzione in `chat.js` trovata rileggendo il codice:
+
+- **Il fumetto accanto agli amici poteva non comparire mai.** `osserva()` (che sorveglia la lista degli amici
+  e rimette il bottone ogni volta che `amici.js` la ridisegna) partiva solo da `parti()`, che riprova per
+  due minuti e poi si arrende. Se la frase segreta veniva messa più tardi, l'osservatore non partiva più:
+  il bottone compariva e spariva al primo ridisegno.
+  - Adesso `osserva()` parte anche all'evento `statoSync`, cioè appena l'accesso è pronto, ed è protetto
+    contro il doppio avvio (`osservato`).
+- File: `chat.js` (contenuto, stesso `?v=2`), `sw.js` (cache `gestionale-v27`).
+  *Perché non ho alzato il `?v`:* `sw.js` chiede ogni file alla rete con `cache: 'reload'`, quindi la copia
+  nuova arriva comunque, e il nome nuovo della cache butta via quella vecchia. Alzare il numero avrebbe
+  voluto dire toccare a catena `amici.js`, `aspetto.js`, `riepilogo.js` e `index.html` per una riga sola.
+
 ## Come tornare indietro
 
 - Grafica: togliendo la riga che carica aspetto.js in riepilogo.js si torna alla grafica di prima del 6 dicembre.

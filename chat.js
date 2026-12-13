@@ -235,7 +235,8 @@ function decoraAmici(){
     n.textContent=q>99?'99+':String(q);n.hidden=!q;
   });
 }
-function osserva(){var card=document.getElementById('amCard');if(!card)return;
+var osservato=false;
+function osserva(){if(osservato)return;var card=document.getElementById('amCard');if(!card)return;osservato=true;
   new MutationObserver(function(){clearTimeout(obsT);obsT=setTimeout(decoraAmici,0);}).observe(card,{childList:true});
   decoraAmici();}
 /* l'avviso finisce nella campanella in alto (aspetto2.js raccoglie i .avviso di Home) */
@@ -270,7 +271,7 @@ setInterval(function(){
 },5000);
 setInterval(function(){if(!document.hidden)conta();},60000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){conta();if(st.con)carica(true);}});
-window.addEventListener('statoSync',function(){mio={priv:null,pub:null,uid:null};cacheK={};st.nuovi={};st.con=null;conta();});
+window.addEventListener('statoSync',function(){mio={priv:null,pub:null,uid:null};cacheK={};st.nuovi={};st.con=null;osserva();conta();});
 function parti(n){if(sess()&&SY()&&SY().pronto()){osserva();conta();return;}if(n<60)setTimeout(function(){parti(n+1);},2000);}
 parti(0);
 
