@@ -203,4 +203,5 @@ window.disegnaPerCat=function(){
 })();
 
 /* carica impostazioni.js (tema, vibrazione, ricerca avanzata, previsione di fine mese) */
-(function(){var s=document.createElement('script');s.src='impostazioni.js?v=9';document.body.appendChild(s);var a=document.createElement('script');a.src='aspetto.js?v=2';document.body.appendChild(a);})();
+/* async=false: impostazioni.js e aspetto.js devono partire in quest'ordine */
+(function(){var s=document.createElement('script');s.async=false;s.src='impostazioni.js?v=10';document.body.appendChild(s);var a=document.createElement('script');a.async=false;a.src='aspetto.js?v=3';document.body.appendChild(a);})();

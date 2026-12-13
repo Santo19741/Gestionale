@@ -496,6 +496,27 @@ sempre, e il cambio non arrivava mai.
   messo a mano comunque.
 - File: `azioni.js` (v=8), `index.html`, `sw.js`. Provato sul computer: nessun errore in console all'avvio.
 
+## 13 dicembre — Guida rinumerata, e i file partono in ordine
+
+Guardando la guida sono saltati fuori **tre numeri doppi**: due sezioni «16», due «17» e due «20».
+C'erano da prima, nascosti: le sezioni le scrivono file diversi, e nessuno vedeva l'elenco tutto insieme.
+
+- **Numerazione in fila da 1 a 26.** Cambiati solo i numeri, non i titoli e non i testi:
+  18 Home (riquadro verde, previsione, grafico 7 giorni), 19 Impostazioni e profilo, 20 Azioni e valuta,
+  21 Fondo pensione TFR ed Extra, 22 Account, 23 Più conti e giroconto, 24 Amici, 25 Conti condivisi, 26 Messaggi.
+- **Il motivo vero era un altro, ed è più importante:** gli script che l'app si aggiunge da sola sono *async*,
+  cioè partono appena arrivano, non nell'ordine in cui vengono messi. Per questo un numero poteva finire prima
+  dell'altro. Ma l'app conta su quell'ordine anche per funzionare: i file caricati dopo **avvolgono** le funzioni
+  di quelli caricati prima (`disegna`, `vai`, `salvaTutto`…). Finora è andata bene per fortuna, non per costruzione.
+  - Messo **`s.async=false`** su tutti i caricamenti: `riepilogo.js` (impostazioni e aspetto), `impostazioni.js` (conti),
+    `aspetto.js` (aspetto2, pulizia, animazioni, sync, amici), `amici.js` (condivisi, chat).
+  - *Perché:* così l'ordine è garantito dal browser invece che sperato. È una riga per caricamento e non cambia niente di visibile.
+- File: `impostazioni.js` (v=10), `conti.js` (v=2), `amici.js` (v=4), `condivisi.js` (v=2), `chat.js` (v=2),
+  `riepilogo.js` (v=10), `aspetto.js` (v=3), `index.html`, `sw.js` (cache `gestionale-v26`).
+  Controllato che ogni `?v=` nei caricamenti corrisponda all'elenco di `sw.js`, e che ogni file risponda sul sito.
+- Provato sul computer, non sul Pixel: guida nell'ordine 1→26 senza doppioni, console pulita, i tre moduli
+  (`__amici`, `__condivisi`, `__chat`) tutti caricati.
+
 ## Come tornare indietro
 
 - Grafica: togliendo la riga che carica aspetto.js in riepilogo.js si torna alla grafica di prima del 6 dicembre.

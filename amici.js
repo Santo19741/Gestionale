@@ -161,11 +161,11 @@ var oVai=window.vai;
 window.vai=function(p){oVai.apply(this,arguments);if(p==='impostazioni')disegnaTag();if(p==='amici'){var t=document.getElementById('titolo');if(t)t.textContent='Amici';msg('');st.trovato=null;disegna();carica();}};
 /* guida */
 (function(){var g=document.querySelector('#guida .guida');if(!g)return;
-  g.insertAdjacentHTML('beforeend','<details class="gd"><summary>21. Amici</summary><div><p>In <b>Impostazioni</b>, sotto il nome, scegli il tuo <b>#tag</b>: da 3 a 20 caratteri, lettere minuscole, numeri, punto e trattino basso. Lo vedono solo gli amici, la tua email resta privata.</p><p>Nella pagina <b>Amici</b> scrivi il tag completo di qualcuno e tocca <b>Aggiungi</b>. Finché non accetta la trovi sotto <b>In attesa</b>, con <b>Annulla</b>. Le richieste che ricevi stanno sotto <b>Richieste</b>: ✓ per accettare, ✕ per rifiutare.</p><p>Gli amici vedono solo <b>tag, nome e pallino</b>: mai spese, conti o investimenti. Verde online, giallo assente, rosso non disturbare, grigio non in linea (anche con Invisibile o con l\'app chiusa da più di 5 minuti). L\'icona accanto a un amico lo toglie dagli amici, per tutti e due.</p></div></details>');
+  g.insertAdjacentHTML('beforeend','<details class="gd"><summary>24. Amici</summary><div><p>In <b>Impostazioni</b>, sotto il nome, scegli il tuo <b>#tag</b>: da 3 a 20 caratteri, lettere minuscole, numeri, punto e trattino basso. Lo vedono solo gli amici, la tua email resta privata.</p><p>Nella pagina <b>Amici</b> scrivi il tag completo di qualcuno e tocca <b>Aggiungi</b>. Finché non accetta la trovi sotto <b>In attesa</b>, con <b>Annulla</b>. Le richieste che ricevi stanno sotto <b>Richieste</b>: ✓ per accettare, ✕ per rifiutare.</p><p>Gli amici vedono solo <b>tag, nome e pallino</b>: mai spese, conti o investimenti. Verde online, giallo assente, rosso non disturbare, grigio non in linea (anche con Invisibile o con l\'app chiusa da più di 5 minuti). L\'icona accanto a un amico lo toglie dagli amici, per tutti e due.</p></div></details>');
 })();
 carica().then(function(){battito(true);});
 window.__amici={stato:function(){return {io:st.io,elenco:st.elenco};}};
 /* conti condivisi e chat: si appoggiano agli amici */
-(function(){['condivisi.js?v=1','chat.js?v=1'].forEach(function(f){var s=document.createElement('script');s.async=false;/* async=false: cosi' partono in ordine, prima condivisi.js (che crea le chiavi) e poi chat.js */
+(function(){['condivisi.js?v=2','chat.js?v=2'].forEach(function(f){var s=document.createElement('script');s.async=false;/* async=false: cosi' partono in ordine, prima condivisi.js (che crea le chiavi) e poi chat.js */
   s.src=f;document.body.appendChild(s);});})();
 })();
