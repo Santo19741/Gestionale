@@ -543,6 +543,61 @@ Nel frattempo, una correzione in `chat.js` trovata rileggendo il codice:
   nuova arriva comunque, e il nome nuovo della cache butta via quella vecchia. Alzare il numero avrebbe
   voluto dire toccare a catena `amici.js`, `aspetto.js`, `riepilogo.js` e `index.html` per una riga sola.
 
+## 13 dicembre (sera) — Barra in basso e sezione "Numeri"
+
+**Cosa è cambiato**
+
+1. **Barra di navigazione in basso** (file nuovo `barra.js`). Una barra che galleggia sopra il
+   contenuto con cinque posti: **Home**, **Numeri**, il **+** grosso al centro, **Amici** e **Altro**.
+   *Altro* apre lo stesso menu ☰ di prima, che resta intatto con tutte le altre voci dentro.
+2. **Sezione "Numeri"** (file nuovo `numeri.js`), raggiungibile dalla barra e anche dal menu.
+   Tre schede: i quattro **numeri chiave** del mese (media al giorno, spesa più alta, giorno della
+   settimana più caro, quanti movimenti), **le cinque spese più grandi** (si toccano e si aprono) e
+   **le barre per categoria**. Le frecce in alto cambiano mese, come in Home.
+3. **La Home non è stata toccata.** Nessuna riga sua è cambiata.
+
+**Perché**
+
+Andrea ha visto una app di spese su iPhone e voleva due cose di quelle: la barra in basso, che si
+raggiunge col pollice senza arrivare al menu ☰ in alto a sinistra, e i numeri chiave a quadrotti.
+Ha chiesto esplicitamente che i numeri stessero **in una sezione nuova** e che la Home restasse
+com'era. Fra tre disegni di barra ha scelto quella staccata dal bordo con il + al centro.
+
+**Scelte e conti che tornano**
+
+- Il **+** è entrato nella barra, quindi il vecchio pulsante tondo in basso a destra (`.fab`) viene
+  nascosto: faceva la stessa cosa e si sovrapponeva. Si riaccende da solo se si toglie `barra.js`.
+- La barra ruba spazio in fondo, perciò `barra.js` aggiunge al `body` uno spazio sotto
+  (`padding-bottom`) grande quanto la barra più il bordo del telefono (`env(safe-area-inset-bottom)`).
+- **Nella chat la barra sparisce**: lì la casella per scrivere è incollata in fondo e la barra la
+  copriva. Succede da sola quando si apre una conversazione.
+- `barra.js` è caricato **per ultimo** da `amici.js` (con `s.async=false`): così tutte le pagine
+  esistono già e il suo avvolgimento di `vai()` è l'ultimo della catena, quindi vede ogni cambio pagina.
+- Il **pallino rosso** sopra *Amici* si accende quando ci sono messaggi nuovi: `barra.js` lo chiede a
+  `window.__chat.stato()` ogni 4 secondi e a ogni `statoSync`.
+- **Più conti**: i numeri sono quelli del conto scelto in Home. `conti.js` scambia `voci` solo
+  *dentro* `disegna`, e quando la sezione Numeri si disegna il cambio è già rientrato: perciò
+  `numeri.js` rifà da sé lo stesso filtro leggendo `localStorage.conti`, come fa già `grafica.js`.
+  Così non si è dovuto toccare `conti.js`.
+- Le barre per categoria **non sono nuove**: la sezione chiama `torta('nuCat', …)`, che da
+  `grafica.js` (8 dicembre) disegna barre. Stessi colori e stesse icone del Riepilogo.
+- Guida: aggiunta la sezione **27. Numeri**.
+
+**Una cosa che Andrea credeva diversa**
+
+Aveva chiesto «le barre al posto delle torte»: le torte erano già sparite l'8 dicembre con
+`grafica.js`, anche sul sito pubblicato (verificato). Se sul telefono si vedono ancora, è la copia
+vecchia in memoria: va svuotata **solo la cache** del sito. Resta a torta la **iconcina** accanto a
+"Per categoria" nel menu, che non è stata cambiata.
+
+**File toccati**
+
+- Nuovi: `numeri.js`, `barra.js`.
+- `amici.js`: in fondo, la riga che carica i file ora carica anche `numeri.js` e `barra.js`.
+- `sw.js`: cache `gestionale-v28`, i due file nuovi nell'elenco.
+- Come il 13 dicembre, **niente catena di `?v`**: `sw.js` chiede tutto alla rete con `cache: 'reload'`
+  e il nome nuovo della cache butta via la vecchia.
+
 ## Come tornare indietro
 
 - Grafica: togliendo la riga che carica aspetto.js in riepilogo.js si torna alla grafica di prima del 6 dicembre.
@@ -556,3 +611,5 @@ Nel frattempo, una correzione in `chat.js` trovata rileggendo il codice:
 - Conti condivisi: togliendo da amici.js la riga che carica condivisi.js tutto torna come prima (le tabelle su Supabase restano, inutilizzate).
 - Grafica nuova del 8 dicembre sera: togliendo da index.html la riga che carica grafica.js la grafica torna com'era (le sottocategorie restano).
 - Sblocco con volto o impronta: togliendo da index.html la riga che carica sicurezza.js sparisce la card Sicurezza e il blocco al ritorno; il blocco all'apertura resta (in Backup va tolto anche `style="display:none"` dal bottone).
+- Barra in basso: togliendo da `amici.js` la riga che carica `barra.js` la barra sparisce e torna il pulsante tondo + in basso a destra.
+- Sezione Numeri: togliendo da `amici.js` la riga che carica `numeri.js` sparisce la pagina e la sua voce nel menu (niente altro cambia).
