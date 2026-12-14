@@ -598,6 +598,40 @@ vecchia in memoria: va svuotata **solo la cache** del sito. Resta a torta la **i
 - Come il 13 dicembre, **niente catena di `?v`**: `sw.js` chiede tutto alla rete con `cache: 'reload'`
   e il nome nuovo della cache butta via la vecchia.
 
+## 14 dicembre — File vuoti sul sito, e l'app ora se ne difende
+
+**Cosa è successo**
+
+Dopo la pubblicazione del 13 dicembre sera, GitHub Pages ha cominciato a rispondere **"200 OK" con
+zero byte** su una parte dei file, cambiando ogni volta: a volte `index.html`, a volte `amici.js`,
+`grafica.js`, `sync.js`. Nel repository i file erano tutti integri (controllato su
+`raw.githubusercontent.com`), quindi non era un problema del codice.
+
+Si vedeva dall'etichetta della risposta (ETag): i file buoni avevano `W/"6b1ee56f-…"` con la
+lunghezza giusta, quelli rotti `"6b1ee443-0"`, cioè **lunghezza zero all'origine**. Due pubblicazioni
+diverse che convivevano dietro la rete di distribuzione: a seconda del nodo che rispondeva arrivava
+l'una o l'altra. Con `app.js` vuoto l'app non parte: in console si vedeva
+`Uncaught ReferenceError: voci is not defined`.
+
+**Cosa ho fatto**
+
+1. Rilanciata la pubblicazione, così la copia guasta viene buttata via.
+2. **`sw.js` ora rifiuta le risposte vuote** (cache `gestionale-v29`):
+   - in `install` i file si scaricano uno per uno e si salvano solo se non sono vuoti (prima c'era
+     `addAll`, che salvava tutto e bastava un file irraggiungibile per far fallire l'installazione);
+   - in `fetch`, se la rete risponde con zero byte e in memoria c'è la copia buona, **si usa quella**.
+
+**Perché conta**
+
+Il service worker si fidava di qualunque risposta con esito 200: una copia vuota sarebbe finita in
+memoria al posto di quella buona, e l'app si sarebbe rotta anche da spenta, senza connessione. Ora
+una giornata storta del sito non può più sporcare la copia sul telefono.
+
+**Come accorgersene un'altra volta**
+
+Dal computer, se un file del sito risponde `200` con `0 byte` mentre su
+`raw.githubusercontent.com` è intero, è la pubblicazione: si rilancia con un commit qualsiasi.
+
 ## Come tornare indietro
 
 - Grafica: togliendo la riga che carica aspetto.js in riepilogo.js si torna alla grafica di prima del 6 dicembre.

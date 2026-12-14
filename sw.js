@@ -1,8 +1,17 @@
-const CACHE = 'gestionale-v28';
+const CACHE = 'gestionale-v29';
 const FILE = ['./', './index.html', './style.css?v=8', './app.js?v=10', './azioni.js?v=8', './riepilogo.js?v=10', './pensione.js?v=7', './impostazioni.js?v=10', './conti.js?v=2', './aspetto.js?v=3', './aspetto.css?v=1', './aspetto2.js?v=1', './aspetto2.css?v=1', './pulizia.js?v=1', './animazioni.js?v=1', './sync.js?v=2', './amici.js?v=4', './condivisi.js?v=2', './grafica.js?v=2', './sicurezza.js?v=1', './chat.js?v=2', './numeri.js?v=1', './barra.js?v=1', './manifest.json', './icona2.png'];
 
+/* Un file vuoto non va mai messo in cache: il 13 dicembre GitHub Pages ha risposto per ore
+   "200 OK" con zero byte su una parte dei file, e una copia vuota salvata qui dentro
+   romperebbe l'app anche da spenta. */
+const vuota = r => r.headers.get('content-length') === '0';
+
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILE.map(u => new Request(u, {cache: 'reload'})))));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILE.map(u =>
+    fetch(new Request(u, {cache: 'reload'}))
+      .then(r => { if (r && r.ok && !vuota(r)) return c.put(u, r); })
+      .catch(() => {})
+  ))));
   self.skipWaiting();
 });
 
@@ -31,7 +40,9 @@ self.addEventListener('fetch', e => {
   if (new URL(e.request.url).origin !== self.location.origin) return;
   e.respondWith(
     fetch(new Request(e.request, {cache: 'reload'})).then(r => {
-      if (r && r.ok && new URL(e.request.url).origin === self.location.origin) {
+      /* risposta vuota: se in memoria c'è la copia buona, si usa quella */
+      if (r && r.ok && vuota(r)) return caches.match(e.request).then(c => c || r);
+      if (r && r.ok) {
         const copia = r.clone();
         caches.open(CACHE).then(c => c.put(e.request, copia)).catch(() => {});
       }
