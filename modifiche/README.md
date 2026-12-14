@@ -678,3 +678,12 @@ Così non serve chiedere ad Andrea di svuotare la cache: si sistema da solo.
 - Messaggi fra amici: la funzione è stata tolta il 14 dicembre. Per riaverla servirebbe ripescare `chat.js` dalla cronologia di GitHub e rifare l'SQL della parte 4 (cancellato).
 - Barra in basso: togliendo da `amici.js` la riga che carica `barra.js` la barra sparisce e torna il pulsante tondo + in basso a destra.
 - Sezione Numeri: togliendo da `amici.js` la riga che carica `numeri.js` sparisce la pagina e la sua voce nel menu (niente altro cambia).
+
+## 14 dicembre (sera) — Provato sul Pixel
+
+Barra in basso e sezione **Numeri** aperte da Andrea sul suo telefono, con i suoi dati veri: la
+barra c'è e i quattro riquadri dei numeri chiave tornano. Fino a quel momento erano stati visti solo
+sul browser del computer, a mese vuoto e senza entrare nell'account.
+
+Restano da provare sul telefono: il funzionamento **offline** (aprire l'app, chiuderla, modalità
+aereo, riaprirla) dopo la modifica di `sw.js` che rifiuta le risposte vuote.
