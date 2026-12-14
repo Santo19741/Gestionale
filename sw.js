@@ -1,5 +1,5 @@
-const CACHE = 'gestionale-v29';
-const FILE = ['./', './index.html', './style.css?v=8', './app.js?v=10', './azioni.js?v=8', './riepilogo.js?v=10', './pensione.js?v=7', './impostazioni.js?v=10', './conti.js?v=2', './aspetto.js?v=3', './aspetto.css?v=1', './aspetto2.js?v=1', './aspetto2.css?v=1', './pulizia.js?v=1', './animazioni.js?v=1', './sync.js?v=2', './amici.js?v=4', './condivisi.js?v=2', './grafica.js?v=2', './sicurezza.js?v=1', './chat.js?v=2', './numeri.js?v=1', './barra.js?v=1', './manifest.json', './icona2.png'];
+const CACHE = 'gestionale-v30';
+const FILE = ['./', './index.html', './style.css?v=9', './app.js?v=11', './azioni.js?v=9', './riepilogo.js?v=11', './pensione.js?v=8', './impostazioni.js?v=11', './conti.js?v=3', './aspetto.js?v=4', './aspetto.css?v=2', './aspetto2.js?v=2', './aspetto2.css?v=2', './pulizia.js?v=2', './animazioni.js?v=2', './sync.js?v=3', './amici.js?v=5', './condivisi.js?v=3', './grafica.js?v=3', './sicurezza.js?v=2', './numeri.js?v=2', './barra.js?v=2', './manifest.json', './icona2.png'];
 
 /* Un file vuoto non va mai messo in cache: il 13 dicembre GitHub Pages ha risposto per ore
    "200 OK" con zero byte su una parte dei file, e una copia vuota salvata qui dentro

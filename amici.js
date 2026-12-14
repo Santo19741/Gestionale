@@ -165,7 +165,7 @@ window.vai=function(p){oVai.apply(this,arguments);if(p==='impostazioni')disegnaT
 })();
 carica().then(function(){battito(true);});
 window.__amici={stato:function(){return {io:st.io,elenco:st.elenco};}};
-/* conti condivisi e chat: si appoggiano agli amici */
-(function(){['condivisi.js?v=2','chat.js?v=2','numeri.js?v=1','barra.js?v=1'].forEach(function(f){var s=document.createElement('script');s.async=false;/* async=false: cosi' partono in ordine, prima condivisi.js (che crea le chiavi) e poi chat.js */
+/* conti condivisi, Numeri e barra in basso: si caricano dopo gli amici */
+(function(){['condivisi.js?v=3','numeri.js?v=2','barra.js?v=2'].forEach(function(f){var s=document.createElement('script');s.async=false;/* async=false: cosi' partono in ordine, prima condivisi.js (che crea le chiavi), poi numeri.js e barra.js */
   s.src=f;document.body.appendChild(s);});})();
 })();

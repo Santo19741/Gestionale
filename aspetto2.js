@@ -108,7 +108,7 @@ function avvisi(){
 function tutto(){testi();icone();avvisi();}
 var att=false;
 new MutationObserver(function(){if(att)return;att=true;requestAnimationFrame(function(){att=false;tutto();});}).observe(document.body,{childList:true,subtree:true,characterData:true});
-var lk=document.createElement('link');lk.rel='stylesheet';lk.href='aspetto2.css?v=1';document.head.appendChild(lk);
+var lk=document.createElement('link');lk.rel='stylesheet';lk.href='aspetto2.css?v=2';document.head.appendChild(lk);
 function ultimo(){document.head.appendChild(lk);}
 window.addEventListener('load',function(){ultimo();setTimeout(ultimo,800);});
 setTimeout(ultimo,1600);

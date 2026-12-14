@@ -1,6 +1,6 @@
 /* numeri.js — sezione "Numeri": i numeri chiave del mese, le spese piu' grandi
    e le spese per categoria. Non tocca la Home.
-   Caricato da amici.js dopo condivisi.js e chat.js (con s.async=false).
+   Caricato da amici.js dopo condivisi.js (con s.async=false).
    Riusa le funzioni dell'app: voci, mese, anno, euro, perCategoria, torta (che da'
    grafica.js disegna barre), iconaCat, coloreCat, colOk, esc, mostra. */
 (function(){
@@ -146,7 +146,7 @@ if(menu){
 
 /* guida */
 (function(){var g=document.querySelector('#guida .guida');if(!g)return;
-  g.insertAdjacentHTML('beforeend','<details class="gd"><summary>27. Numeri</summary><div><p>La pagina <b>Numeri</b> racconta il mese in un colpo d\'occhio, senza toccare la Home. Le frecce in alto cambiano mese.</p><p>I quattro riquadri sono: la <b>media al giorno</b> (le spese divise per i giorni passati, se il mese &egrave; in corso, o per tutti i giorni se &egrave; finito), la <b>spesa pi&ugrave; alta</b>, il <b>giorno della settimana</b> in cui spendi di pi&ugrave; e quanti <b>movimenti</b> hai registrato.</p><p>Sotto trovi <b>le cinque spese pi&ugrave; grandi</b> del mese: toccane una per aprirla. In fondo le <b>barre per categoria</b>, le stesse del Riepilogo.</p><p>Se hai pi&ugrave; conti, i numeri sono quelli del <b>conto scelto</b> in Home.</p></div></details>');
+  g.insertAdjacentHTML('beforeend','<details class="gd"><summary>26. Numeri</summary><div><p>La pagina <b>Numeri</b> racconta il mese in un colpo d\'occhio, senza toccare la Home. Le frecce in alto cambiano mese.</p><p>I quattro riquadri sono: la <b>media al giorno</b> (le spese divise per i giorni passati, se il mese &egrave; in corso, o per tutti i giorni se &egrave; finito), la <b>spesa pi&ugrave; alta</b>, il <b>giorno della settimana</b> in cui spendi di pi&ugrave; e quanti <b>movimenti</b> hai registrato.</p><p>Sotto trovi <b>le cinque spese pi&ugrave; grandi</b> del mese: toccane una per aprirla. In fondo le <b>barre per categoria</b>, le stesse del Riepilogo.</p><p>Se hai pi&ugrave; conti, i numeri sono quelli del <b>conto scelto</b> in Home.</p></div></details>');
 })();
 
 window.__numeri={disegna:disegnaNumeri};

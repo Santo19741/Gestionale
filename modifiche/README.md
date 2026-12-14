@@ -632,6 +632,36 @@ una giornata storta del sito non può più sporcare la copia sul telefono.
 Dal computer, se un file del sito risponde `200` con `0 byte` mentre su
 `raw.githubusercontent.com` è intero, è la pubblicazione: si rilancia con un commit qualsiasi.
 
+## 14 dicembre — Via la messaggistica fra utenti
+
+**Cosa è stato tolto**
+
+Andrea ha detto che i messaggi fra utenti non gli servono. Tolto tutto:
+
+- il file `chat.js` (cancellato: resta nella cronologia di GitHub, commit `d84fd18` e precedenti);
+- la riga di `amici.js` che lo caricava e la voce nell'elenco di `sw.js`;
+- il **fumetto** accanto a ogni amico e il **pallino dei messaggi** sulla barra in basso;
+- la sezione **26. Messaggi** della guida; la sezione Numeri, che era la 27, è diventata la **26**;
+- il file `supabase/parte4_chat.sql`, cancellato dal computer su richiesta di Andrea
+  («cancella tutto tranquillo»). Non era su GitHub, quindi non si recupera da lì.
+
+**Sul server non c'era niente da cancellare**
+
+La tabella `messaggi` non è mai stata creata: l'SQL della parte 4 non è mai stato eseguito.
+Verificato il 14 dicembre interrogando Supabase con la sola chiave pubblica:
+`PGRST205 — Could not find the table 'public.messaggi'`. Quindi nessun messaggio è mai esistito e
+non c'è niente da ripulire su Supabase.
+
+**Numeri di versione di tutti i file alzati di uno**
+
+Approfittando della ripubblicazione, ogni file ha preso un `?v=` nuovo (`app.js?v=11`,
+`style.css?v=9`, `amici.js?v=5`, `numeri.js?v=2`, `barra.js?v=2`…) e la cache è `gestionale-v30`.
+
+*Perché, visto che il 13 dicembre avevo deciso il contrario:* per via dei 200 vuoti di GitHub Pages,
+browser e telefoni possono avere in memoria una copia **vuota** di un file con il vecchio indirizzo,
+e la riusano finché non scade. Con un indirizzo nuovo il file viene per forza richiesto di nuovo.
+Così non serve chiedere ad Andrea di svuotare la cache: si sistema da solo.
+
 ## Come tornare indietro
 
 - Grafica: togliendo la riga che carica aspetto.js in riepilogo.js si torna alla grafica di prima del 6 dicembre.
@@ -645,5 +675,6 @@ Dal computer, se un file del sito risponde `200` con `0 byte` mentre su
 - Conti condivisi: togliendo da amici.js la riga che carica condivisi.js tutto torna come prima (le tabelle su Supabase restano, inutilizzate).
 - Grafica nuova del 8 dicembre sera: togliendo da index.html la riga che carica grafica.js la grafica torna com'era (le sottocategorie restano).
 - Sblocco con volto o impronta: togliendo da index.html la riga che carica sicurezza.js sparisce la card Sicurezza e il blocco al ritorno; il blocco all'apertura resta (in Backup va tolto anche `style="display:none"` dal bottone).
+- Messaggi fra amici: la funzione è stata tolta il 14 dicembre. Per riaverla servirebbe ripescare `chat.js` dalla cronologia di GitHub e rifare l'SQL della parte 4 (cancellato).
 - Barra in basso: togliendo da `amici.js` la riga che carica `barra.js` la barra sparisce e torna il pulsante tondo + in basso a destra.
 - Sezione Numeri: togliendo da `amici.js` la riga che carica `numeri.js` sparisce la pagina e la sua voce nel menu (niente altro cambia).
