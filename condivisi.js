@@ -423,10 +423,12 @@ function decoraHome(){
     if(cond[k]&&!b.querySelector('.ccChip'))b.insertAdjacentHTML('afterbegin',svg('persone','ccChip'));});
   if(!Object.keys(cond).length)return;
   var perId={};vociG().forEach(function(v){if(cond[v.conto]&&v.autore)perId[String(v.id)]=v;});
-  document.querySelectorAll('#lista .riga[onclick^="mostra("]').forEach(function(r){
+  /* id della voce: prima data-id, poi l'onclick per le righe dei moduli vecchi */
+  document.querySelectorAll('#lista .riga[data-id],#lista .riga[onclick^="mostra("]').forEach(function(r){
     if(r.querySelector('.ccAut'))return;
-    var m=/mostra\((\d+)\)/.exec(r.getAttribute('onclick')||'');if(!m)return;
-    var v=perId[m[1]];if(!v)return;var s=r.children[1];if(!s)return;
+    var id=r.getAttribute('data-id');
+    if(!id){var m=/mostra\((\d+)\)/.exec(r.getAttribute('onclick')||'');if(!m)return;id=m[1];}
+    var v=perId[id];if(!v)return;var s=r.children[1];if(!s)return;
     var n=nomeDi(cond[v.conto],v.autore);
     s.insertAdjacentHTML('afterbegin','<span class="ccAut" title="'+esc(n)+'">'+iniz(n)+'</span>');
   });

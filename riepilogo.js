@@ -109,11 +109,16 @@ function crea(){
 function disegnaSette(anim){
   if(!crea())return;
   var box=document.getElementById('hrSp'),gs=['dom','lun','mar','mer','gio','ven','sab'],gg=[],tot=[],i;
+  /* Le voci del conto scelto, con la regola unica di conti.js. Serve perche'
+     questa funzione gira anche al tocco e allo scorrimento, cioe' fuori da
+     disegna: li' lo scambio di voci fatto da conti.js e' gia' rientrato e
+     senza filtro finivano nel conto anche gli altri conti e i giroconti. */
+  var vc=window.vociConto?window.vociConto(voci):voci;
   for(i=6;i>=0;i--){
     var d=new Date();d.setDate(d.getDate()-shift-i);
     var k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
     gg.push(d);
-    tot.push(voci.filter(function(v){return v.data===k&&(v.tipo==='u'||v.tipo==='a');}).reduce(function(s,v){return s+(+v.imp||0);},0));
+    tot.push(vc.filter(function(v){return v.data===k&&(v.tipo==='u'||v.tipo==='a');}).reduce(function(s,v){return s+(+v.imp||0);},0));
   }
   var mx=Math.max.apply(null,[1].concat(tot));
   box.className='hr-sp'+(anim?' anim':'');
@@ -204,4 +209,4 @@ window.disegnaPerCat=function(){
 
 /* carica impostazioni.js (tema, vibrazione, ricerca avanzata, previsione di fine mese) */
 /* async=false: impostazioni.js e aspetto.js devono partire in quest'ordine */
-(function(){var s=document.createElement('script');s.async=false;s.src='impostazioni.js?v=11';document.body.appendChild(s);var a=document.createElement('script');a.async=false;a.src='aspetto.js?v=4';document.body.appendChild(a);})();
+(function(){var s=document.createElement('script');s.async=false;s.src='impostazioni.js?v=12';document.body.appendChild(s);var a=document.createElement('script');a.async=false;a.src='aspetto.js?v=5';document.body.appendChild(a);})();

@@ -1288,7 +1288,7 @@ function disegna(){
     /* nell'elenco solo i primi risultati (i totali sopra contano tutto): migliaia di righe rallentavano il telefono */
     l.innerHTML=ris.length?ris.slice(0,qMostra).map(v=>{
       const [y,m,d]=v.data.split('-');
-      return `<div class="riga ${v.tipo==='e'?'e':'u'}" onclick="mostra(${v.id})"><span>${d}/${m}/${y.slice(2)}</span><span>${nomeConSub(v)}${v.tipo==='a'?' (accumulo)':''}${v.all&&v.all.length?' 📎':''}</span><span class="imp">${v.tipo==='e'?'+':'-'}${euro(v.imp)}</span></div>`;
+      return `<div class="riga ${v.tipo==='e'?'e':'u'}" data-id="${v.id}" onclick="mostra(${v.id})"><span>${d}/${m}/${y.slice(2)}</span><span>${nomeConSub(v)}${v.tipo==='a'?' (accumulo)':''}${v.all&&v.all.length?' 📎':''}</span><span class="imp">${v.tipo==='e'?'+':'-'}${euro(v.imp)}</span></div>`;
     }).join('')+(ris.length>qMostra?'<button class="btnpieno" onclick="mostraAltri()">Mostra altri ('+(ris.length-qMostra)+')</button>':''):'<div class="vuoto">Nessun risultato</div>';
   }else if(pagina==='home'){
     document.getElementById('qInfo').textContent='';
@@ -1314,7 +1314,7 @@ function disegna(){
     if(!del.length){l.innerHTML='<div class="vuoto">Nessuna voce in questo mese</div>';}
     else l.innerHTML=del.map(v=>{
       const [y,m,d]=v.data.split('-');
-      return `<div class="riga ${v.tipo==='e'?'e':'u'}" onclick="mostra(${v.id})"><span>${d}/${m}</span><span>${nomeConSub(v)}${v.tipo==='a'?' (accumulo)':''}${v.all&&v.all.length?' 📎':''}</span><span class="imp">${v.tipo==='e'?'+':'-'}${euro(v.imp)}</span></div>`;
+      return `<div class="riga ${v.tipo==='e'?'e':'u'}" data-id="${v.id}" onclick="mostra(${v.id})"><span>${d}/${m}</span><span>${nomeConSub(v)}${v.tipo==='a'?' (accumulo)':''}${v.all&&v.all.length?' 📎':''}</span><span class="imp">${v.tipo==='e'?'+':'-'}${euro(v.imp)}</span></div>`;
     }).join('');
   }
   if(pagina==='accumulo') disegnaPaginaAccu();

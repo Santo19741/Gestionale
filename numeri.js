@@ -7,19 +7,11 @@
 if(document.getElementById('numeri'))return;
 
 /* Quali voci guardare: se ci sono piu' conti, solo quelle del conto scelto.
-   Stessa regola di conti.js, letta da localStorage come fa grafica.js:
-   cosi' non serve toccare conti.js. */
+   La regola sta tutta in conti.js (window.vociConto), scritta una volta sola:
+   prima era copiata anche qui e i numeri potevano non tornare fra loro.
+   Se conti.js non fosse ancora caricato, si guardano tutte le voci. */
 function vociConto(){
-  var c=null;try{c=JSON.parse(localStorage.getItem('conti')||'null');}catch(e){c=null;}
-  if(!c||!c.lista||c.lista.length<2)return voci;
-  var a=c.att==='t'?'t':(c.lista.some(function(x){return x.id===c.att;})?c.att:'t');
-  if(a==='t')return voci.filter(function(v){
-    if(!v.giro)return true;
-    var gf=v.chiaveFissa&&String(v.chiaveFissa).indexOf('gf-')===0;
-    if(gf&&v.tipo==='e')return false;
-    return gf;
-  });
-  return voci.filter(function(v){return (v.conto||'c1')===a;});
+  return window.vociConto?window.vociConto(voci):voci;
 }
 function spesa(v){return v.tipo==='u'||v.tipo==='a';}
 function delMese(){

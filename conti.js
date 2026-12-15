@@ -49,6 +49,28 @@ sel.addEventListener('click',function(e){
   cn.att=k;salvaCn();disegna();
 });
 
+/* REGOLA UNICA: quali voci si guardano, secondo il conto scelto in Home.
+   Prima era scritta in tre posti (qui, numeri.js e per niente nel grafico dei
+   7 giorni), e i numeri non tornavano fra loro. Ora sta solo qui.
+   extra = le entrate dei giroconti fissi, che servono al saldo di partenza. */
+function filtraConto(all,a){
+  var extra=0;
+  var f=a==='t'?all.filter(function(v){
+    if(!v.giro)return true;                              /* voce normale: dentro */
+    var gf=v.chiaveFissa&&String(v.chiaveFissa).indexOf('gf-')===0;
+    if(gf&&v.tipo==='e'){extra+=(+v.imp||0);return false;}/* entrata del giroconto fisso: fuori */
+    return gf;                                           /* giroconti normali: fuori */
+  }):all.filter(function(v){return cid(v)===a;});
+  return {voci:f,extra:extra};
+}
+/* La usano numeri.js e il grafico dei 7 giorni. Si puo' chiamare anche su una
+   lista gia' filtrata: rifiltrare non cambia il risultato. */
+window.vociConto=function(lista){
+  var all=lista||voci;
+  if(!multi())return all;
+  return filtraConto(all,att()).voci;
+};
+
 /* disegna sulla vista del conto scelto */
 var sw=null;
 var oSalvaTutto=window.salvaTutto;
@@ -65,13 +87,7 @@ var oDis=window.disegna;
 window.disegna=function(){
   if(!multi()){var r=oDis.apply(this,arguments);decora();disegnaSel();return r;}
   var all=voci,b=conto.base,a=att();
-  var extra=0;
-  var f=a==='t'?all.filter(function(v){
-    if(!v.giro)return true;
-    var gf=v.chiaveFissa&&v.chiaveFissa.indexOf('gf-')===0;
-    if(gf&&v.tipo==='e'){extra+=(+v.imp||0);return false;}
-    return gf;
-  }):all.filter(function(v){return cid(v)===a;});
+  var r0=filtraConto(all,a),f=r0.voci,extra=r0.extra;
   f.some=function(fn,t){return Array.prototype.some.call(all,fn,t);};
   sw=all;voci=f;conto.base=baseDi(a,b)+extra;
   try{oDis.apply(this,arguments);}

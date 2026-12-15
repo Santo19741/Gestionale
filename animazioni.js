@@ -32,7 +32,10 @@ function scorri(el,da,a,finale,durata){
   corse[el.id].verso=a;corse[el.id].finale=finale;
 }
 var prec={},visti=null;
-function idsLista(){return [].map.call(document.querySelectorAll('#lista .riga'),function(x){var m=/mostra\((\d+)\)/.exec(x.getAttribute('onclick')||'');return m?m[1]:'';});}
+/* id della voce: prima data-id, poi l'onclick per le righe dei moduli vecchi */
+function idsLista(){return [].map.call(document.querySelectorAll('#lista .riga'),function(x){
+  var d=x.getAttribute('data-id');if(d)return d;
+  var m=/mostra\((\d+)\)/.exec(x.getAttribute('onclick')||'');return m?m[1]:'';});}
 function collega(){
 ['hrBig','hrE','hrU','hrA'].forEach(function(id){var e=document.getElementById(id),v=e&&num(e.textContent);if(v!==null&&v!==undefined&&e)prec[id]=v;});
 visti=idsLista();

@@ -60,7 +60,7 @@ if(oT)window.applicaTema=function(t){
   var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t==='scuro'?'#0e1110':'#f5f6f5');
   return r;
 };
-var lk=document.createElement('link');lk.rel='stylesheet';lk.href='aspetto.css?v=2';document.head.appendChild(lk);
+var lk=document.createElement('link');lk.rel='stylesheet';lk.href='aspetto.css?v=3';document.head.appendChild(lk);
 function ultimo(){document.head.appendChild(lk);}
 window.addEventListener('load',function(){ultimo();setTimeout(ultimo,800);});
 setTimeout(ultimo,1500);
@@ -69,8 +69,8 @@ var b=document.getElementById('btnTema');if(b)b.innerHTML=ic(tm==='scuro'?'sole'
 var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',tm==='scuro'?'#0e1110':'#f5f6f5');
 pulisci();
 })();
-(function(){var s=document.createElement('script');s.async=false;s.src='aspetto2.js?v=2';document.body.appendChild(s);})();
-(function(){var s=document.createElement('script');s.async=false;s.src='pulizia.js?v=2';document.body.appendChild(s);})();
-(function(){var s=document.createElement('script');s.async=false;s.src='animazioni.js?v=2';document.body.appendChild(s);})();
-(function(){var s=document.createElement('script');s.async=false;s.src='sync.js?v=3';document.body.appendChild(s);})();
-(function(){var s=document.createElement('script');s.async=false;s.src='amici.js?v=5';document.body.appendChild(s);})();
+(function(){var s=document.createElement('script');s.async=false;s.src='aspetto2.js?v=3';document.body.appendChild(s);})();
+(function(){var s=document.createElement('script');s.async=false;s.src='pulizia.js?v=3';document.body.appendChild(s);})();
+(function(){var s=document.createElement('script');s.async=false;s.src='animazioni.js?v=3';document.body.appendChild(s);})();
+(function(){var s=document.createElement('script');s.async=false;s.src='sync.js?v=4';document.body.appendChild(s);})();
+(function(){var s=document.createElement('script');s.async=false;s.src='amici.js?v=6';document.body.appendChild(s);})();

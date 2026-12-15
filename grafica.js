@@ -200,7 +200,12 @@ function collegaHome(){
       var q=document.getElementById('q'),qc=document.getElementById('qCat'),ce=document.getElementById('cerca');
       if(ce&&ce.classList.contains('on')&&(((q&&q.value)||'').trim()||(qc&&qc.value)))return r;
       var l=document.getElementById('lista');
-      var ids=[].map.call(l.querySelectorAll('.riga'),function(x){var m=/mostra\((\d+)\)/.exec(x.getAttribute('onclick')||'');return m?+m[1]:null;}).filter(function(x){return x!=null;});
+      /* id della voce: prima l'attributo data-id, che e' quello giusto; la
+         lettura dall'onclick resta solo per le righe scritte da moduli vecchi */
+      var ids=[].map.call(l.querySelectorAll('.riga'),function(x){
+        var d=x.getAttribute('data-id');if(d)return +d;
+        var m=/mostra\((\d+)\)/.exec(x.getAttribute('onclick')||'');return m?+m[1]:null;
+      }).filter(function(x){return x!=null;});
       if(!ids.length)return r;
       var per={};voci.forEach(function(v){per[v.id]=v;});
       var cn=contiInfo(),att=cn?cn.att:'t';
@@ -213,7 +218,7 @@ function collegaHome(){
           var col=colOk(coloreCat(v.cat)),sotto=[];
           if(v.nota)sotto.push(esc(v.nota));
           if(cn&&(att==='t'||!att))sotto.push(esc(nomeConto(cn,v.conto)));
-          return '<div class="riga apR '+(v.tipo==='e'?'e':'u')+'" onclick="mostra('+(+v.id)+')"><span class="ico" style="background:'+col+'33">'+iconaCat(v.cat)+'</span><span class="tx"><b>'+nomeVoce(v)+(v.tipo==='a'?' (accumulo)':'')+(v.all&&v.all.length?' 📎':'')+'</b>'+(sotto.length?'<small>'+sotto.join(' · ')+'</small>':'')+'</span><span class="imp">'+(v.tipo==='e'?'+':'−')+euro(+v.imp||0)+'</span></div>';
+          return '<div class="riga apR '+(v.tipo==='e'?'e':'u')+'" data-id="'+(+v.id)+'" onclick="mostra('+(+v.id)+')"><span class="ico" style="background:'+col+'33">'+iconaCat(v.cat)+'</span><span class="tx"><b>'+nomeVoce(v)+(v.tipo==='a'?' (accumulo)':'')+(v.all&&v.all.length?' 📎':'')+'</b>'+(sotto.length?'<small>'+sotto.join(' · ')+'</small>':'')+'</span><span class="imp">'+(v.tipo==='e'?'+':'−')+euro(+v.imp||0)+'</span></div>';
         }).join('');
       }).join('');
     }catch(e){}

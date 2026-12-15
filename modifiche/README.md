@@ -678,6 +678,7 @@ Così non serve chiedere ad Andrea di svuotare la cache: si sistema da solo.
 - Messaggi fra amici: la funzione è stata tolta il 14 dicembre. Per riaverla servirebbe ripescare `chat.js` dalla cronologia di GitHub e rifare l'SQL della parte 4 (cancellato).
 - Barra in basso: togliendo da `amici.js` la riga che carica `barra.js` la barra sparisce e torna il pulsante tondo + in basso a destra.
 - Sezione Numeri: togliendo da `amici.js` la riga che carica `numeri.js` sparisce la pagina e la sua voce nel menu (niente altro cambia).
+- Regola unica del conto (15 dicembre): è una modifica interna, non si vede. Per tornare indietro basta il commit precedente nella cronologia di GitHub.
 
 ## 14 dicembre (sera) — Provato sul Pixel
 
@@ -687,3 +688,39 @@ sul browser del computer, a mese vuoto e senza entrare nell'account.
 
 Restano da provare sul telefono: il funzionamento **offline** (aprire l'app, chiuderla, modalità
 aereo, riaprirla) dopo la modifica di `sw.js` che rifiuta le risposte vuote.
+
+## 15 dicembre — I numeri del grafico dei 7 giorni non tornavano
+
+Andrea: «premo su un giorno e mi dice una cifra più alta di quella che ho speso davvero».
+
+**Cosa non andava.** Il grafico *Spese ultimi 7 giorni* in Home si ridisegna da solo quando lo
+tocchi o lo trascini, cioè **fuori** dal momento in cui l'app disegna la pagina. Proprio in quel
+momento, però, il filtro del conto non c'è più: `conti.js` scambia l'elenco delle voci solo per il
+tempo del disegno, e poi lo rimette com'era. Risultato: al tocco la somma del giorno comprendeva
+anche le voci **degli altri conti** e i **giroconti** (soldi spostati fra conti tuoi, che non sono
+una spesa), mentre la lista lì sotto giustamente non li conta. Da qui le cifre più alte del vero.
+Si vedeva anche in un altro modo: dopo il primo tocco le barre cambiavano altezza.
+
+**Perché era successo.** La regola «quali voci devo guardare, secondo il conto scelto» era scritta
+in tre posti diversi: in `conti.js`, ricopiata in `numeri.js`, e nel grafico dei 7 giorni non c'era
+proprio. Tre copie della stessa regola vogliono dire, prima o poi, tre risultati diversi.
+
+**Cosa è cambiato.**
+- La regola ora sta **in un posto solo**, in `conti.js`, e si chiama `window.vociConto()`. La usano
+  la Home, la sezione Numeri e il grafico dei 7 giorni. `numeri.js` non ha più la sua copia.
+- Dentro `conti.js` anche il disegno della pagina usa la stessa funzione (`filtraConto`), così non
+  esistono più due strade che devono dare lo stesso risultato.
+- Ogni riga della lista porta ora scritto l'id della voce (`data-id="123"`). Prima chi doveva
+  ritrovare la voce di una riga andava a leggerlo **dentro il testo** `onclick="mostra(123)"` con
+  una ricerca a tentoni: lo facevano `grafica.js`, `animazioni.js` e `condivisi.js`. Bastava
+  cambiare una virgola in quella scritta e la Home si sarebbe svuotata. Ora l'id si legge
+  dall'attributo, e la vecchia strada resta solo come riserva.
+
+**Cosa NON è cambiato.** Nella somma del giorno restano dentro le **spese fisse** datate quel
+giorno (affitto, bollette: l'app le inserisce ogni mese con il giorno scelto) e gli **accumuli**
+(investimenti, pensione). Non è un errore, è una scelta da fare: Andrea deve ancora decidere se il
+grafico debba mostrare solo le spese vive della giornata o tutto con il dettaglio di cosa c'è
+dentro.
+
+Alzate tutte le versioni dei file (`?v=`) e la cache a `gestionale-v31`, come il 14 dicembre: dopo
+quella volta la regola è che si alzano tutte, anche quelle dei file non toccati.
