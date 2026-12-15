@@ -724,3 +724,18 @@ dentro.
 
 Alzate tutte le versioni dei file (`?v=`) e la cache a `gestionale-v31`, come il 14 dicembre: dopo
 quella volta la regola è che si alzano tutte, anche quelle dei file non toccati.
+
+**Come è stata provata** (browser del computer, **non ancora sul Pixel**). Sul sito pubblicato, con
+due conti finti e quattro voci finte tutte datate 12 dicembre: una spesa da 10 € e una da 15 € sul
+Principale, un giroconto da 500 € e una spesa da 70 € sul Cointestato.
+
+| Conto scelto | Barra del 12/12 al tocco | Totale del giorno nella lista |
+|---|---|---|
+| Tutti | 95,00 € | 95,00 € |
+| Principale | 525,00 € | 525,00 € |
+
+Prima della correzione, con *Tutti*, la barra avrebbe detto **595 €**: ci metteva dentro anche il
+giroconto da 500 €. Provata anche la regola da sola: in *Tutti* restano fuori i giroconti normali e
+l'entrata del giroconto fisso, dentro un conto si vede tutto quel conto, con un conto solo non
+filtra niente, e rifiltrare una lista già filtrata non cambia il risultato. I dati finti sono stati
+tolti subito dopo: niente è stato salvato.
