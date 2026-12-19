@@ -227,9 +227,14 @@ function andamento(quali){
     var p=l.s.map(function(v,i){return (x0+i*passo).toFixed(1)+','+(y0-v/max*100).toFixed(1);}).join(' ');
     s+='<polyline points="'+p+'" fill="none" stroke="'+COL(l.k)+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
   });
+  /* l'anno sotto l'asse: il primo e l'ultimo si appoggiano al bordo, se no
+     meta' scritta finisce fuori dal disegno e si legge "025" */
   ms.forEach(function(p,i){
     if(p.slice(5)!=='01'&&i!==0)return;
-    s+='<text x="'+(x0+i*passo).toFixed(1)+'" y="'+(y0+16)+'" font-size="10" style="fill:var(--muto,#888)" text-anchor="middle">'+p.slice(0,4)+'</text>';
+    var x=x0+i*passo, anc='middle';
+    if(x<22){x=x0;anc='start';}
+    else if(x>W-26){x=W-10;anc='end';}
+    s+='<text x="'+x.toFixed(1)+'" y="'+(y0+16)+'" font-size="10" style="fill:var(--muto,#888)" text-anchor="'+anc+'">'+p.slice(0,4)+'</text>';
   });
   s+='<line id="ivAnL" x1="0" y1="6" x2="0" y2="'+y0+'" style="stroke:var(--muto,#888)" stroke-dasharray="3 3" opacity="0"/>';
   linee.forEach(function(l,j){s+='<circle id="ivAnP'+j+'" r="3.5" fill="'+COL(l.k)+'" opacity="0"/>';});
