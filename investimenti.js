@@ -153,7 +153,7 @@ function ciambella(){
   var s='<div class="ivCard"><div style="display:flex;justify-content:center">'+
     '<svg id="ivCi" viewBox="0 0 160 160" width="210" height="210" role="img" aria-label="Come sono divisi gli investimenti"></svg></div><div id="ivCiL"></div></div>';
   finB.innerHTML=s;
-  var sv=document.getElementById('ivCi'),ns='http://www.w3.org/2000/svg',a=-90;
+  var sv=document.getElementById('ivCi'),ns='http://www.w3.org/2000/svg',a=-90,fette=[];
   dati.forEach(function(d,i){
     var q=d.t/T*360,r1=70,r0=44;
     if(q>359.9)q=359.9;
@@ -168,6 +168,7 @@ function ciambella(){
     p.style.strokeWidth="1.5";
     p.setAttribute('data-i',i);
     sv.appendChild(p);
+    fette.push({da:a,a:a+q,i:i});
     a+=q;
   });
   function testo(y,size,col,val){
@@ -185,11 +186,22 @@ function ciambella(){
     if(i==null){t1.textContent='in tutto';t1.style.fill='var(--muto,#888)';t2.textContent=euro(T);}
     else{t1.textContent=dati[i].n;t1.style.fill=COL(dati[i].k);t2.textContent=Math.round(dati[i].t/T*100)+'%';}
   }
+  /* Quale fetta sta sotto il dito: si calcola l'angolo dal centro, non si
+     chiede al browser "cosa c'e' sotto". Cosi' funziona anche se qualcosa sta
+     davanti alla pagina (la schermata d'accesso, un avviso) e il dito non deve
+     essere preciso: basta che sia nell'anello, con un po' di tolleranza. */
   function dito(e){
     e.preventDefault();
-    var el=document.elementFromPoint(e.clientX,e.clientY);
-    var d=el&&el.getAttribute?el.getAttribute('data-i'):null;
-    seg(d==null?null:parseInt(d,10));
+    var r=sv.getBoundingClientRect();
+    if(!r.width)return;
+    var x=(e.clientX-r.left)/r.width*160-80, y=(e.clientY-r.top)/r.height*160-80;
+    var d=Math.sqrt(x*x+y*y);
+    if(d<34||d>86){seg(null);return;}
+    var ang=Math.atan2(y,x)*180/Math.PI;
+    if(ang<-90)ang+=360;
+    var q=null;
+    fette.forEach(function(f){if(ang>=f.da&&ang<f.a)q=f.i;});
+    seg(q);
   }
   sv.addEventListener('pointerdown',dito);
   sv.addEventListener('pointermove',dito);
