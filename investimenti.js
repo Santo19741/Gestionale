@@ -14,8 +14,10 @@
 'use strict';
 if(typeof accu==='undefined')return;
 
-var COL={inv:'#2e86c1',pen:'#8e6bbf',ass:'#e0913a'};
-var K=['inv','pen','ass'];
+var TINTE={inv:'#2e86c1',pen:'#8e6bbf',ass:'#e0913a'};
+function COL(k){return TINTE[k]||'#7a8580';}
+/* le chiavi le tiene app.js (ACCU_CHIAVI): se un giorno ne aggiunge una arriva qui da sola */
+var K=(typeof ACCU_CHIAVI!=='undefined'&&ACCU_CHIAVI.length)?ACCU_CHIAVI:['inv','pen','ass'];
 var MI=['G','F','M','A','M','G','L','A','S','O','N','D'];
 var MN=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 
@@ -134,7 +136,7 @@ function disegnaHomeInv(){
   var h=document.getElementById('ivHome');
   if(!h){h=document.createElement('div');h.id='ivHome';sez.appendChild(h);}
   var s='';
-  K.forEach(function(k){s+=riga(k,accu[k].nome,euro(tot(k)),COL[k]);});
+  K.forEach(function(k){s+=riga(k,accu[k].nome,euro(tot(k)),COL(k));});
   s+='<div style="height:6px"></div>';
   s+=riga('torta','Come sono divisi','');
   s+=riga('and','Andamento','');
@@ -161,7 +163,7 @@ function ciambella(){
       ' A'+r1+','+r1+' 0 '+(q>180?1:0)+',1 '+(80+r1*Math.cos(a2)).toFixed(1)+','+(80+r1*Math.sin(a2)).toFixed(1)+
       ' L'+(80+r0*Math.cos(a2)).toFixed(1)+','+(80+r0*Math.sin(a2)).toFixed(1)+
       ' A'+r0+','+r0+' 0 '+(q>180?1:0)+',0 '+(80+r0*Math.cos(a1)).toFixed(1)+','+(80+r0*Math.sin(a1)).toFixed(1)+' Z');
-    p.setAttribute('fill',COL[d.k]);
+    p.setAttribute('fill',COL(d.k));
     p.style.stroke="var(--sup,#fff)";
     p.style.strokeWidth="1.5";
     p.setAttribute('data-i',i);
@@ -181,7 +183,7 @@ function ciambella(){
       p.setAttribute('opacity',i==null||parseInt(p.getAttribute('data-i'),10)===i?'1':'.28');
     });
     if(i==null){t1.textContent='in tutto';t1.style.fill='var(--muto,#888)';t2.textContent=euro(T);}
-    else{t1.textContent=dati[i].n;t1.style.fill=COL[dati[i].k];t2.textContent=Math.round(dati[i].t/T*100)+'%';}
+    else{t1.textContent=dati[i].n;t1.style.fill=COL(dati[i].k);t2.textContent=Math.round(dati[i].t/T*100)+'%';}
   }
   function dito(e){
     e.preventDefault();
@@ -195,7 +197,7 @@ function ciambella(){
   sv.addEventListener('pointerleave',function(){seg(null);});
   sv.style.touchAction='none';
   document.getElementById('ivCiL').innerHTML=dati.map(function(d){
-    return '<div class="ivLeg"><i style="background:'+COL[d.k]+'"></i><span class="n">'+esc(d.n)+'</span>'+
+    return '<div class="ivLeg"><i style="background:'+COL(d.k)+'"></i><span class="n">'+esc(d.n)+'</span>'+
       '<span>'+Math.round(d.t/T*100)+'%</span></div>';
   }).join('');
 }
@@ -211,14 +213,14 @@ function andamento(quali){
   s+='<line x1="'+x0+'" y1="'+y0+'" x2="'+(W-10)+'" y2="'+y0+'" style="stroke:var(--bordo)"/>';
   linee.forEach(function(l){
     var p=l.s.map(function(v,i){return (x0+i*passo).toFixed(1)+','+(y0-v/max*100).toFixed(1);}).join(' ');
-    s+='<polyline points="'+p+'" fill="none" stroke="'+COL[l.k]+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    s+='<polyline points="'+p+'" fill="none" stroke="'+COL(l.k)+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
   });
   ms.forEach(function(p,i){
     if(p.slice(5)!=='01'&&i!==0)return;
     s+='<text x="'+(x0+i*passo).toFixed(1)+'" y="'+(y0+16)+'" font-size="10" style="fill:var(--muto,#888)" text-anchor="middle">'+p.slice(0,4)+'</text>';
   });
   s+='<line id="ivAnL" x1="0" y1="6" x2="0" y2="'+y0+'" style="stroke:var(--muto,#888)" stroke-dasharray="3 3" opacity="0"/>';
-  linee.forEach(function(l,j){s+='<circle id="ivAnP'+j+'" r="3.5" fill="'+COL[l.k]+'" opacity="0"/>';});
+  linee.forEach(function(l,j){s+='<circle id="ivAnP'+j+'" r="3.5" fill="'+COL(l.k)+'" opacity="0"/>';});
   s+='</svg><div class="ivVal" id="ivAnV">Passa il dito sul grafico.</div></div>';
   finB.innerHTML=s;
   var sv=document.getElementById('ivAn'),L=document.getElementById('ivAnL'),V=document.getElementById('ivAnV');
@@ -235,7 +237,7 @@ function andamento(quali){
     });
     V.innerHTML='<b>'+MN[parseInt(ms[i].slice(5),10)-1]+' '+ms[i].slice(0,4)+'</b>'+
       linee.map(function(l){
-        return '<div class="ivLeg"><i style="background:'+COL[l.k]+'"></i><span class="n">'+esc(l.n)+'</span><b>'+euro(l.s[i])+'</b></div>';
+        return '<div class="ivLeg"><i style="background:'+COL(l.k)+'"></i><span class="n">'+esc(l.n)+'</span><b>'+euro(l.s[i])+'</b></div>';
       }).join('');
   }
   sv.addEventListener('pointerdown',leggi);
