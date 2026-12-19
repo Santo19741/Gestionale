@@ -214,7 +214,9 @@ function collegaHome(){
       if(!gruppi.length)return r;
       l.innerHTML=gruppi.map(function(g){
         var sp=g.v.reduce(function(s,v){return s+(v.tipo==='e'?0:(+v.imp||0));},0);
-        return '<div class="apG"><b>'+etichettaGiorno(g.k)+'</b><span>'+(sp?'−'+euro(sp):'')+'</span></div>'+g.v.map(function(v){
+        /* data-g = il giorno in cifre: serve a controllo.js per collegare
+           l'intestazione al giorno senza dover interpretare la scritta */
+        return '<div class="apG" data-g="'+esc(g.k)+'"><b>'+etichettaGiorno(g.k)+'</b><span>'+(sp?'−'+euro(sp):'')+'</span></div>'+g.v.map(function(v){
           var col=colOk(coloreCat(v.cat)),sotto=[];
           if(v.nota)sotto.push(esc(v.nota));
           if(cn&&(att==='t'||!att))sotto.push(esc(nomeConto(cn,v.conto)));

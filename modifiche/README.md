@@ -739,3 +739,50 @@ giroconto da 500 €. Provata anche la regola da sola: in *Tutti* restano fuori 
 l'entrata del giroconto fisso, dentro un conto si vede tutto quel conto, con un conto solo non
 filtra niente, e rifiltrare una lista già filtrata non cambia il risultato. I dati finti sono stati
 tolti subito dopo: niente è stato salvato.
+
+---
+
+## 19 dicembre 2026 — Il tasto «Altro» non apriva il menu
+
+**Il difetto.** Sul telefono, premendo **Altro** nella barra in basso, non succedeva niente.
+
+**Perché.** Due pezzi di codice si pestavano i piedi. `barra.js` apriva il menu al click; ma in
+`app.js` c'è, da sempre, questa regola: *ogni click che non sia sul menu o sull'hamburger chiude il
+menu*. Serve per far sparire il menu quando si tocca altrove. Il problema è che **lo stesso click**
+che apriva il menu dal tasto Altro arrivava subito dopo anche a quella regola, che lo richiudeva
+nello stesso istante. Il menu si apriva e si chiudeva in un battito: sembrava rotto. Dall'hamburger
+in alto funzionava, perché quello è riconosciuto come eccezione.
+
+**La correzione** (`barra.js`). Il tasto Altro ora guarda com'era il menu **prima** del click, e
+decide **dopo**, quando il click ha finito il suo giro per la pagina:
+
+```js
+var era = m.classList.contains('on');
+setTimeout(function(){ m.classList.toggle('on', !era); }, 0);
+```
+
+Così la regola di `app.js` resta intatta (il menu continua a chiudersi toccando altrove) e il tasto
+Altro apre e chiude come deve. Nessun altro file toccato.
+
+**Provato** nel browser del computer, **non sul Pixel**: prima pressione → menu aperto e visibile,
+seconda → chiuso, terza → aperto.
+
+## 19 dicembre 2026 — «Controlla i numeri» in Impostazioni
+
+**Perché.** Dopo il difetto del grafico dei 7 giorni (15 dicembre) serviva un modo per accorgersi da
+soli di quel genere di errori, senza aspettare che Andrea li noti. I test veri girano solo su Linux;
+questa invece è una verifica che l'app fa **su di sé**, con i dati veri del telefono.
+
+**Cosa fa** (`controllo.js`, card in fondo a Impostazioni, tasto *Controlla*). Due famiglie di
+controlli, e **non cambia niente**: legge e basta.
+
+1. *I numeri scritti sullo schermo*, rifatti a mano dalle voci vere: saldo, entrate, spese,
+   accumulo, «ti rimane questo mese», la somma delle intestazioni dei giorni, ogni intestazione
+   contro le righe che le stanno sotto, ogni barra degli ultimi 7 giorni contro il giorno nella
+   lista, il numero di righe contro il numero di voci del mese.
+2. *I dati*: id doppi, date storte, importi strani, tipi sconosciuti, voci su un conto cancellato.
+
+Per collegare l'intestazione di un giorno al giorno giusto, `grafica.js` ora scrive la data in cifre
+nell'attributo `data-g`: così il controllo non deve interpretare la scritta («Sabato 12 dicembre»).
+
+Aggiunta la sezione **27** della Guida. Cache a `gestionale-v33`.

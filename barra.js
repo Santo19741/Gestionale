@@ -56,8 +56,12 @@ bar.addEventListener('click',function(ev){
   }
   var p=b.getAttribute('data-p');
   if(p==='altro'){
+    /* app.js chiude il menu a ogni click che non sia sul menu o sull'hamburger:
+       lo stesso click che lo apriva qui lo richiudeva subito dopo, e il tasto
+       Altro sembrava non funzionare (19 dicembre). Si guarda com'era PRIMA e si
+       decide dopo, quando il click ha finito il suo giro. */
     var m=document.getElementById('menu');
-    if(m)m.classList.toggle('on');
+    if(m){var era=m.classList.contains('on');setTimeout(function(){m.classList.toggle('on',!era);},0);}
     return;
   }
   var m2=document.getElementById('menu');if(m2)m2.classList.remove('on');
