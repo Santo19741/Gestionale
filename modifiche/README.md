@@ -899,3 +899,16 @@ Andrea ha visto l'anteprima nuova e ha detto di applicarla a tutta l'app.
 Nel **browser del computer**, non sul Pixel: sfondo, fogli, righe raggruppate e barra
 in basso, sia in chiaro sia in scuro. Dopo la pubblicazione, sul telefono va svuotata
 **solo la cache** del sito (mai i dati).
+
+### Correzione dello stesso giorno
+Alla prima prova lo sfondo restava bianco: `aspetto.js` e `aspetto2.js` rimettono il
+proprio foglio **in fondo** alla testa della pagina al caricamento e dopo 1,5 secondi
+(la loro funzione `ultimo`), quindi finivano dopo `tema.css` e vincevano loro. Ora
+`tema.js` fa la stessa cosa, ma più tardi (a 2 e a 3 secondi, e dopo ogni cambio di
+tema). Aggiunte nella stessa correzione: la linea fra due voci rientra e parte dopo
+l'icona, e le righe di **Investimenti e pensione** sono raggruppate in due fogli come
+nella Home. Cache alzata a `gestionale-v36`.
+
+Il funzionamento **offline non è stato provato**: il pannello del browser usato per le
+prove non permette di registrare il service worker (fallisce con qualsiasi file). Va
+controllato sul Pixel.
