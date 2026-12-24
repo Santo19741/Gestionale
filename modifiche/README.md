@@ -949,10 +949,8 @@ rimetterlo bastano due righe in meno in `tema.css`.
 **Testo lungo in Numeri (`numeri.js`)**
 Nelle cinque spese più grandi la riga sotto il nome (categoria e giorno) non
 era tagliata: con una categoria dal nome lungo poteva uscire dal riquadro. Ora
-si taglia con i puntini come il nome sopra. Andrea aveva segnalato qualcosa che
-usciva fuori in Numeri parlando della spesa del meccanico, ma la frase si è
-interrotta: questa è la correzione del punto che in effetti non era protetto.
-Se non era quello, va richiesto di nuovo.
+si taglia con i puntini come il nome sopra. Era proprio quella la riga che usciva fuori
+nella spesa del meccanico: Andrea l'ha confermato dopo la correzione.
 
 **Tolta la pagina di anteprima**
 `anteprima-grafica.html` è uscita dal sito: serviva a far vedere la grafica
