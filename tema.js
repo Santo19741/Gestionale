@@ -8,7 +8,7 @@
   var l=document.getElementById('temaCss');
   if(!l){
     l=document.createElement('link');
-    l.id='temaCss';l.rel='stylesheet';l.href='tema.css?v=3';
+    l.id='temaCss';l.rel='stylesheet';l.href='tema.css?v=4';
     document.head.appendChild(l);
   }
   function ultimo(){try{document.head.appendChild(l);}catch(e){}}

@@ -101,3 +101,11 @@ input,select,textarea{border-radius:14px!important;background:var(--card)!import
   background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
   border-top:1px solid var(--bordo)!important}
 .fsB>div>.riga:first-child{border-top:0!important}
+
+/* Il tasto del menu in alto a sinistra (le tre righe) non serve piu': il tasto
+   "Altro" della barra in basso apre lo stesso menu. Lo nascondiamo invece di
+   cancellarlo dalla pagina, cosi' app.js — che lo cerca per decidere quando
+   chiudere il menu — continua a funzionare, e per rimetterlo bastano due righe
+   in meno qui. Il titolo prende il posto rimasto libero. */
+header .burger{display:none!important}
+#titolo{padding-left:10px!important}
