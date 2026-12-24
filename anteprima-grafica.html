@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gestionale — tre strade per la grafica</title>
+<style>
+/* ===== anteprima: non fa parte dell'app, serve solo per scegliere ===== */
+*{box-sizing:border-box}
+body{margin:0;font-family:Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;
+     background:#0e1110;color:#e9ecea;-webkit-tap-highlight-color:transparent}
+.sel{position:sticky;top:0;z-index:9;display:flex;gap:6px;padding:10px;background:#0e1110;border-bottom:1px solid rgba(255,255,255,.08)}
+.sel button{flex:1;padding:10px 4px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#9aa39e;border-radius:10px;font:inherit;font-size:13px}
+.sel button.on{background:#3ccf7e;color:#06140c;border-color:#3ccf7e;font-weight:600}
+.tit{padding:14px 14px 0;font-size:13px;color:#9aa39e;line-height:1.5}
+.tit b{color:#e9ecea;font-size:15px;display:block;margin-bottom:3px}
+
+/* ---- lo schermo finto ---- */
+.app{--bg1:#0e1110;--sup:#161a18;--sup2:#1e2321;--testo:#e9ecea;--sub:#9aa39e;--muto:#6f7873;
+     --bordo:rgba(233,236,234,.08);--verde:#3ccf7e;--rosso:#f0675b;--suAcc:#06140c;
+     --ombra:none;--r:14px;--gap:8px;
+     background:var(--bg1);color:var(--testo);margin:14px;border-radius:18px;overflow:hidden;
+     border:1px solid rgba(255,255,255,.06)}
+.app.chiaro{--bg1:#f5f6f5;--sup:#ffffff;--sup2:#eef1ef;--testo:#18201c;--sub:#5b6660;--muto:#848d88;
+     --bordo:rgba(24,32,28,.09);--verde:#13804a;--rosso:#c8392b;--suAcc:#ffffff}
+.hd{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--bordo)}
+.hd .t{flex:1;font-weight:600;font-size:17px}
+.hd span{color:var(--sub);font-size:19px}
+.corpo{padding:12px}
+.cd{background:var(--sup);border:1px solid var(--bordo);border-radius:var(--r);box-shadow:var(--ombra);
+    transition:transform .14s ease,box-shadow .14s ease}
+.cd:active{transform:scale(.985)}
+.conto{padding:12px 14px;text-align:center;margin-bottom:var(--gap)}
+.conto small{display:block;color:var(--sub);font-size:12px}
+.conto b{display:block;font-size:30px;color:var(--verde);margin-top:2px;letter-spacing:-.5px}
+.hero{padding:14px;margin-bottom:var(--gap)}
+.hero .m{font-size:13px;color:var(--sub);margin-bottom:10px}
+.due{display:flex;gap:10px}
+.due div{flex:1}
+.due small{display:block;color:var(--sub);font-size:12px}
+.due b{font-size:19px}
+.ent b{color:var(--verde)}.usc b{color:var(--rosso)}
+.bar{height:6px;border-radius:99px;background:var(--sup2);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--verde);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.rim{font-size:12px;color:var(--sub);margin-top:8px}
+.rim b{color:var(--testo)}
+.gg{font-size:12px;color:var(--muto);margin:14px 2px 8px;font-weight:600}
+.riga{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:11px 12px;margin-bottom:var(--gap)}
+.ic{width:38px;height:38px;border-radius:12px;background:var(--sup2);display:flex;align-items:center;justify-content:center;font-size:17px}
+.no{font-size:15px}
+.no small{display:block;color:var(--sub);font-size:12px;margin-top:1px}
+.imp{font-weight:700;font-size:15px}
+.riga.u .imp{color:var(--testo)}
+.riga.e .imp{color:var(--verde)}
+.bb{display:flex;border-top:1px solid var(--bordo);background:var(--sup)}
+.bb div{flex:1;text-align:center;padding:9px 0 12px;color:var(--muto);font-size:10px}
+.bb div span{display:block;font-size:19px;margin-bottom:1px}
+.bb div.on{color:var(--verde)}
+.bb .piu span{display:inline-flex;width:42px;height:34px;align-items:center;justify-content:center;
+  background:var(--verde);color:var(--suAcc);border-radius:12px;font-size:21px;margin-bottom:0}
+
+/* ===== A — pulita: ombre morbide, aria, niente altro ===== */
+.app.A{--r:16px;--gap:10px;--ombra:0 1px 2px rgba(0,0,0,.06),0 10px 24px -14px rgba(0,0,0,.5)}
+.app.A.chiaro{--ombra:0 1px 2px rgba(20,40,30,.05),0 10px 24px -14px rgba(20,60,40,.35)}
+.app.A .corpo{padding:14px}
+.app.A .conto b{font-size:34px}
+.app.A .cd:active{box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+/* ===== B — carta: il saldo diventa una tessera verde con profondita' ===== */
+.app.B{--r:16px;--gap:10px;--ombra:0 1px 2px rgba(0,0,0,.05),0 8px 20px -12px rgba(0,0,0,.45)}
+.app.B .conto{background:linear-gradient(145deg,#15935a,#0c5f3c);border:0;color:#eafff3;
+  box-shadow:0 10px 24px -10px rgba(19,128,74,.75);padding:18px 16px 16px;text-align:left}
+.app.B .conto small{color:rgba(234,255,243,.72)}
+.app.B .conto b{color:#fff;font-size:34px}
+.app.B .conto .np{display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px;font-size:12px;color:rgba(234,255,243,.8)}
+.app.B .ic{background:rgba(60,207,126,.14);color:var(--verde)}
+.app.B.chiaro .ic{background:rgba(19,128,74,.10)}
+
+/* ===== C — elenco fitto: un foglio solo, righe separate da una linea ===== */
+.app.C{--gap:0;--r:16px}
+.app.C .corpo{padding:12px}
+.app.C .conto{padding:14px;margin-bottom:10px}
+.app.C .hero{margin-bottom:10px}
+.app.C .lista{background:var(--sup);border:1px solid var(--bordo);border-radius:16px;overflow:hidden}
+.app.C .riga{margin:0;border-bottom:1px solid var(--bordo);background:transparent;border-radius:0;border-left:0;border-right:0;border-top:0;box-shadow:none}
+.app.C .riga:last-child{border-bottom:0}
+.app.C .gg{margin:12px 4px 6px}
+.app.C .ic{width:32px;height:32px;border-radius:10px;font-size:15px}
+.app.C .riga{grid-template-columns:32px 1fr auto;padding:10px 12px}
+</style></head><body>
+
+<div class="sel">
+  <button id="bA" class="on" onclick="st('A')">A pulita</button>
+  <button id="bB" onclick="st('B')">B carta</button>
+  <button id="bC" onclick="st('C')">C elenco</button>
+  <button id="bT" onclick="tema()">chiaro</button>
+</div>
+<div class="tit" id="desc"></div>
+<div class="app A" id="app">
+  <div class="hd"><span>&#9776;</span><div class="t">Gestionale</div><span>&#128276;</span></div>
+  <div class="corpo">
+
+    <div class="cd conto" id="conto">
+      <small>Conto principale</small>
+      <b>2.430,18 &euro;</b>
+      <div class="np" style="display:none"><span>dicembre 2026</span><span>ultimo movimento oggi</span></div>
+    </div>
+
+    <div class="cd hero">
+      <div class="m">dicembre 2026</div>
+      <div class="due">
+        <div class="ent"><small>Entrate</small><b>2.100,00 &euro;</b></div>
+        <div class="usc"><small>Uscite</small><b>1.284,50 &euro;</b></div>
+      </div>
+      <div class="bar"><i id="ba"></i></div>
+      <div class="rim">Ti rimangono <b>815,50 &euro;</b></div>
+    </div>
+
+    <div class="gg">oggi &middot; 24 dicembre</div>
+    <div class="lista">
+      <div class="cd riga u"><div class="ic">&#128722;</div><div class="no">Supermercato<small>Spesa casa</small></div><div class="imp">&minus;62,40 &euro;</div></div>
+      <div class="cd riga u"><div class="ic">&#9981;</div><div class="no">Benzina<small>Auto</small></div><div class="imp">&minus;45,00 &euro;</div></div>
+      <div class="cd riga e"><div class="ic">&#128188;</div><div class="no">Stipendio<small>Lavoro</small></div><div class="imp">+1.900,00 &euro;</div></div>
+    </div>
+
+    <div class="gg">ieri &middot; 23 dicembre</div>
+    <div class="lista">
+      <div class="cd riga u"><div class="ic">&#9749;</div><div class="no">Bar<small>Fuori casa</small></div><div class="imp">&minus;1,20 &euro;</div></div>
+      <div class="cd riga u"><div class="ic">&#128241;</div><div class="no">Telefono<small>Bollette</small></div><div class="imp">&minus;9,99 &euro;</div></div>
+    </div>
+
+  </div>
+  <div class="bb">
+    <div class="on"><span>&#8962;</span>Home</div>
+    <div><span>&#9636;</span>Numeri</div>
+    <div class="piu"><span>+</span></div>
+    <div><span>&#9786;</span>Amici</div>
+    <div><span>&#8943;</span>Altro</div>
+  </div>
+</div>
+<div style="height:30px"></div>
+
+<script>
+var D={
+ A:'<b>A &mdash; Pulita</b>Quella di adesso, ma con ombre morbide sotto i riquadri, pi&ugrave; aria e numeri pi&ugrave; grandi. Si vede la profondit&agrave;, niente colori in pi&ugrave;. La strada pi&ugrave; da banca.',
+ B:'<b>B &mdash; Carta</b>Il saldo diventa una tessera verde in rilievo, come una carta di credito. Il resto resta sobrio. D&agrave; carattere alla Home senza riempire di colore.',
+ C:'<b>C &mdash; Elenco</b>Le spese non sono pi&ugrave; tanti riquadri staccati ma un foglio unico con righe divise da una linea. Ci sta pi&ugrave; roba, si scorre di meno.'};
+function st(s){var a=document.getElementById('app');a.className=a.className.replace(/\b[ABC]\b/,s);
+ ['A','B','C'].forEach(function(k){document.getElementById('b'+k).className=(k===s?'on':'');});
+ document.getElementById('desc').innerHTML=D[s];
+ document.querySelector('#conto .np').style.display=(s==='B'?'flex':'none');
+ var b=document.getElementById('ba');b.style.width='0';setTimeout(function(){b.style.width='61%';},60);}
+function tema(){var a=document.getElementById('app'),t=document.getElementById('bT');
+ a.classList.toggle('chiaro');t.textContent=a.classList.contains('chiaro')?'scuro':'chiaro';}
+st('A');
+</script>
+</body></html>
