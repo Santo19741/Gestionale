@@ -40,8 +40,11 @@ header{background:rgba(255,255,255,.60)!important;backdrop-filter:blur(16px);-we
 /* Home per giorno: le voci di uno stesso giorno in un foglio solo,
    divise da una linea sottile invece che staccate una dall'altra */
 .apG{margin:18px 4px 7px!important;color:var(--sub)!important}
-.apR{margin:0!important;border-radius:0!important;box-shadow:none!important;
-  border-top:1px solid var(--bordo)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.apR{margin:0!important;border-radius:0!important;box-shadow:none!important;position:relative;
+  border-top:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* la linea fra due voci rientra, cosi' parte dopo l'icona come nelle foto */
+.apR::after{content:"";position:absolute;left:54px;right:0;top:0;height:1px;background:var(--bordo)}
+.apG + .apR::after{display:none}
 .apG + .apR{border-top:0!important;border-radius:var(--rag) var(--rag) 0 0!important}
 .apR:has(+ .apG){border-radius:0 0 var(--rag) var(--rag)!important}
 .apR:last-child{border-radius:0 0 var(--rag) var(--rag)!important}
@@ -73,3 +76,18 @@ input,select,textarea{border-radius:14px!important;background:var(--card)!import
 /* la schermata di sblocco e quella d'accesso restano come sono:
    hanno un fondo pieno pensato apposta */
 .blocco{background:#0b1a18!important}
+
+/* Investimenti e pensione: le righe in due fogli, come nella Home.
+   Lo spaziatore fra i due gruppi e' un <div> che non e' una riga: lo usiamo
+   per capire dove finisce un foglio e dove ne comincia un altro. */
+#ivHome .ivR{margin:0!important;border:0!important;border-radius:0!important;
+  background:var(--card)!important;box-shadow:none!important;padding:15px 16px!important;position:relative}
+#ivHome .ivR + .ivR::after{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--bordo)}
+#ivHome .ivR:first-child,#ivHome div:not(.ivR) + .ivR{border-radius:var(--rag) var(--rag) 0 0!important}
+#ivHome .ivR:has(+ div:not(.ivR)),#ivHome .ivR:last-child{border-radius:0 0 var(--rag) var(--rag)!important}
+#ivHome .ivR:first-child,#ivHome div:not(.ivR) + .ivR,
+#ivHome .ivR:has(+ div:not(.ivR)),#ivHome .ivR:last-child{box-shadow:var(--omb)!important}
+.ivTot,.ivCard{background:var(--card)!important;border:0!important;border-radius:var(--rag)!important;
+  box-shadow:var(--omb)!important}
+.ivTop{background:rgba(255,255,255,.60)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+[data-tema=scuro] .ivTop{background:rgba(14,17,16,.60)!important}
