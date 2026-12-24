@@ -786,3 +786,59 @@ Per collegare l'intestazione di un giorno al giorno giusto, `grafica.js` ora scr
 nell'attributo `data-g`: così il controllo non deve interpretare la scritta («Sabato 12 dicembre»).
 
 Aggiunta la sezione **27** della Guida. Cache a `gestionale-v33`.
+
+## 19 dicembre 2026 — Investimenti e pensione: pagina nuova
+
+**Perché.** Richiesta di Andrea: *«voglio che visibili ci siano meno dati possibili, ma che per ogni
+cosa io debba premere e si aprono nuove finestre»*. La pagina vecchia metteva tutto insieme —
+tre riquadri, barre dei dodici mesi, riepilogo dell'anno, trenta versamenti di seguito — e andava
+letta tutta in una volta.
+
+**Com'è adesso** (file nuovo `investimenti.js`). In vista restano **cinque righe**:
+
+- Investimenti, Fondo pensione, Investimenti assicurativi, ognuno col totale;
+- *Come sono divisi*;
+- *Andamento*.
+
+Ogni riga apre una finestra che copre lo schermo, con la freccia per tornare.
+
+- **Una categoria**: totale di sempre, il suo andamento, i versamenti divisi per **anno** (2026,
+  2025…) e *Modifica il totale*. Aprendo un anno si vedono i suoi versamenti, uno per riga.
+- **Come sono divisi**: una ciambella con tutti i soldi messi da parte, **di tutti gli anni
+  insieme** (richiesta di Andrea: non divisi per anno). Il dito su una fetta accende quella fetta e
+  al centro — dove sta il totale — compaiono il nome e la percentuale. Prima i dati comparivano in
+  un riquadro di fianco: Andrea l'ha visto in anteprima e l'ha scartato.
+- **Andamento**: quanto sono cresciuti mese per mese, dal primo versamento a oggi, una linea per
+  categoria. Il dito mostra il mese e quanto c'era in ognuna.
+
+**Scelte tecniche.**
+
+- `app.js` non è stato toccato. I blocchi vecchi di `#accumulo` vengono **nascosti** dal CSS del
+  modulo, così `disegnaPaginaAccu()` continua a girare senza errori (gli elementi esistono ancora) e
+  `investimenti.js` ci mette sopra la vista nuova. Se un giorno il modulo non partisse, basta
+  togliere il file: la pagina vecchia è ancora tutta lì sotto.
+- Le voci si prendono sempre da `window.vociConto()` di conti.js: qui si disegna anche al tocco,
+  cioè fuori da `disegna()`, dove lo scambio di `voci` di conti.js è già rientrato.
+- Le chiavi (inv, pen, ass) arrivano da `ACCU_CHIAVI` di app.js: se un giorno ne aggiunge una,
+  compare qui da sola.
+- **Quale fetta sta sotto il dito**: si calcola l'angolo dal centro, non si chiede al browser «cosa
+  c'è sotto». Durante le prove il browser rispondeva sempre con la schermata d'accesso, che sta
+  davanti alla pagina; con l'angolo funziona comunque, e il dito non deve essere preciso.
+- Nei grafici SVG i colori del tema sono scritti nello **stile** (`style="fill:var(--muto)"`), non
+  negli attributi (`fill="var(--muto)"`): negli attributi di presentazione le variabili CSS non
+  vengono lette.
+- Il tasto **Indietro** del telefono chiude la finestra invece di uscire dall'app: aprendola si
+  aggiunge un passo alla cronologia, chiudendola lo si toglie. L'app non usava `history` da
+  nessun'altra parte.
+- L'anno sotto l'asse del grafico, al primo e all'ultimo punto, si appoggia al bordo: centrato
+  usciva a metà dal disegno e si leggeva «025».
+
+Aggiornata la sezione **3** della Guida. Cache a `gestionale-v34`.
+
+**Come è stata provata** (browser del computer, **non sul Pixel**). Il file è stato pubblicato prima
+da solo, non collegato, e provato sul sito vero con sette versamenti finti su due anni: le cinque
+righe e i totali (4.500, 1.500, 500 €), la finestra della categoria (2026: 2.300 €, 2025: 2.200 €),
+la finestra dell'anno con le righe giuste e il `data-id`, la ciambella (69% / 23% / 8%) col dito su
+due fette e nel buco centrale, l'andamento (22 mesi, tre linee) col dito all'inizio e alla fine, il
+tasto Indietro, e tutte le finestre **senza nessun dato**. I dati finti sono stati tolti subito
+dopo: niente è stato salvato.
