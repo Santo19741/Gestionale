@@ -42,7 +42,8 @@ var CSS='#numeri .nuC{margin:10px 12px;background:var(--card);border:1px solid v
  'justify-content:center;flex:none;font-size:15px}'+
  '#numeri .nuR .tx{flex:1;min-width:0}'+
  '#numeri .nuR .tx b{display:block;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
- '#numeri .nuR .tx small{display:block;color:var(--sub);font-size:11.5px}'+
+ '#numeri .nuR .tx small{display:block;color:var(--sub);font-size:11.5px;'+
+ '  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
  '#numeri .nuR .im{color:var(--rosso);font-weight:600;font-size:14px;flex:none}';
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 

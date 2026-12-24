@@ -912,3 +912,60 @@ nella Home. Cache alzata a `gestionale-v36`.
 Il funzionamento **offline non è stato provato**: il pannello del browser usato per le
 prove non permette di registrare il service worker (fallisce con qualsiasi file). Va
 controllato sul Pixel.
+
+## 24 dicembre 2026 — Movimenti a fisarmonica, via il tasto del menu in alto
+
+Andrea, guardando l'app dopo la grafica nuova: «in azioni vedo ancora quella
+cosa che ti dicevo, non c'è ancora il coso fisarmonica» e poi «e neanche in
+fondo pensione». Più tardi: «leva i 3 puntini in alto, tanto non servono, c'è
+nella barra in basso».
+
+**Fisarmonica per anno (`azioni.js`, `pensione.js`)**
+In Azioni e in Fondo pensione i movimenti erano un elenco unico che non
+finiva più: per arrivare a quelli vecchi si scorreva all'infinito. Adesso sono
+divisi per anno. Ogni anno è una riga con l'anno, quanti movimenti sono e il
+totale versato; si preme e si apre, si ripreme e si chiude, con la freccia che
+gira. All'apertura della pagina è aperto solo l'anno più recente.
+
+È la stessa idea già usata in Investimenti e pensione il 19 dicembre: Andrea
+vuole vedere poco e premere per aprire, non avere tutto davanti insieme.
+
+Scelte tecniche: la funzione `fisa()` sta in `azioni.js` ed è esposta come
+`window.__fisa`, così `pensione.js` (caricato dopo) usa la stessa e le due
+pagine non possono divergere. Se per qualche motivo non ci fosse, pensione
+torna da sola alla lista semplice. Quali anni sono aperti sta in memoria, non
+in `localStorage`: deve durare finché l'app è aperta, non per sempre.
+L'apertura è animata con `grid-template-rows` da `0fr` a `1fr`, che è il modo
+di far scorrere un'altezza che non si conosce in anticipo.
+
+**Via il tasto del menu in alto (`tema.css`)**
+Il tasto con le tre righe in alto a sinistra apriva lo stesso identico menu del
+tasto **Altro** della barra in basso. Due tasti per la stessa cosa. Tolto
+quello in alto; il titolo della pagina prende il posto rimasto libero.
+È nascosto con il CSS, non cancellato dalla pagina: `app.js` lo cerca per
+decidere quando chiudere il menu, e così quel pezzo continua a funzionare e per
+rimetterlo bastano due righe in meno in `tema.css`.
+
+**Testo lungo in Numeri (`numeri.js`)**
+Nelle cinque spese più grandi la riga sotto il nome (categoria e giorno) non
+era tagliata: con una categoria dal nome lungo poteva uscire dal riquadro. Ora
+si taglia con i puntini come il nome sopra. Andrea aveva segnalato qualcosa che
+usciva fuori in Numeri parlando della spesa del meccanico, ma la frase si è
+interrotta: questa è la correzione del punto che in effetti non era protetto.
+Se non era quello, va richiesto di nuovo.
+
+**Tolta la pagina di anteprima**
+`anteprima-grafica.html` è uscita dal sito: serviva a far vedere la grafica
+prima di applicarla, e ora la grafica è nell'app. Resta nella storia di GitHub e
+una copia sta in `_pronto/`, che non si pubblica.
+
+Cache `gestionale-v39`.
+
+**Come è stata provata**
+Nel browser del computer (finestra da telefono, 375×812), **non sul Pixel**, con
+movimenti finti inventati lì dentro e poi cancellati: Azioni con tre anni
+(2026 aperto, 2025 e 2024 chiusi), premuto 2025 e si è aperto; Fondo pensione
+con due anni; tema chiaro e tema scuro; controllato che il tasto del menu sia
+davvero sparito e che `tema.css` resti l'ultimo foglio di stile caricato.
+Il **funzionamento offline non è stato provato**: il browser di prova non
+permette di registrare il service worker.
