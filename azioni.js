@@ -137,7 +137,45 @@ function daAssegnare(){
   }).sort(function(a,b){return a.data<b.data?1:-1;});
 }
 
+/* ---------- fisarmonica per anno (24 dicembre) ----------
+   Gli elenchi dei movimenti di Azioni e del Fondo pensione erano una lista
+   lunga senza fine. Andrea li voleva divisi per anno, chiusi, e si aprono
+   premendo l'anno. Quali anni sono aperti sta qui in memoria (fsApe), non in
+   localStorage: deve durare finche' l'app e' aperta, non per sempre.
+   La usa anche pensione.js, tramite window.__fisa. */
+var fsApe={};
+function fisa(chiave,rr,fnRiga){
+  if(!rr.length)return '';
+  var anni=[],per={};
+  rr.forEach(function(r){
+    var y=String(r.data||'').slice(0,4)||'—';
+    if(!per[y]){per[y]=[];anni.push(y);}
+    per[y].push(r);
+  });
+  return anni.map(function(y,i){
+    var k=chiave+'|'+y;
+    /* la prima volta e' aperto solo l'anno piu' recente */
+    var ap=(k in fsApe)?fsApe[k]:(i===0);
+    var somma=per[y].reduce(function(s,r){return s+(+r.vers||0);},0);
+    var n=per[y].length;
+    return '<div class="fsY'+(ap?' ap':'')+'" data-k="'+esc(k)+'">'+
+      '<button type="button" class="fsH" onclick="fsTog(this)" aria-expanded="'+(ap?'true':'false')+'">'+
+      '<b>'+esc(y)+'</b><small>'+n+(n===1?' movimento':' movimenti')+'</small>'+
+      '<span class="fsN">'+eu(somma)+'</span><i class="fsF">\u203a</i></button>'+
+      '<div class="fsB"><div>'+per[y].map(fnRiga).join('')+'</div></div></div>';
+  }).join('');
+}
+window.fsTog=function(b){
+  var y=b.parentNode;
+  var ap=!y.classList.contains('ap');
+  y.classList.toggle('ap',ap);
+  b.setAttribute('aria-expanded',ap?'true':'false');
+  var k=y.getAttribute('data-k');if(k)fsApe[k]=ap;
+};
+window.__fisa=fisa;
+
 function disegnaAz(){
+
   if(!$('azioni'))return;
   var d=daAssegnare(),h='';
   if(d.length){
@@ -191,11 +229,11 @@ function disegnaAz(){
       (usd&&!(f.vqUsd>0)&&s.vq>0?'uso il valore dell\'ultimo movimento ('+fmtN(s.vq,2)+' \u20ac): scrivi sopra quello di oggi in $ \u00b7 ':'')+
       (!usd&&!(f.vq>0)&&s.vq>0?'uso il valore dell\'ultimo movimento ('+fmtN(s.vq,2)+' \u20ac): scrivi sopra quello di oggi \u00b7 ':'')+
       (usd?(cbI?'cambio 1 \u20ac = '+fmtN(cbI.r,4)+' $ ('+dataBreve(cbI.data)+(cbI.auto?', automatico':', a mano')+')':'cambio non disponibile')+' \u00b7 <a href="#" onclick="azCambio();return false">cambia</a>':'')+'</div>';
-    var righe=rr.map(function(r){
+    var righe=fisa('az'+f.id,rr,function(r){
       var mid=(r.nq!=null&&r.vq!=null)?fmtN(r.nq,3)+' q. a '+fmtN(r.vq,2)+' €':'<span style="color:var(--rosso)">da completare</span>';
       return '<div class="riga u" onclick="azApriRiga('+f.id+','+r.id+')"><span>'+dataBreve(r.data)+'</span><span>'+mid+
         (r.comm!=null&&r.comm>0?'<br><small class="azn">comm. '+eu(r.comm)+'</small>':'')+'</span><span class="imp">'+eu(r.vers)+'</span></div>';
-    }).join('');
+    });
     var sm='<div class="azt azsum"><div class="azsl">'+esc(nomeB(f))+'</div>'+t+'<div class="azk">'+(s.perc!=null?'<b style="color:'+colG(s.guad)+'">'+perc(s.perc)+'</b> sul versato':'Per vedere valore e guadagno inserisci il valore quota')+'</div></div>';
     $('azFondi').innerHTML=sm+'<div class="azt"><div class="azth"><small class="azn" style="font-size:13px">'+esc(f.nome)+'</small></div>'+k+vq+
       '<button class="btnpieno azmini" onclick="azApriRiga('+f.id+')">+ Aggiungi movimento</button>'+
@@ -381,6 +419,18 @@ function azEliminaRiga(){
 function azRicarica(){carica();disegnaHome();if(typeof pagina!=='undefined'&&pagina==='azioni')disegnaAz();}
 
 var CSS='.azn{color:var(--sub);font-size:13px;margin:6px 0;line-height:1.4}'+
+/* fisarmonica: i movimenti raggruppati per anno, si apre premendo l'anno */
+'.fsY{margin:6px 0}'+
+'.fsH{width:100%;display:flex;align-items:center;gap:10px;background:transparent;border:0;color:var(--testo);font:inherit;font-size:15px;padding:11px 10px;border-radius:12px;text-align:left;-webkit-tap-highlight-color:transparent}'+
+'.fsH:active{background:var(--sup2)}'+
+'.fsH b{font-weight:600}'+
+'.fsH small{color:var(--sub);font-size:12.5px;flex:1}'+
+'.fsH .fsN{font-weight:600;font-size:14px}'+
+'.fsF{font-style:normal;font-size:18px;color:var(--muto);display:inline-block;transition:transform .18s ease}'+
+'.fsY.ap .fsF{transform:rotate(90deg)}'+
+'.fsB{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}'+
+'.fsB>div{overflow:hidden;min-height:0}'+
+'.fsY.ap .fsB{grid-template-rows:1fr}'+
 '.azt{background:var(--card);backdrop-filter:blur(6px);border:1px solid var(--bordo);border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:var(--ombra)}'+
 '.azth{font-size:17px;margin-bottom:6px;line-height:1.3}'+
 '.azk{color:var(--sub);font-size:13px;margin:6px 0 8px;line-height:1.6;text-align:center}'+

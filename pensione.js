@@ -90,12 +90,15 @@ function disegnaPe(){
   var vq='<div class="azp"><span>Valore quota oggi (€)</span><input type="text" inputmode="decimal" id="peq" value="'+(P.vq>0?inpVal(P.vq):'')+'" placeholder="es. 24,35">'+
     '<button onclick="peVq()">Salva</button></div>';
   var rr=P.righe.slice().sort(function(a,b){return a.data<b.data?1:(a.data>b.data?-1:0);});
-  var righe=rr.map(function(r){
+  /* stessa fisarmonica per anno di Azioni: la funzione sta in azioni.js,
+     che viene caricato prima. Se mancasse, si torna alla lista semplice. */
+  var fnR=function(r){
     var mid=(r.nq!=null&&r.vq!=null)?fmtN(r.nq,3)+' q. a '+fmtN(r.vq,2)+' €':(r.tipo==='tfr'?'<span style="color:var(--sub)">non completo</span>':'<span style="color:var(--rosso)">da completare</span>');
     var tag=r.tipo==='tfr'?'TFR':(r.tipo==='extra'?'Extra':(r.tipo==='fisso'?'spesa fissa':''));
     return '<div class="riga '+(r.tipo==='tfr'?'e':'u')+'" onclick="peApriRiga('+r.id+')"><span>'+dataBreve(r.data)+'</span><span>'+mid+
       (tag?'<br><small class="azn">'+tag+(r.comm>0?' · comm. '+eu(r.comm):'')+'</small>':(r.comm>0?'<br><small class="azn">comm. '+eu(r.comm)+'</small>':''))+'</span><span class="imp">'+(r.tipo==='tfr'?'+':'')+eu(r.vers)+'</span></div>';
-  }).join('');
+  };
+  var righe=window.__fisa?window.__fisa('pe',rr,fnR):rr.map(fnR).join('');
   $('peBox').innerHTML=sm+'<div class="azt">'+k+vq+
     '<button class="btnpieno azmini" onclick="peApriRiga()">+ Aggiungi movimento</button>'+
     (righe||'<div class="azn" style="text-align:center">Nessun movimento ancora.</div>')+'</div>';

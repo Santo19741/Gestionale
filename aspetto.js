@@ -73,4 +73,4 @@ pulisci();
 (function(){var s=document.createElement('script');s.async=false;s.src='pulizia.js?v=3';document.body.appendChild(s);})();
 (function(){var s=document.createElement('script');s.async=false;s.src='animazioni.js?v=3';document.body.appendChild(s);})();
 (function(){var s=document.createElement('script');s.async=false;s.src='sync.js?v=4';document.body.appendChild(s);})();
-(function(){var s=document.createElement('script');s.async=false;s.src='amici.js?v=10';document.body.appendChild(s);})();
+(function(){var s=document.createElement('script');s.async=false;s.src='amici.js?v=11';document.body.appendChild(s);})();
