@@ -842,3 +842,60 @@ la finestra dell'anno con le righe giuste e il `data-id`, la ciambella (69% / 23
 due fette e nel buco centrale, l'andamento (22 mesi, tre linee) col dito all'inizio e alla fine, il
 tasto Indietro, e tutte le finestre **senza nessun dato**. I dati finti sono stati tolti subito
 dopo: niente è stato salvato.
+
+---
+
+## 24 dicembre 2026 — Grafica nuova: sfondo sfumato e fogli che galleggiano
+
+**+ `tema.css`, `+ tema.js`** · ~ `amici.js`, `aspetto.js`, `riepilogo.js`, `index.html`, `sw.js`
+
+### Perché
+Andrea voleva rifare la grafica: «voglio tutto meno ammucchiato… voglio che sia per
+bene». Le prime tre proposte (pulita / carta / elenco) non gli sono piaciute. Allora
+ci ha mandato nove foto di un'altra app di conti che gli piace, dicendo: «non ti dico
+che voglio la grafica in quel modo, però quella è carina. Poi sembra che ci manchi
+qualcosa ancora».
+
+Guardando le foto, quel «qualcosa» sono due cose precise:
+
+1. **lo sfondo non è bianco**: è una sfumatura che copre tutta la pagina;
+2. **le schede galleggiano** su quella sfumatura: bianche, molto arrotondate, con
+   un'ombra appena accennata, e le voci di uno stesso gruppo stanno **dentro un
+   foglio solo**, divise da una linea sottile, invece di essere riquadri staccati.
+
+Dal lavoro del 6 dicembre (aspetto.css) l'app aveva `--ombra:none` e lo sfondo pieno:
+tutto era corretto ma piatto, ed è per questo che sembrava «ammucchiato».
+Andrea ha visto l'anteprima nuova e ha detto di applicarla a tutta l'app.
+
+### Cosa è cambiato
+- **Sfondo**: una sfumatura fissa su tutta la pagina (chiaro: azzurro → verde acqua;
+  scuro: blu notte → verde scuro). Sta sull'`html`, non si muove con lo scorrimento.
+- **Fogli**: card, conto, scheda della Home, righe, categorie, spese fisse, finestre e
+  menu hanno sfondo chiaro semitrasparente con sfocatura, angoli a 20–22 px, nessun
+  bordo e un'ombra morbida.
+- **Home per giorno**: le voci dello stesso giorno formano **un foglio solo**, divise da
+  una linea. Gli angoli arrotondati li prendono solo la prima e l'ultima riga del
+  gruppo (`.apG + .apR` e `.apR:has(+ .apG)`).
+- **Barra in basso**: resta dov'era, ma senza bordo, con vetro e ombra morbida; il
+  tasto **+** ora usa il verde dell'app invece della vecchia sfumatura.
+- **Testata**: vetro semitrasparente.
+- Il verde è lo stesso di prima (`#13804a` chiaro, `#3ccf7e` scuro): Andrea l'ha
+  chiesto esplicitamente. La scelta chiaro/scuro resta in Impostazioni, com'era.
+
+### Scelte tecniche
+- Tutto in un **file nuovo** (`tema.css`), caricato per ultimo da `tema.js`, che
+  `amici.js` chiama in fondo alla sua lista (dopo `investimenti.js`, con
+  `s.async=false`). Così le sue regole arrivano dopo `aspetto.css`, `aspetto2.css` e
+  gli stili scritti dai moduli, e vincono senza dover inventare selettori contorti.
+- **Nessun file di logica è stato toccato**: niente JavaScript dell'app, nessuna
+  funzione rinominata. Per tornare indietro basta togliere `tema.js` dalla lista di
+  `amici.js`.
+- Schermata di sblocco e schermata d'accesso restano col loro fondo pieno: sono
+  pensate apposta così.
+- Cache del funzionamento offline alzata a `gestionale-v35`, con i due file nuovi
+  nell'elenco.
+
+### Come è stata provata
+Nel **browser del computer**, non sul Pixel: sfondo, fogli, righe raggruppate e barra
+in basso, sia in chiaro sia in scuro. Dopo la pubblicazione, sul telefono va svuotata
+**solo la cache** del sito (mai i dati).

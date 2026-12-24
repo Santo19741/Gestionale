@@ -166,6 +166,6 @@ window.vai=function(p){oVai.apply(this,arguments);if(p==='impostazioni')disegnaT
 carica().then(function(){battito(true);});
 window.__amici={stato:function(){return {io:st.io,elenco:st.elenco};}};
 /* conti condivisi, Numeri e barra in basso: si caricano dopo gli amici */
-(function(){['condivisi.js?v=4','numeri.js?v=3','barra.js?v=4','controllo.js?v=1','investimenti.js?v=1'].forEach(function(f){var s=document.createElement('script');s.async=false;/* async=false: cosi' partono in ordine, prima condivisi.js (che crea le chiavi), poi numeri.js, barra.js e controllo.js */
+(function(){['condivisi.js?v=4','numeri.js?v=3','barra.js?v=4','controllo.js?v=1','investimenti.js?v=1','tema.js?v=1'].forEach(function(f){var s=document.createElement('script');s.async=false;/* async=false: cosi' partono in ordine, prima condivisi.js (che crea le chiavi), poi numeri.js, barra.js e controllo.js */
   s.src=f;document.body.appendChild(s);});})();
 })();

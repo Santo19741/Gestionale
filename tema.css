@@ -1,0 +1,75 @@
+/* tema.css — 24 dicembre 2026.
+   Sfondo a sfumatura su tutta la pagina e fogli chiari che ci galleggiano sopra.
+   E' l'ultimo foglio di stile caricato (lo appende tema.js, chiamato da amici.js
+   dopo investimenti.js): puo' quindi correggere aspetto.css e aspetto2.css.
+   Per tornare indietro basta non caricarlo: nessun altro file dipende da lui. */
+
+:root{
+  --sfA:#cfe4f7;--sfB:#d3ecdf;--sfC:#bfe3d2;
+  --card:rgba(255,255,255,.88);
+  --vetro:rgba(255,255,255,.55);
+  --omb:0 1px 2px rgba(10,40,25,.05),0 14px 34px -22px rgba(10,50,30,.55);
+  --rag:20px;
+}
+[data-tema=scuro]{
+  --sfA:#0a2740;--sfB:#0c3a33;--sfC:#104034;
+  --card:rgba(24,33,30,.82);
+  --vetro:rgba(255,255,255,.07);
+  --omb:0 1px 2px rgba(0,0,0,.30),0 14px 34px -22px rgba(0,0,0,.90);
+}
+
+/* la sfumatura sta sull'html e non si muove con lo scorrimento */
+html{background:linear-gradient(170deg,var(--sfA) 0%,var(--sfB) 55%,var(--sfC) 100%) no-repeat fixed;
+  background-attachment:fixed;min-height:100%}
+body{background:transparent!important}
+
+/* testata: vetro, nessuna riga netta */
+header{background:rgba(255,255,255,.60)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--bordo)!important}
+[data-tema=scuro] header{background:rgba(14,17,16,.55)!important}
+
+/* i fogli: chiari, molto arrotondati, ombra appena accennata, niente bordo */
+.card,.conto,.hero,.riga,.catriga,.fissa,.gd,.cerca,.accu .ac,.rfk>div,.azti,.modal{
+  background:var(--card)!important;
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border:0!important;box-shadow:var(--omb)!important;border-radius:var(--rag)!important}
+.menu{background:var(--card)!important;border:0!important;border-radius:16px!important;
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.hero,.conto{border-radius:22px!important}
+
+/* Home per giorno: le voci di uno stesso giorno in un foglio solo,
+   divise da una linea sottile invece che staccate una dall'altra */
+.apG{margin:18px 4px 7px!important;color:var(--sub)!important}
+.apR{margin:0!important;border-radius:0!important;box-shadow:none!important;
+  border-top:1px solid var(--bordo)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.apG + .apR{border-top:0!important;border-radius:var(--rag) var(--rag) 0 0!important}
+.apR:has(+ .apG){border-radius:0 0 var(--rag) var(--rag)!important}
+.apR:last-child{border-radius:0 0 var(--rag) var(--rag)!important}
+/* il foglio del giorno ha una sola ombra: la mettono la prima e l'ultima riga */
+.apG + .apR,.apR:has(+ .apG),.apR:last-child{box-shadow:var(--omb)!important}
+
+/* dentro i fogli: i riquadrini piccoli usano il vetro, non un altro foglio */
+.hr-chips div,.hr-bar,.seg3,.chip,.tipo button,#cnSel button,.accu .ac button,
+.catriga .ren,.fissa .ren,.no,.allBtn,.bkbtn.imp{background:var(--vetro)!important;border:0!important}
+.hr-chips div{border-radius:14px!important}
+
+/* bottoni: un filo piu' morbidi */
+.ok,.btnpieno,.bkbtn,.allBtn,.no,.chip,.tipo button,#cnSel button{border-radius:14px!important}
+input,select,textarea{border-radius:14px!important;background:var(--card)!important;border:1px solid var(--bordo)!important}
+
+/* barra in basso: galleggia, vetro, ombra morbida */
+#bbar{border:0!important;box-shadow:0 10px 30px -12px rgba(0,30,18,.55)!important;
+  border-radius:26px!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}
+[data-tema=scuro] #bbar{box-shadow:0 10px 30px -12px rgba(0,0,0,.9)!important}
+
+/* il tasto + prende il verde dell'app, non la sfumatura vecchia */
+#bbar .piu{background:var(--accento)!important;color:var(--suAcc)!important;
+  box-shadow:0 8px 20px -6px rgba(19,128,74,.60)!important}
+[data-tema=scuro] #bbar .piu{box-shadow:0 8px 20px -6px rgba(0,0,0,.8)!important}
+
+/* finestre che si aprono sopra (investimenti, foglio azioni): stesso foglio */
+.ivFin,.ivBox,.azfoglio,.sheet{background:var(--card)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+
+/* la schermata di sblocco e quella d'accesso restano come sono:
+   hanno un fondo pieno pensato apposta */
+.blocco{background:#0b1a18!important}
