@@ -967,3 +967,64 @@ con due anni; tema chiaro e tema scuro; controllato che il tasto del menu sia
 davvero sparito e che `tema.css` resti l'ultimo foglio di stile caricato.
 Il **funzionamento offline non è stato provato**: il browser di prova non
 permette di registrare il service worker.
+
+## 26 dicembre 2026 — Il grafico dell'andamento in Azioni
+
+Andrea: «mi fai un grafico andamento per le azioni», e subito dopo «mostrami
+prima dei modelli». Cosi' si e' fatto: prima tre modelli da guardare, poi uno
+solo, quello scelto, dentro l'applicazione.
+
+**I tre modelli.** Erano in una pagina a parte, `anteprima-grafico.html`, con
+dentro dei numeri finti per far vedere la forma del disegno:
+
+1. **Versato e valore** — una linea verde per quanto vale, una tratteggiata
+   grigia per quanto ci hai messo, e lo spazio verde fra le due e' il guadagno.
+2. **Versamenti e valore** — le colonnine di ogni versamento piu' la linea del
+   valore.
+3. **Solo il guadagno** — una linea sola che sale sopra lo zero quando guadagni
+   e scende sotto quando perdi.
+
+Andrea ha scelto il **numero 1**. La pagina dei modelli e' stata tolta dal sito
+appena fatta la scelta, come la volta scorsa: resta la copia in `_pronto/`, che
+non si pubblica mai.
+
+**Com'e' fatto il grafico vero.** Sta in `azioni.js`, due funzioni nuove:
+
+- `serie(fondi)` mette in fila i mesi dal primo movimento a oggi e per ogni
+  mese calcola due numeri: quanto e' stato **versato** fino a li' (la somma dei
+  versamenti) e quanto **valeva** (le quote possedute per l'ultimo valore quota
+  conosciuto fino a quel mese). L'ultimo punto usa il valore quota di oggi, che
+  e' piu' aggiornato di quello dell'ultimo movimento, ed e' gia' convertito se
+  il fondo e' in dollari.
+- `grafico(fondi, chiave)` disegna. E' un disegno SVG fatto a mano, nessuna
+  libreria scaricata da fuori: l'app resta leggera e funziona anche senza rete.
+
+**Dove si vede.** In fondo alla pagina **Totale** c'e' l'andamento di tutti gli
+investimenti insieme; dentro ogni singolo investimento c'e' il suo. E' chiuso:
+si preme **Andamento** e si apre, come la fisarmonica degli anni. Se Andrea lo
+vuole gia' aperto quando entra, e' una riga da cambiare.
+
+**I numeri si leggono sotto, non sopra il dito.** Passando il dito sul disegno
+compare una riga tratteggiata verticale, due pallini sulle due linee, e sotto
+al grafico si leggono mese, valore, versato e guadagno (verde) o perdita
+(rosso). Il fumetto attaccato al dito era gia' stato bocciato il 19 dicembre in
+Investimenti: copre proprio il punto che stai guardando.
+
+**Se c'e' poco da disegnare.** Con un solo mese di movimenti il grafico non ha
+senso e lo dice: «Serve piu' di un mese di movimenti per vedere un andamento».
+
+Versioni: `azioni.js?v=12`, cache `gestionale-v40`.
+
+### Come e' stata provata
+
+Nel browser del computer, finestra stretta come un telefono (375 x 812), sul
+sito pubblicato, con un investimento finto di otto movimenti dal marzo 2024 al
+dicembre 2026. Il disegno viene su giusto, gli anni 2024-2025-2026 stanno sotto
+l'asse, e passando il dito i numeri sotto cambiano: a settembre 2025 segnava
+«Valore 2202,20 € · Versato 2250,00 € · Perdita −47,80 €», alla fine «Valore
+5080,57 € · Versato 4700,00 € · Guadagno +380,57 €». I numeri finti sono stati
+cancellati subito dopo.
+
+**Non e' stata provata sul Pixel** e non e' stato provato il funzionamento
+senza rete: il browser del computer, dentro Claude, non riesce a installare il
+pezzo che fa funzionare l'app offline.
