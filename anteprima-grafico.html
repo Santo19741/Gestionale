@@ -132,8 +132,8 @@ function modello2(){
 function modello3(){
   var gu=mesi.map(function(_,i){return val[i]-vers[i];});
   var mg=Math.max(Math.abs(Math.min.apply(null,gu)),Math.max.apply(null,gu))*1.25||1;
-  var zy=18+56;
-  function py3(v){return (zy-v/mg*56).toFixed(1);}
+  var zy=14+70;
+  function py3(v){return (zy-v/mg*70).toFixed(1);}
   var p=mesi.map(function(_,i){return px(i)+','+py3(gu[i]);}).join(' ');
   var areaS=px(0)+','+zy+' '+p+' '+px(mesi.length-1)+','+zy;
   return '<svg viewBox="0 0 '+W+' '+(zy+56)+'" id="s3">'+
@@ -141,11 +141,10 @@ function modello3(){
     '<clipPath id="giu"><rect x="0" y="'+zy+'" width="'+W+'" height="200"/></clipPath></defs>'+
     '<polygon points="'+areaS+'" fill="var(--verde)" opacity=".18" clip-path="url(#su)"/>'+
     '<polygon points="'+areaS+'" fill="var(--rosso)" opacity=".18" clip-path="url(#giu)"/>'+
-    '<line x1="'+x0+'" y1="'+zy+'" x2="'+(W-10)+'" y2="'+zy+'" stroke="var(--bordo)"/>'+
-    '<text x="'+(W-10)+'" y="'+(zy-5)+'" font-size="9.5" fill="var(--muto)" text-anchor="end">in pari</text>'+
+    '<line x1="'+x0+'" y1="'+zy+'" x2="'+(W-10)+'" y2="'+zy+'" stroke="var(--muto)" stroke-dasharray="4 4" opacity=".55"/>'+
     '<polyline points="'+p+'" fill="none" stroke="var(--verde)" stroke-width="2.4" stroke-linejoin="round" clip-path="url(#su)"/>'+
     '<polyline points="'+p+'" fill="none" stroke="var(--rosso)" stroke-width="2.4" stroke-linejoin="round" clip-path="url(#giu)"/>'+
-    anniX(x0,passo,zy+40,W)+
+    anniX(x0,passo,zy+48,W)+
     '<line class="gd" x1="0" y1="4" x2="0" y2="'+(zy+50)+'" stroke="var(--muto)" stroke-dasharray="3 3" opacity="0"/>'+
     '<circle class="gp gp-c" r="3.8" fill="var(--verde)" opacity="0"/></svg>';
 }
@@ -184,7 +183,7 @@ function lega(id,n,quali){
       var gu=val[i]-vers[i];
       var mg=Math.max(Math.abs(Math.min.apply(null,mesi.map(function(_,j){return val[j]-vers[j];}))),
                       Math.max.apply(null,mesi.map(function(_,j){return val[j]-vers[j];})))*1.25||1;
-      pc.setAttribute('cx',x);pc.setAttribute('cy',(74-gu/mg*56).toFixed(1));
+      pc.setAttribute('cx',x);pc.setAttribute('cy',(84-gu/mg*70).toFixed(1));
       pc.setAttribute('fill',gu>=0?'var(--verde)':'var(--rosso)');pc.setAttribute('opacity','1');
     }
     var g=val[i]-vers[i];
