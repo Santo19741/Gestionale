@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="it"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#cfe4f7">
+<title>Tre modelli di grafico — Azioni</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sfA:#cfe4f7;--sfB:#d3ecdf;--sfC:#bfe3d2;
+  --card:rgba(255,255,255,.88);--vetro:rgba(255,255,255,.55);
+  --testo:#15201c;--sub:#5d6f68;--muto:#8ea09a;--bordo:rgba(10,40,25,.10);
+  --verde:#13804a;--rosso:#d23a2b;--grigio:#9aa8a3;
+  --omb:0 1px 2px rgba(10,40,25,.05),0 14px 34px -22px rgba(10,50,30,.55);
+}
+[data-t=scuro]{
+  --sfA:#0a2740;--sfB:#0c3a33;--sfC:#104034;
+  --card:rgba(24,33,30,.82);--vetro:rgba(255,255,255,.07);
+  --testo:#e8efec;--sub:#9fb3ac;--muto:#7d928b;--bordo:rgba(255,255,255,.10);
+  --verde:#3ccf7e;--rosso:#ff5a4a;--grigio:#6f8079;
+  --omb:0 1px 2px rgba(0,0,0,.30),0 14px 34px -22px rgba(0,0,0,.90);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:linear-gradient(170deg,var(--sfA) 0%,var(--sfB) 55%,var(--sfC) 100%) no-repeat fixed;min-height:100%}
+body{margin:0;font-family:Manrope,system-ui,sans-serif;color:var(--testo);padding:0 0 40px;max-width:430px;margin:0 auto}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.60);backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--bordo);padding:14px 16px;display:flex;align-items:center;gap:10px}
+[data-t=scuro] header{background:rgba(14,17,16,.55)}
+header h1{margin:0;font-size:17px;font-weight:600;flex:1}
+header button{background:var(--vetro);border:0;color:var(--testo);font:inherit;font-size:13px;padding:7px 11px;border-radius:12px}
+.intro{padding:14px 16px 2px;color:var(--sub);font-size:13.5px;line-height:1.55}
+.card{background:var(--card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-radius:20px;box-shadow:var(--omb);margin:14px 12px;padding:14px}
+.card h2{margin:0 0 2px;font-size:16px;font-weight:600}
+.card .d{color:var(--sub);font-size:12.5px;line-height:1.5;margin:0 0 12px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:0 0 8px}
+.leg span{display:flex;align-items:center;gap:6px}
+.leg i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.leg i.pun{height:9px;width:9px;border-radius:3px}
+svg{display:block;width:100%;touch-action:none}
+.val{min-height:46px;margin-top:6px;font-size:13px;color:var(--sub)}
+.val b.m{display:block;color:var(--testo);font-size:13px;margin-bottom:4px}
+.vr{display:flex;align-items:center;gap:8px;line-height:1.7}
+.vr i{width:10px;height:10px;border-radius:3px;flex:none}
+.vr .n{flex:1}
+.vr b{color:var(--testo)}
+.scelta{text-align:center;color:var(--sub);font-size:13px;padding:6px 16px 0;line-height:1.6}
+.nota{font-size:11.5px;color:var(--muto);padding:0 16px;text-align:center;margin-top:18px;line-height:1.6}
+</style></head>
+<body>
+<header><h1>Tre modelli di grafico</h1><button onclick="tema()">Chiaro / scuro</button></header>
+<div class="intro">Dati finti, ma fatti come i tuoi: un investimento con versamenti dal 2024 a oggi,
+con una discesa nel 2025 e la risalita dopo. <b>Passa il dito sul grafico</b> per leggere i numeri.</div>
+<div id="dove"></div>
+<div class="scelta">Dimmi quale ti piace: <b>1</b>, <b>2</b> o <b>3</b>.</div>
+<div class="nota">Pagina di prova. Sparirà quando avremo scelto.</div>
+
+<script>
+/* ---------- dati finti ---------- */
+var MN=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+var mesi=[],vers=[],val=[],mens=[];
+(function(){
+  var y=2024,m=7,cv=0,q=0,vq=100;
+  for(var i=0;i<30;i++){
+    var versato=0;
+    if(i%3===0)versato=(i%6===0)?500:300;
+    if(i===14)versato=1000;
+    /* andamento del valore quota: sale, scende nel 2025, risale */
+    var onda=Math.sin(i/4.4)*5.5, trend=i*1.55, buca=(i>9&&i<16)?-(16-i)*2.4:0;
+    vq=100+trend+onda+buca;
+    if(versato>0){q+=versato/vq;cv+=versato;}
+    mesi.push(y+'-'+(m<10?'0':'')+m);
+    mens.push(versato);
+    vers.push(Math.round(cv));
+    val.push(Math.round(q*vq));
+    m++;if(m>12){m=1;y++;}
+  }
+})();
+function eu(n){return n.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' \u20ac';}
+function etich(k){return MN[parseInt(k.slice(5),10)-1]+' '+k.slice(2,4);}
+function anniX(x0,passo,y0,W){
+  var s='';
+  mesi.forEach(function(k,i){
+    if(k.slice(5)!=='01'&&i!==0)return;
+    var x=x0+i*passo,a='middle';
+    if(x<22){x=x0;a='start';}else if(x>W-26){x=W-10;a='end';}
+    s+='<text x="'+x.toFixed(1)+'" y="'+(y0+15)+'" font-size="10" fill="var(--muto)" text-anchor="'+a+'">'+k.slice(0,4)+'</text>';
+  });
+  return s;
+}
+
+/* ---------- i tre modelli ---------- */
+var W=330,H=170,y0=132,x0=10,passo=(W-x0-12)/(mesi.length-1);
+var max=Math.max.apply(null,vers.concat(val))*1.06;
+function px(i){return (x0+i*passo).toFixed(1);}
+function py(v){return (y0-v/max*112).toFixed(1);}
+
+function modello1(){
+  var pV=mesi.map(function(_,i){return px(i)+','+py(vers[i]);}).join(' ');
+  var pL=mesi.map(function(_,i){return px(i)+','+py(val[i]);}).join(' ');
+  var area=pL+' '+mesi.map(function(_,i){var j=mesi.length-1-i;return px(j)+','+py(vers[j]);}).join(' ');
+  return '<svg viewBox="0 0 '+W+' '+H+'" id="s1">'+
+    '<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">'+
+    '<stop offset="0%" stop-color="var(--verde)" stop-opacity=".30"/>'+
+    '<stop offset="100%" stop-color="var(--verde)" stop-opacity=".04"/></linearGradient></defs>'+
+    '<line x1="'+x0+'" y1="'+y0+'" x2="'+(W-10)+'" y2="'+y0+'" stroke="var(--bordo)"/>'+
+    '<polygon points="'+area+'" fill="url(#g1)"/>'+
+    '<polyline points="'+pV+'" fill="none" stroke="var(--grigio)" stroke-width="2" stroke-dasharray="4 4" stroke-linejoin="round"/>'+
+    '<polyline points="'+pL+'" fill="none" stroke="var(--verde)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>'+
+    anniX(x0,passo,y0,W)+
+    '<line class="gd" x1="0" y1="8" x2="0" y2="'+y0+'" stroke="var(--muto)" stroke-dasharray="3 3" opacity="0"/>'+
+    '<circle class="gp gp-a" r="3.6" fill="var(--grigio)" opacity="0"/>'+
+    '<circle class="gp gp-b" r="3.8" fill="var(--verde)" opacity="0"/></svg>';
+}
+function modello2(){
+  var maxB=Math.max.apply(null,mens)*1.1,larg=Math.min(9,passo*0.62);
+  var s='<svg viewBox="0 0 '+W+' '+H+'" id="s2">'+
+    '<line x1="'+x0+'" y1="'+y0+'" x2="'+(W-10)+'" y2="'+y0+'" stroke="var(--bordo)"/>';
+  mens.forEach(function(v,i){
+    if(!v)return;
+    var h=v/maxB*46;
+    s+='<rect x="'+(x0+i*passo-larg/2).toFixed(1)+'" y="'+(y0-h).toFixed(1)+'" width="'+larg.toFixed(1)+
+      '" height="'+h.toFixed(1)+'" rx="2.5" fill="var(--verde)" opacity=".28"/>';
+  });
+  var pL=mesi.map(function(_,i){return px(i)+','+py(val[i]);}).join(' ');
+  s+='<polyline points="'+pL+'" fill="none" stroke="var(--verde)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>'+
+    anniX(x0,passo,y0,W)+
+    '<line class="gd" x1="0" y1="8" x2="0" y2="'+y0+'" stroke="var(--muto)" stroke-dasharray="3 3" opacity="0"/>'+
+    '<circle class="gp gp-b" r="3.8" fill="var(--verde)" opacity="0"/></svg>';
+  return s;
+}
+function modello3(){
+  var gu=mesi.map(function(_,i){return val[i]-vers[i];});
+  var mg=Math.max(Math.abs(Math.min.apply(null,gu)),Math.max.apply(null,gu))*1.25||1;
+  var zy=18+56;
+  function py3(v){return (zy-v/mg*56).toFixed(1);}
+  var p=mesi.map(function(_,i){return px(i)+','+py3(gu[i]);}).join(' ');
+  var areaS=px(0)+','+zy+' '+p+' '+px(mesi.length-1)+','+zy;
+  return '<svg viewBox="0 0 '+W+' '+(zy+56)+'" id="s3">'+
+    '<defs><clipPath id="su"><rect x="0" y="0" width="'+W+'" height="'+zy+'"/></clipPath>'+
+    '<clipPath id="giu"><rect x="0" y="'+zy+'" width="'+W+'" height="200"/></clipPath></defs>'+
+    '<polygon points="'+areaS+'" fill="var(--verde)" opacity=".18" clip-path="url(#su)"/>'+
+    '<polygon points="'+areaS+'" fill="var(--rosso)" opacity=".18" clip-path="url(#giu)"/>'+
+    '<line x1="'+x0+'" y1="'+zy+'" x2="'+(W-10)+'" y2="'+zy+'" stroke="var(--bordo)"/>'+
+    '<text x="'+(W-10)+'" y="'+(zy-5)+'" font-size="9.5" fill="var(--muto)" text-anchor="end">in pari</text>'+
+    '<polyline points="'+p+'" fill="none" stroke="var(--verde)" stroke-width="2.4" stroke-linejoin="round" clip-path="url(#su)"/>'+
+    '<polyline points="'+p+'" fill="none" stroke="var(--rosso)" stroke-width="2.4" stroke-linejoin="round" clip-path="url(#giu)"/>'+
+    anniX(x0,passo,zy+40,W)+
+    '<line class="gd" x1="0" y1="4" x2="0" y2="'+(zy+50)+'" stroke="var(--muto)" stroke-dasharray="3 3" opacity="0"/>'+
+    '<circle class="gp gp-c" r="3.8" fill="var(--verde)" opacity="0"/></svg>';
+}
+
+/* ---------- la pagina ---------- */
+var schede=[
+  {t:'1 · Versato e valore',d:'La linea verde è quanto vale oggi; la tratteggiata è quanto hai messo tu. Lo spazio verde fra le due è il guadagno.',
+   leg:'<span><i style="background:var(--verde)"></i>Valore</span><span><i style="background:var(--grigio)"></i>Versato</span>',f:modello1},
+  {t:'2 · Versamenti e valore',d:'Le barrette sono i versamenti, uno per uno: si vede quando hai messo soldi. La linea è quanto vale in tutto.',
+   leg:'<span><i style="background:var(--verde)"></i>Valore</span><span><i class="pun" style="background:var(--verde);opacity:.35"></i>Versamento</span>',f:modello2},
+  {t:'3 · Solo il guadagno',d:'Una linea sola: quanto sei sopra o sotto a quello che hai messo. Sopra la riga sei in guadagno, sotto in perdita.',
+   leg:'<span><i style="background:var(--verde)"></i>In guadagno</span><span><i style="background:var(--rosso)"></i>In perdita</span>',f:modello3}
+];
+var h='';
+schede.forEach(function(s,n){
+  h+='<div class="card"><h2>'+s.t+'</h2><p class="d">'+s.d+'</p><div class="leg">'+s.leg+'</div>'+
+     s.f()+'<div class="val" id="v'+n+'">Passa il dito sul grafico.</div></div>';
+});
+document.getElementById('dove').innerHTML=h;
+
+/* lettura col dito: i numeri vanno SOTTO il grafico, non sopra al dito */
+function lega(id,n,quali){
+  var sv=document.getElementById(id);if(!sv)return;
+  var V=document.getElementById('v'+n);
+  var gd=sv.querySelector('.gd'),pa=sv.querySelector('.gp-a'),pb=sv.querySelector('.gp-b'),pc=sv.querySelector('.gp-c');
+  function leggi(e){
+    e.preventDefault();
+    var r=sv.getBoundingClientRect();
+    var i=Math.round(((e.clientX-r.left)/r.width*W-x0)/passo);
+    i=Math.max(0,Math.min(mesi.length-1,i));
+    var x=px(i);
+    gd.setAttribute('x1',x);gd.setAttribute('x2',x);gd.setAttribute('opacity','1');
+    if(pa){pa.setAttribute('cx',x);pa.setAttribute('cy',py(vers[i]));pa.setAttribute('opacity','1');}
+    if(pb){pb.setAttribute('cx',x);pb.setAttribute('cy',py(val[i]));pb.setAttribute('opacity','1');}
+    if(pc){
+      var gu=val[i]-vers[i];
+      var mg=Math.max(Math.abs(Math.min.apply(null,mesi.map(function(_,j){return val[j]-vers[j];}))),
+                      Math.max.apply(null,mesi.map(function(_,j){return val[j]-vers[j];})))*1.25||1;
+      pc.setAttribute('cx',x);pc.setAttribute('cy',(74-gu/mg*56).toFixed(1));
+      pc.setAttribute('fill',gu>=0?'var(--verde)':'var(--rosso)');pc.setAttribute('opacity','1');
+    }
+    var g=val[i]-vers[i];
+    var righe='<b class="m">'+etich(mesi[i])+'</b>';
+    if(quali.indexOf('vers')>=0)righe+='<div class="vr"><i style="background:var(--grigio)"></i><span class="n">Versato</span><b>'+eu(vers[i])+'</b></div>';
+    if(quali.indexOf('val')>=0)righe+='<div class="vr"><i style="background:var(--verde)"></i><span class="n">Valore</span><b>'+eu(val[i])+'</b></div>';
+    if(quali.indexOf('mens')>=0&&mens[i])righe+='<div class="vr"><i style="background:var(--verde);opacity:.35"></i><span class="n">Versato quel mese</span><b>'+eu(mens[i])+'</b></div>';
+    righe+='<div class="vr"><i style="background:'+(g>=0?'var(--verde)':'var(--rosso)')+'"></i><span class="n">'+(g>=0?'Guadagno':'Perdita')+'</span><b style="color:'+(g>=0?'var(--verde)':'var(--rosso)')+'">'+(g>=0?'+':'\u2212')+eu(Math.abs(g))+'</b></div>';
+    V.innerHTML=righe;
+  }
+  function via(){
+    gd.setAttribute('opacity','0');
+    [pa,pb,pc].forEach(function(p){if(p)p.setAttribute('opacity','0');});
+    V.textContent='Passa il dito sul grafico.';
+  }
+  sv.addEventListener('pointerdown',leggi);
+  sv.addEventListener('pointermove',leggi);
+  sv.addEventListener('pointerup',via);
+  sv.addEventListener('pointerleave',via);
+}
+lega('s1',0,['vers','val']);
+lega('s2',1,['mens','val']);
+lega('s3',2,['vers','val']);
+
+function tema(){
+  var s=document.documentElement.getAttribute('data-t')==='scuro';
+  document.documentElement.setAttribute('data-t',s?'':'scuro');
+  document.querySelector('meta[name=theme-color]').setAttribute('content',s?'#cfe4f7':'#0a2740');
+}
+</script>
+</body></html>
