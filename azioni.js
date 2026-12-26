@@ -174,6 +174,139 @@ window.fsTog=function(b){
 };
 window.__fisa=fisa;
 
+/* ---------- andamento: versato e valore nel tempo (26 dicembre) ----------
+   Andrea ha scelto questo fra tre modelli: la linea verde e' quanto vale
+   l'investimento, quella tratteggiata quanto ci ha messo, e lo spazio verde
+   fra le due e' il guadagno. I numeri si leggono SOTTO il disegno passando il
+   dito sopra: un fumetto attaccato al dito coprirebbe il punto che si guarda,
+   e il 19 dicembre Andrea l'aveva gia' bocciato in Investimenti.
+   Mese per mese: versato = somma dei versamenti fino a quel mese; valore =
+   quote possedute per l'ultimo valore quota conosciuto fino a quel mese. */
+var MNB=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio',
+         'agosto','settembre','ottobre','novembre','dicembre'];
+function serie(fs){
+  var rr=[];
+  fs.forEach(function(f){f.righe.forEach(function(r){if(r.data)rr.push({f:f,r:r});});});
+  if(!rr.length)return null;
+  rr.sort(function(a,b){return a.r.data<b.r.data?-1:(a.r.data>b.r.data?1:0);});
+  var primo=rr[0].r.data.slice(0,7),fine=oggiIso().slice(0,7);
+  if(primo>fine)fine=primo;
+  var ms=[],y=+primo.slice(0,4),mo=+primo.slice(5,7);
+  while(ms.length<720){
+    var k=y+'-'+(mo<10?'0':'')+mo;
+    ms.push(k);
+    if(k>=fine)break;
+    mo++;if(mo>12){mo=1;y++;}
+  }
+  var per={};fs.forEach(function(f){per[f.id]={q:0,vq:0};});
+  var vers=[],val=[],i=0,cum=0;
+  ms.forEach(function(k){
+    while(i<rr.length&&rr[i].r.data.slice(0,7)<=k){
+      var x=rr[i];
+      cum+=(+x.r.vers||0);
+      if(x.r.nq!=null)per[x.f.id].q+=(+x.r.nq||0);
+      if(x.r.vq>0)per[x.f.id].vq=+x.r.vq;
+      i++;
+    }
+    vers.push(r2(cum));
+    var v=0;
+    fs.forEach(function(f){var p=per[f.id];if(p.q>0&&p.vq>0)v+=p.q*p.vq;});
+    val.push(r2(v));
+  });
+  /* l'ultimo punto usa il valore quota di oggi, che e' piu' aggiornato di
+     quello dell'ultimo movimento (ed e' gia' convertito, se il fondo e' in $) */
+  var oggi=0,c=false;
+  fs.forEach(function(f){var s=stat(f);if(s.valore!=null){oggi+=s.valore;c=true;}});
+  if(c)val[val.length-1]=r2(oggi);
+  return {ms:ms,vers:vers,val:val};
+}
+
+var GR=null;   /* i dati del grafico disegnato ora, per la lettura col dito */
+function grafico(fs,chiave){
+  var d=serie(fs);
+  if(!d)return '';
+  var k='gr|'+chiave;
+  var ap=(k in fsApe)?fsApe[k]:false;
+  var testa='<div class="fsY'+(ap?' ap':'')+'" data-k="'+esc(k)+'">'+
+    '<button type="button" class="fsH" onclick="fsTog(this)" aria-expanded="'+(ap?'true':'false')+'">'+
+    '<b>Andamento</b><small>versato e valore nel tempo</small><i class="fsF">\u203a</i></button>';
+  if(d.ms.length<2)
+    return testa+'<div class="fsB"><div><div class="azGv" style="padding:8px 4px">'+
+      'Serve pi\u00f9 di un mese di movimenti per vedere un andamento.</div></div></div></div>';
+
+  var W=330,H=168,y0=130,x0=10,passo=(W-x0-12)/(d.ms.length-1);
+  var max=1;d.vers.forEach(function(v){if(v>max)max=v;});d.val.forEach(function(v){if(v>max)max=v;});
+  max*=1.06;
+  d.W=W;d.x0=x0;d.passo=passo;d.y0=y0;d.max=max;
+  GR=d;
+  function py(v){return (y0-v/max*110).toFixed(1);}
+  function px(i){return (x0+i*passo).toFixed(1);}
+  var pV=d.ms.map(function(_,i){return px(i)+','+py(d.vers[i]);}).join(' ');
+  var pL=d.ms.map(function(_,i){return px(i)+','+py(d.val[i]);}).join(' ');
+  var area=pL+' '+d.ms.map(function(_,i){var j=d.ms.length-1-i;return px(j)+','+py(d.vers[j]);}).join(' ');
+  var anni='';
+  d.ms.forEach(function(kk,i){
+    if(kk.slice(5)!=='01'&&i!==0)return;
+    var x=x0+i*passo,anc='middle';
+    if(x<22){x=x0;anc='start';}
+    else if(x>W-26){x=W-10;anc='end';}
+    anni+='<text x="'+x.toFixed(1)+'" y="'+(y0+15)+'" font-size="10" fill="var(--muto,#8ea09a)" text-anchor="'+anc+'">'+kk.slice(0,4)+'</text>';
+  });
+  return testa+'<div class="fsB"><div><div class="azG">'+
+    '<div class="azGl"><span><i style="background:var(--verde)"></i>Valore</span>'+
+    '<span><i style="background:var(--muto,#8ea09a)"></i>Versato</span></div>'+
+    '<svg id="azGs" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Andamento del versato e del valore nel tempo">'+
+    '<defs><linearGradient id="azGg" x1="0" y1="0" x2="0" y2="1">'+
+    '<stop offset="0%" stop-color="var(--verde)" stop-opacity=".30"/>'+
+    '<stop offset="100%" stop-color="var(--verde)" stop-opacity=".04"/></linearGradient></defs>'+
+    '<line x1="'+x0+'" y1="'+y0+'" x2="'+(W-10)+'" y2="'+y0+'" stroke="var(--bordo)"/>'+
+    '<polygon points="'+area+'" fill="url(#azGg)"/>'+
+    '<polyline points="'+pV+'" fill="none" stroke="var(--muto,#8ea09a)" stroke-width="2" stroke-dasharray="4 4" stroke-linejoin="round"/>'+
+    '<polyline points="'+pL+'" fill="none" stroke="var(--verde)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>'+
+    anni+
+    '<line id="azGd" x1="0" y1="8" x2="0" y2="'+y0+'" stroke="var(--muto,#8ea09a)" stroke-dasharray="3 3" opacity="0"/>'+
+    '<circle id="azGpa" r="3.6" fill="var(--muto,#8ea09a)" opacity="0"/>'+
+    '<circle id="azGpb" r="3.8" fill="var(--verde)" opacity="0"/></svg>'+
+    '<div class="azGv" id="azGv">Passa il dito sul grafico.</div>'+
+    '</div></div></div></div>';
+}
+
+/* gli eventi vanno riattaccati a ogni disegno: disegnaAz rifa' tutto l'HTML */
+function agganciaGrafico(){
+  var sv=document.getElementById('azGs');
+  if(!sv||!GR)return;
+  var d=GR,V=document.getElementById('azGv'),
+      L=document.getElementById('azGd'),
+      pa=document.getElementById('azGpa'),pb=document.getElementById('azGpb');
+  function py(v){return (d.y0-v/d.max*110).toFixed(1);}
+  function leggi(e){
+    e.preventDefault();
+    var r=sv.getBoundingClientRect();
+    var i=Math.round(((e.clientX-r.left)/r.width*d.W-d.x0)/d.passo);
+    i=Math.max(0,Math.min(d.ms.length-1,i));
+    var x=(d.x0+i*d.passo).toFixed(1);
+    L.setAttribute('x1',x);L.setAttribute('x2',x);L.setAttribute('opacity','1');
+    pa.setAttribute('cx',x);pa.setAttribute('cy',py(d.vers[i]));pa.setAttribute('opacity','1');
+    pb.setAttribute('cx',x);pb.setAttribute('cy',py(d.val[i]));pb.setAttribute('opacity','1');
+    var g=r2(d.val[i]-d.vers[i]),col=g>=0?'var(--verde)':'var(--rosso)';
+    V.innerHTML='<b class="m">'+MNB[parseInt(d.ms[i].slice(5),10)-1]+' '+d.ms[i].slice(0,4)+'</b>'+
+      '<div class="azGr"><i style="background:var(--verde)"></i><span class="n">Valore</span><b>'+eu(d.val[i])+'</b></div>'+
+      '<div class="azGr"><i style="background:var(--muto,#8ea09a)"></i><span class="n">Versato</span><b>'+eu(d.vers[i])+'</b></div>'+
+      '<div class="azGr"><i style="background:'+col+'"></i><span class="n">'+(g>=0?'Guadagno':'Perdita')+
+      '</span><b style="color:'+col+'">'+(g>=0?'+':'\u2212')+eu(Math.abs(g))+'</b></div>';
+  }
+  function via(){
+    L.setAttribute('opacity','0');
+    pa.setAttribute('opacity','0');pb.setAttribute('opacity','0');
+    V.textContent='Passa il dito sul grafico.';
+  }
+  sv.addEventListener('pointerdown',leggi);
+  sv.addEventListener('pointermove',leggi);
+  sv.addEventListener('pointerup',via);
+  sv.addEventListener('pointerleave',via);
+}
+
+
 function disegnaAz(){
 
   if(!$('azioni'))return;
@@ -210,7 +343,8 @@ function disegnaAz(){
           (s.guad!=null?'<br><small style="color:'+colG(s.guad)+'">'+segno(s.guad)+eu(Math.abs(s.guad))+'</small>':'')+'</div></div>';
       }).join('')+'</div>';
     }else g+='<div class="azn" style="text-align:center">Nessun investimento. Tocca <b>+</b> e scrivi il nome.</div>';
-    $('azFondi').innerHTML=g;
+    $('azFondi').innerHTML=g+(fondi.length?'<div class="azt">'+grafico(fondi,'tot')+'</div>':'');
+    agganciaGrafico();
   }else{
     var f=trova(+sel),s=stat(f);
     var rr=f.righe.slice().sort(function(a,b){return a.data<b.data?1:(a.data>b.data?-1:0);});
@@ -239,7 +373,9 @@ function disegnaAz(){
       '<button class="btnpieno azmini" onclick="azApriRiga('+f.id+')">+ Aggiungi movimento</button>'+
       (righe||'<div class="azn" style="text-align:center">Nessun movimento ancora.</div>')+
       (f.righe.some(function(r){return !r.voce;})?'<div class="azn" style="text-align:center"><a href="#" onclick="azPortaHome('+f.id+');return false">Mostra in Home i '+f.righe.filter(function(r){return !r.voce;}).length+' movimenti non ancora collegati</a></div>':'')+
+      grafico([f],'f'+f.id)+
       '<div class="azb" style="margin-top:8px"><button class="no" onclick="azRinomina('+f.id+')">Cambia nome</button><button class="no" onclick="azElimFondo('+f.id+')">Elimina investimento</button></div></div>';
+    agganciaGrafico();
   }
 }
 
@@ -431,6 +567,17 @@ var CSS='.azn{color:var(--sub);font-size:13px;margin:6px 0;line-height:1.4}'+
 '.fsB{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}'+
 '.fsB>div{overflow:hidden;min-height:0}'+
 '.fsY.ap .fsB{grid-template-rows:1fr}'+
+/* grafico dell'andamento */
+'.azG{padding:4px 2px 2px}'+
+'.azG svg{display:block;width:100%;touch-action:none}'+
+'.azGl{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:2px 0 6px;padding:0 4px}'+
+'.azGl span{display:flex;align-items:center;gap:6px}'+
+'.azGl i{width:14px;height:3px;border-radius:2px;display:inline-block}'+
+'.azGv{min-height:44px;margin:4px 2px 0;font-size:13px;color:var(--sub)}'+
+'.azGv b.m{display:block;color:var(--testo);margin-bottom:3px}'+
+'.azGr{display:flex;align-items:center;gap:8px;line-height:1.7}'+
+'.azGr i{width:10px;height:10px;border-radius:3px;flex:none}'+
+'.azGr .n{flex:1}.azGr b{color:var(--testo)}'+
 '.azt{background:var(--card);backdrop-filter:blur(6px);border:1px solid var(--bordo);border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:var(--ombra)}'+
 '.azth{font-size:17px;margin-bottom:6px;line-height:1.3}'+
 '.azk{color:var(--sub);font-size:13px;margin:6px 0 8px;line-height:1.6;text-align:center}'+
